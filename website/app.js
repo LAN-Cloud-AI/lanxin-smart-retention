@@ -1,4 +1,4 @@
-/* 兰芯智能保客官网交互：语言切换、场景与角色切换、提醒卡片演示、移动端菜单 */
+/* 兰芯智能保客官网交互：语言切换、场景与角色切换（含键盘无障碍支持）、提醒卡片演示、移动端菜单 */
 (function () {
   "use strict";
 
@@ -7,7 +7,11 @@
   var zhCache = new Map();
   var zhTitle = document.title;
   var descMeta = document.querySelector('meta[name="description"]');
+  var ogTitleMeta = document.querySelector('meta[property="og:title"]');
+  var ogDescMeta = document.querySelector('meta[property="og:description"]');
   var zhDesc = descMeta ? descMeta.getAttribute("content") : "";
+  var zhOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
+  var zhOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
   var lang = "zh";
   var cardDone = false;
 
@@ -28,17 +32,21 @@
     });
     document.title = lang === "en" && EN._title ? EN._title : zhTitle;
     if (descMeta) descMeta.setAttribute("content", lang === "en" && EN._desc ? EN._desc : zhDesc);
+    if (ogTitleMeta) ogTitleMeta.setAttribute("content", lang === "en" && EN._ogTitle ? EN._ogTitle : zhOgTitle);
+    if (ogDescMeta) ogDescMeta.setAttribute("content", lang === "en" && EN._ogDesc ? EN._ogDesc : zhOgDesc);
     var btn = document.getElementById("langToggle");
-    if (btn) btn.setAttribute("aria-label", lang === "en" ? "切换到中文" : "Switch to English");
+    if (btn) btn.setAttribute("aria-label", lang === "en" ? "切换为中文" : "Switch to English");
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
     renderCard();
   }
 
-  function activateTab(group, key) {
+  function activateTab(group, key, focusTab) {
     document.querySelectorAll('.tab[data-tab="' + group + '"]').forEach(function (b) {
       var on = b.getAttribute("data-key") === key;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
+      if (on && focusTab) b.focus();
     });
     document.querySelectorAll('[data-panel="' + group + '"]').forEach(function (p) {
       var on = p.getAttribute("data-key") === key;
@@ -53,13 +61,13 @@
     if (!status || !action) return;
     if (cardDone) {
       status.className = "tag tag-green";
-      status.textContent = lang === "en" ? EN.imDone : "已处理 · 进度已同步至督导与总部";
+      status.textContent = lang === "en" ? EN.imDone : "已闭环 · 处置进度已同步至区域与总部";
       action.textContent = lang === "en" ? EN.imActionDone : "已确认";
       action.disabled = true;
     } else {
       status.className = "tag tag-amber";
       status.textContent = t("imPending") || "待处理";
-      action.textContent = t("imAction") || "确认已提醒门店";
+      action.textContent = t("imAction") || "确认已通知门店跟进";
       action.disabled = false;
     }
   }
@@ -77,7 +85,24 @@
     if (langBtn) langBtn.addEventListener("click", function () { applyLang(lang === "zh" ? "en" : "zh"); });
 
     document.querySelectorAll(".tab[data-tab]").forEach(function (b) {
-      b.addEventListener("click", function () { activateTab(b.getAttribute("data-tab"), b.getAttribute("data-key")); });
+      b.addEventListener("click", function () {
+        activateTab(b.getAttribute("data-tab"), b.getAttribute("data-key"), false);
+      });
+      b.addEventListener("keydown", function (e) {
+        var group = b.getAttribute("data-tab");
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab="' + group + '"]'));
+        var idx = tabs.indexOf(b);
+        if (idx < 0) return;
+        var nextIdx = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          activateTab(group, tabs[nextIdx].getAttribute("data-key"), true);
+        }
+      });
     });
 
     var action = document.getElementById("imAction");

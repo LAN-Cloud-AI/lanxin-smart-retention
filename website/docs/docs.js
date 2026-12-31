@@ -1,4 +1,4 @@
-/* 兰芯智能保客文档中心交互：架构蓝图、AI 助理权限模拟器、品牌白标预览、代码复制 */
+/* 兰芯智能保客文档中心交互：架构蓝图、AI 助理权限沙盒、品牌白标预览、代码块复制 */
 (function () {
   "use strict";
   let activePersona = "admin";
@@ -6,147 +6,148 @@
 
   const ARCH_NODES = {
     auth: {
-      name: "lanxin-auth · 5级实时同权底座",
+      name: "lanxin-auth · 五级身份与同权认证底座",
       port: "Shared Package",
-      desc: "统一承载 Casdoor OIDC、飞书验证码及零外部依赖 5 级演示角色切换（Demo Mode），确保网页端与 MCP 智能体实时同权。",
+      desc: "统一承载企业级 Casdoor OIDC 单点登录、飞书验证码认证及本地零外部依赖的五级演示身份切换，保障网页控制台与 MCP 智能体服务严格实时同权。",
       bullets: [
-        "五级角色体系：超级管理员 / 只读管理员 / 区域督导 / 门店（行级锁定）/ 普通用户",
-        "共享原子 permissions-policy.json，权限变更免重登秒级跨系统生效",
-        "强制界面仅展示用户姓名，绝不泄漏明文或脱敏手机号",
+        "五级角色权限模型：超级管理员、只读管理员、区域督导、门店（行级隔离）与普通用户",
+        "基于集中式 permissions-policy.json 权限策略，授权变更无需重新登录即可跨系统即时生效",
+        "全平台界面严格遵循实名展示规范，统一显示用户姓名，杜绝展示明文或脱敏掩码手机号",
       ],
       links: ["hub", "mcp", "contacts", "groups", "report", "accident", "vip", "nss", "wecom", "lanclaw"],
     },
     brand: {
-      name: "config/oem_brand.json · OEM 白标引擎",
+      name: "config/oem_brand.json · 主机厂品牌白标配置引擎",
       port: "Config",
-      desc: "将平台署名（兰芯云朵）与示范主机厂元数据（默认云驰汽车）完全解耦，支持售前 1 分钟一键换牌。",
+      desc: "将技术平台署名（兰芯云朵）与主机厂业务品牌元数据（默认示范品牌为云驰汽车）彻底解耦，通过单一配置文件即可完成全平台品牌切换。",
       bullets: [
-        "集中定义车企名、车系清单、NSS 考核车系、企微默认 VIP 关键字与虚拟 VIN 前缀",
-        "配合 BoardUI 共享设计系统自动同步全部 12 个控制台与 2 张空间地图",
+        "集中声明主机厂名称、在售车系目录、满意度调研适用车系、企微默认检索关键字与车架号前缀",
+        "配合 BoardUI 共享设计系统同步脚本，统一分发视觉样式与品牌资产至全部 12 个控制台与 2 项空间地图",
       ],
       links: ["hub", "contacts", "groups", "nss", "wecom", "maps"],
     },
     hub: {
       name: "兰芯智能保客 · 运营门户",
       port: ":9004",
-      desc: "全套中台与业务应用的统一入口、实时端口健康探活、富文本公告与权限申请审批中心。",
+      desc: "作为兰芯智能保客（集团售后保客的 AI 运营中台）的统一访问入口，集成各子系统健康状态监测、门户公告发布及账号权限申请与审批中心。",
       bullets: [
-        "按账号权限自动过滤可见业务卡片，全员开放 MCP 指南与双空间地图",
-        "内置 5 级体验身份切换器，一键跨端口体验不同岗位视角",
+        "依据当前登录身份自动过滤可见业务模块入口，面向全员开放 MCP 接入指南与两项空间可视化地图",
+        "演示模式下内置五级角色即时切换控件，支持跨子系统连贯核验不同岗位的业务视图与数据边界",
       ],
       links: ["contacts", "groups", "dms", "lanclaw", "mcp", "report", "accident", "vip", "nss", "wecom", "maps"],
     },
     contacts: {
-      name: "兰芯联络人 · 门店主数据中心",
+      name: "兰芯联络人 · 组织与门店主数据中心",
       port: ":9015",
-      desc: "全国 6 大战区、120 家在网特约店、8 家退网店、24 位区域督导与 268 位服务经理的唯一权威主数据源。",
+      desc: "统一维护全国 6 大业务区域、120 家在营特约门店、8 家退网归档门店、24 位区域督导与 268 位服务经理的唯一权威组织主数据。",
       bullets: [
-        "写操作自动原子导出 store_directory.json 并实时广播下游 6 大业务系统",
-        "完整支持门店退网交接、恢复在网、联系人多槽位管理与变更审计",
+        "主数据变更提交后以原子方式导出 store_directory.json，供下游 6 个核心业务子系统按统一契约读取",
+        "完整覆盖门店退网业务交接、恢复在网、多岗位联系人槽位维护及全链路变更审计",
       ],
       links: ["groups", "report", "accident", "vip", "nss", "mcp"],
     },
     groups: {
       name: "门店与用户分群引擎",
       port: ":9016",
-      desc: "承载 18,000 台车辆档案、16,500 位车主画像、车辆优先企微群归属与自定义门店分群管理。",
+      desc: "集中管理 18,000 辆保有车辆档案、16,500 位车主画像、企业微信客户群归属映射及自定义门店业务分群。",
       bullets: [
-        "车辆优先客户群归属算法，自动识别 ≥5 台集团大客户账号防止跨群污染",
-        "支持直营旗舰店、北方冬季专项店等灵活门店分群，实时下发 store_groups.json",
+        "基于车辆绑定关系实现客户服务群精准归属映射，自动识别名下 ≥5 辆车的集团大客户账号以保障分群准确性",
+        "支持按直营旗舰店、北方冬季专项店等业务维度灵活构建门店分群，并实时发布 store_groups.json",
       ],
       links: ["contacts", "wecom", "report", "accident", "vip", "nss", "mcp"],
     },
     dms: {
       name: "DMS 数据同步中台",
       port: ":9003",
-      desc: "统一托管主机厂 DMS 业务数据采集、标准化清洗与目录发布，消除下游多头抓取与口径打架。",
+      desc: "集中承载主机厂 DMS 售后业务数据采集、标准化规范处理与数据集目录发布，从源头消除多系统重复采集与统计口径不一致问题。",
       bullets: [
-        "抽象可插拔 OEM DMS Connector，演示环境内置零依赖本地样板同步流水线",
-        "每日定时向区域报表、事故车预警与 VIP 保养推送标准化数据集",
+        "提供标准化可插拔主机厂 DMS 连接器抽象层，本地演示环境内置零外部依赖的合成数据同步流水线",
+        "按既定调度周期向区域售后报表、事故车超期提醒及 VIP 保养提醒子系统分发标准化业务数据集",
       ],
       links: ["report", "accident", "vip"],
     },
     lanclaw: {
       name: "LanClaw 云爪通知中心",
       port: ":9017",
-      desc: "全系统飞书交互卡片、报表附件、群通知与飞书待办统一发送网关、每日触达统计与日志审计中心。",
+      desc: "全平台统一的飞书交互卡片、数据报表附件、群组消息及飞书待办事项下发网关，并提供每日触达率统计与全量消息审计。",
       bullets: [
-        "内置 SandboxFeishuProvider：零飞书密钥即可本地跑通卡片发送与待办完成闭环",
-        "统一汇总 7 大业务线的每日触达人数、待办完成率与全量规则变更审计",
+        "内置本地沙盒消息提供器（SandboxFeishuProvider），无需配置外部飞书凭据即可在本地完整验证卡片下发与待办闭环流程",
+        "统一聚合 7 条售后保客业务线的每日触达人次、待办按期完成率与通知规则变更审计记录",
       ],
       links: ["accident", "vip", "nss", "report", "wecom", "contacts", "groups", "mcp"],
     },
     report: {
       name: "区域售后报表与豁免审批",
       port: ":9013",
-      desc: "融合首保、二保、新保、续保、招揽实施率与常备件备库率 11 表联动计算，支持门店豁免提报与督导审批。",
+      desc: "基于 11 张标准化业务源表联动核算首保、二保、新保、续保、招揽实施率与常备件备库率等核心保客指标，并承载门店考核豁免提报与区域督导在线审批。",
       bullets: [
-        "预置连续 30 天全国 120 店指标快照与 86 条豁免审批全流程记录",
-        "严格遵循 5 级权限：门店角色仅看本店明细，普通用户仅看汇总看板",
+        "预置连续 30 天全国 120 家在营门店指标日报快照与 86 条考核豁免申请及审批闭环记录",
+        "严格执行五级数据权限隔离：门店角色仅限查阅绑定门店明细，普通用户角色仅限查阅汇总统计看板",
       ],
       links: ["dms", "contacts", "groups", "lanclaw", "mcp"],
     },
     accident: {
-      name: "事故车分级超期预警",
+      name: "事故车分级超期提醒",
       port: ":9000",
-      desc: "监控全国近 30 天事故维修在修工单，按 7 天 / 10 天 / 14 天三级阈值分级升级触达并核算完工率 KPI。",
+      desc: "持续监测全国近 30 天事故维修在修工单周期，依据 7 天、10 天、14 天三级超期阈值执行分级升级预警，并自动核算按期完工率指标。",
       bullets: [
-        "预置 430 条事故工单、68 台在修车辆及 7天/10天完工率全国看板",
-        "10:00 / 17:00 双时段自动生成门店、战区、全国卡片与 Excel 报表",
+        "预置 430 条事故维修工单、68 辆在修车辆明细及全国大区 7 天 / 10 天完工率管理看板",
+        "支持每日 10:00 与 17:00 双时段自动生成门店、大区及全国分级预警卡片与标准化 Excel 明细报表",
       ],
       links: ["dms", "contacts", "lanclaw", "mcp"],
     },
     vip: {
-      name: "VIP 客户保养闭环",
+      name: "VIP 客户保养闭环管理",
       port: ":9002",
-      desc: "精准命中 S/A/B 级高净值客户保养任务，按战区与级别路由交互卡片，督导一键确认「已提醒门店」回写闭环。",
+      desc: "精准识别 S / A / B 级高净值客户待执行保养任务，按所属大区与客户等级定向路由飞书交互卡片，支持区域督导在线确认并实时回写闭环状态。",
       bullets: [
-        "预置 620 位 S/A/B 级 VIP 档案与 185 条保养跟进任务（132 条已闭环确认）",
-        "任务编码幂等去重，已闭环记录在后续同步中严格保留确认状态",
+        "预置 620 位 S / A / B 级 VIP 客户档案与 185 条保养跟进任务（其中 132 条已完成督导闭环确认）",
+        "基于任务编码实现幂等同步机制，在后续增量数据同步过程中严格保留既有已闭环确认状态",
       ],
       links: ["dms", "contacts", "lanclaw", "mcp"],
     },
     nss: {
       name: "NSS 90 天满意度前置提醒",
       port: ":9005",
-      desc: "在交付满 90 天调研问卷到达前一天（第 89 天）精准触达门店服务经理与督导，并追踪参与率与售后 NPS 打分。",
+      desc: "在新车交付满 90 天官方满意度调研问卷下发前一日（第 89 天），定向触达对应门店服务经理与区域督导提前介入关怀，并持续追踪问卷参与率与售后 NPS 评分。",
       bullets: [
-        "白标化车系资格过滤（默认 全新YC-7，自动排除试驾车）",
-        "预置 1,560 台队列车辆、售后 NPS 0~10 分分布及 4 期自然周报 Excel",
+        "支持基于品牌白标配置动态筛选适用调研车系（默认示范车系为全新YC-7，自动排除试驾车辆）",
+        "预置 1,560 辆回访队列车辆、售后 NPS 0–10 分区间分布统计及 4 期标准化自然周报",
       ],
       links: ["contacts", "report", "lanclaw", "mcp"],
     },
     wecom: {
-      name: "企微客户群与超时评分",
+      name: "企业微信客户群与响应评分",
       port: ":5001",
-      desc: "监控全国 4,260 个客户专属服务群的管家覆盖率，结合规则过滤 + AI 语义复核生成公正的 100/80/60 分档榜单。",
+      desc: "全面监测全国 4,260 个专属客户服务群的企微管家覆盖率，融合服务时效规则与语义判定模型构建客观公正的 100 / 80 / 60 分档门店服务响应榜单。",
       bullets: [
-        "自动过滤重复触发、寒暄致谢与纯表情，杜绝误判一线服务顾问",
-        "支持按战区、门店与群名关键字（默认 YC-9-VIP）一键导出多表 Excel",
+        "有效识别礼貌寒暄、致谢结束语及非诉求消息，避免机械计时对一线服务顾问造成误判",
+        "支持按业务大区、特约门店及群名称关键字（默认示范值 YC-9-VIP）检索并导出多工作表统计报表",
       ],
       links: ["groups", "lanclaw", "mcp"],
     },
     maps: {
-      name: "一二网售后网点地图 & 30城热力图",
+      name: "全国一二网网点地图与 30 城热力图",
       port: ":9018 / :9019",
-      desc: "全国 210 家一网/二网服务网点空间分布与 TOP 30 核心城市区县级 1.8 万保客密度热力可视化。",
+      desc: "直观呈现全国 210 家一网与二网售后服务网点空间布局，以及重点 30 座城市区县级 18,000 辆保有客户密度空间热力分布。",
       bullets: [
-        "纯静态零后端依赖，支持随门户本地托管或独立部署至 GitHub Pages",
-        "辅助主机厂网络发展部评估服务盲区、优化二网授权布局",
+        "采用纯前端静态架构构建，零后端运行时依赖，既可随运营门户本地托管，亦可独立发布至静态托管平台",
+        "辅助主机厂售后网络规划团队量化识别区域服务覆盖盲区，科学优化二网授权网点选址布局",
       ],
       links: ["brand", "contacts", "groups"],
     },
     mcp: {
-      name: "兰芯保客 MCP Server",
+      name: "兰芯保客 MCP 服务端",
       port: ":9014",
-      desc: "符合 RFC 9728 与 OAuth 2.0 标准的 Streamable HTTP MCP 服务端，封装 29 个只读洞察工具与 10 个超管写工具。",
+      desc: "遵循 Model Context Protocol（Streamable HTTP）与 RFC 9728 OAuth 2.0 受保护资源规范构建，统一封装 29 项只读业务查询工具与 10 项超级管理员管理写操作工具。",
       bullets: [
-        "非超管角色在 AI 侧强制零写入，门店账号严格行级锁定 store_codes",
-        "全链路结构化 JSONL 脱敏审计（0600 权限），支持 Claude / Cursor 一键接入",
+        "非超级管理员角色在智能体侧严格执行零写入策略，门店角色强制按 store_codes 执行行级数据隔离",
+        "全链路落盘结构化 JSONL 脱敏掩码审计日志（0600 文件权限），支持 Claude 与 Cursor 等标准客户端平滑接入",
       ],
       links: ["auth", "contacts", "groups", "report", "accident", "vip", "nss", "wecom", "lanclaw"],
     },
   };
+
   const MCP_SIM = {
     admin: {
       label: "林致远 · 超级管理员",
@@ -191,7 +192,7 @@
             principal: { account: "linzhiyuan", role: "admin" },
             ok: true,
             announcement_id: 104,
-            title: "2027 元旦期间冬季保客关怀值班安排",
+            title: "2027 元旦期间冬季售后保客关怀值班安排",
             published_at: "2026-12-31 12:30:40",
           },
           audit: '{"ts":"2026-12-31T12:30:40+08:00","account":"linzhiyuan","role":"admin","tool":"admin_publish_announcement","protocol_ok":true,"business_ok":true,"write":true}',
@@ -237,7 +238,7 @@
           json: {
             error: "ToolError",
             code: "forbidden_write_tool",
-            message: "只读管理员在 MCP 侧全局只读，禁止调用管理写工具 admin_publish_announcement",
+            message: "只读管理员角色在 MCP 服务端仅具备全局只读权限，禁止调用管理类写操作工具 admin_publish_announcement",
             required_role: "admin",
             current_role: "readonly_admin",
           },
@@ -284,7 +285,7 @@
           json: {
             error: "ToolError",
             code: "forbidden_write_tool",
-            message: "非超级管理员角色在 MCP 侧严格只读，禁止调用管理写工具 admin_publish_announcement",
+            message: "非超级管理员角色在 MCP 服务端严格执行只读策略，禁止调用管理类写操作工具 admin_publish_announcement",
             required_role: "admin",
             current_role: "supervisor",
           },
@@ -304,7 +305,7 @@
           json: {
             tool: "accident_orders",
             principal: { account: "chensiyuan", role: "store", store_codes: ["YC-SH01"] },
-            note: "已按绑定门店行级锁定过滤，其他 119 家门店数据不可见",
+            note: "查询结果已按当前账号绑定门店（YC-SH01）执行行级隔离过滤，其余 119 家门店数据不可见",
             total_overdue_10d: 2,
             records: [
               { order_no: "RO20261200001", store_code: "YC-SH01", store: "云驰上海浦东旗舰服务中心", vin: "LYC7A9S1C00100042", days_in_shop: 18, stage: "维修中" },
@@ -331,7 +332,7 @@
           json: {
             error: "ToolError",
             code: "forbidden_write_tool",
-            message: "门店角色仅限查看绑定门店数据，严禁调用任何写操作工具",
+            message: "门店角色仅授权查阅绑定门店业务数据，禁止调用任何管理类写操作工具",
             required_role: "admin",
             current_role: "store",
           },
@@ -351,7 +352,7 @@
           json: {
             error: "ToolError",
             code: "forbidden_detail_tool",
-            message: "普通用户角色仅允许调用汇总看板类工具（如 report_summary / accident_summary），禁止下钻单车明细工具 accident_orders",
+            message: "普通用户角色仅授权调用汇总统计类工具（如 report_summary、accident_summary），禁止调用单车明细查询工具 accident_orders",
             required_role: "store",
             current_role: "user",
           },
@@ -378,7 +379,7 @@
           json: {
             error: "ToolError",
             code: "forbidden_write_tool",
-            message: "普通用户角色无权执行管理写工具 admin_publish_announcement",
+            message: "普通用户角色不具备管理类写操作授权，拒绝执行工具 admin_publish_announcement",
             required_role: "admin",
             current_role: "user",
           },
@@ -387,6 +388,7 @@
       },
     },
   };
+
   const WL_PRESETS = {
     yunchi: {
       brand_zh: "云驰汽车",
@@ -422,27 +424,45 @@
       sampleStore: "极曜上海浦东旗舰服务中心 (JY-SH01)",
     },
   };
+
   function renderArch(nodeId) {
     const info = ARCH_NODES[nodeId] || ARCH_NODES.mcp;
     document.querySelectorAll(".arch-node").forEach((btn) => {
       const id = btn.dataset.node;
-      btn.classList.toggle("active", id === nodeId);
-      btn.classList.toggle("linked", id !== nodeId && info.links.includes(id));
+      const isActive = id === nodeId;
+      btn.classList.toggle("active", isActive);
+      btn.classList.toggle("linked", !isActive && info.links.includes(id));
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
     document.getElementById("archDetailTitle").textContent = info.name;
     document.getElementById("archDetailPort").textContent = info.port;
     document.getElementById("archDetailDesc").textContent = info.desc;
     document.getElementById("archDetailBullets").innerHTML = info.bullets.map((b) => `<li>${b}</li>`).join("");
-    document.getElementById("archDetailLinks").innerHTML = info.links
-      .map((lid) => `<span class="pipe-tag">${(ARCH_NODES[lid] && ARCH_NODES[lid].name.split(" · ")[0]) || lid}</span>`)
+    const linksWrap = document.getElementById("archDetailLinks");
+    linksWrap.innerHTML = info.links
+      .map((lid) => {
+        const label = (ARCH_NODES[lid] && ARCH_NODES[lid].name.split(" · ")[0]) || lid;
+        return `<button type="button" class="pipe-tag" data-goto-node="${lid}">${label}</button>`;
+      })
       .join("");
+    linksWrap.querySelectorAll("[data-goto-node]").forEach((tag) => {
+      tag.addEventListener("click", () => renderArch(tag.dataset.gotoNode));
+    });
   }
 
   function renderMcp() {
     const p = MCP_SIM[activePersona];
     const r = p.responses[activePrompt];
-    document.querySelectorAll(".persona-btn").forEach((b) => b.classList.toggle("active", b.dataset.persona === activePersona));
-    document.querySelectorAll(".prompt-btn").forEach((b) => b.classList.toggle("active", b.dataset.prompt === activePrompt));
+    document.querySelectorAll(".persona-btn").forEach((b) => {
+      const isActive = b.dataset.persona === activePersona;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+    document.querySelectorAll(".prompt-btn").forEach((b) => {
+      const isActive = b.dataset.prompt === activePrompt;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
     document.getElementById("mcpRoleLabel").textContent = `${p.label} · 可见工具 ${p.tools}`;
     document.getElementById("mcpBadges").innerHTML =
       `<span class="mcp-pill scope">${p.scope}</span>` +
@@ -453,18 +473,30 @@
 
   function renderWhiteLabel(key) {
     const p = WL_PRESETS[key];
-    document.querySelectorAll(".wl-btn").forEach((b) => b.classList.toggle("active", b.dataset.wl === key));
+    document.querySelectorAll(".wl-btn").forEach((b) => {
+      const isActive = b.dataset.wl === key;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
     document.getElementById("wlPreviewBrand").textContent = `${p.brand_zh} · 售后保客运营门户`;
     document.getElementById("wlPreviewStore").textContent = p.sampleStore;
     document.getElementById("wlPreviewSeries").textContent = p.vehicle_series.join(" / ");
+    const prefixEl = document.getElementById("wlPreviewPrefix");
+    if (prefixEl) prefixEl.textContent = `${p.vin_wmi} / ${p.store_code_prefix}`;
+    const kwEl = document.getElementById("wlPreviewKeyword");
+    if (kwEl) kwEl.textContent = p.wecom_default_keyword;
     document.getElementById("wlJsonCode").textContent = JSON.stringify(
       {
         vendor: { name_zh: "兰芯云朵", name_en: "LAN Cloud AI" },
-        suite: { name_zh: "兰芯智能保客", gateway_name: "LanClaw 云爪通知中心" },
+        suite: { name_zh: "兰芯智能保客", positioning: "集团售后保客的 AI 运营中台", gateway_name: "LanClaw 云爪通知中心" },
         oem: {
-          brand_zh: p.brand_zh, brand_en: p.brand_en, short_prefix: p.short_prefix,
-          vin_wmi: p.vin_wmi, store_code_prefix: p.store_code_prefix,
-          vehicle_series: p.vehicle_series, nss_eligible_series: p.nss_eligible_series,
+          brand_zh: p.brand_zh,
+          brand_en: p.brand_en,
+          short_prefix: p.short_prefix,
+          vin_wmi: p.vin_wmi,
+          store_code_prefix: p.store_code_prefix,
+          vehicle_series: p.vehicle_series,
+          nss_eligible_series: p.nss_eligible_series,
           wecom_default_keyword: p.wecom_default_keyword,
         },
       },
@@ -479,32 +511,57 @@
       renderArch("mcp");
     }
     if (document.getElementById("mcpJsonOut")) {
-      document.querySelectorAll(".persona-btn").forEach((b) => b.addEventListener("click", () => { activePersona = b.dataset.persona; renderMcp(); }));
-      document.querySelectorAll(".prompt-btn").forEach((b) => b.addEventListener("click", () => { activePrompt = b.dataset.prompt; renderMcp(); }));
+      document.querySelectorAll(".persona-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePersona = b.dataset.persona;
+          renderMcp();
+        })
+      );
+      document.querySelectorAll(".prompt-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePrompt = b.dataset.prompt;
+          renderMcp();
+        })
+      );
       renderMcp();
     }
     if (document.getElementById("wlJsonCode")) {
       document.querySelectorAll(".wl-btn").forEach((b) => b.addEventListener("click", () => renderWhiteLabel(b.dataset.wl)));
       renderWhiteLabel("yunchi");
     }
-    document.querySelectorAll(".doc pre:not(.mcp-json):not(.wl-json)").forEach((pre) => {
+    document.querySelectorAll(".doc .code-block").forEach((block) => {
+      const head = block.querySelector(".code-head");
+      const pre = block.querySelector("pre");
+      if (!head || !pre) return;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "copy-code";
       btn.textContent = "复制";
+      btn.setAttribute("aria-label", "复制代码内容");
       btn.addEventListener("click", async () => {
-        const code = pre.querySelector("code");
-        const text = code ? code.innerText : pre.innerText.replace(/\n?(已)?复制$/, "");
-        try { await navigator.clipboard.writeText(text); btn.textContent = "已复制"; } catch (_) { btn.textContent = "复制失败"; }
-        setTimeout(() => { btn.textContent = "复制"; }, 1500);
+        const codeEl = pre.querySelector("code");
+        const text = codeEl ? codeEl.textContent : pre.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "已复制";
+          btn.classList.add("copied");
+        } catch (_) {
+          btn.textContent = "复制失败";
+        }
+        setTimeout(() => {
+          btn.textContent = "复制";
+          btn.classList.remove("copied");
+        }, 1600);
       });
-      pre.appendChild(btn);
+      head.appendChild(btn);
     });
     const menu = document.getElementById("menuToggle");
     const nav = document.getElementById("primaryNav");
-    if (menu && nav) menu.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      menu.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+    if (menu && nav) {
+      menu.addEventListener("click", () => {
+        const open = nav.classList.toggle("open");
+        menu.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
   });
 })();

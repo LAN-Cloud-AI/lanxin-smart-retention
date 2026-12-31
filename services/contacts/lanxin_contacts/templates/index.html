@@ -7,7 +7,7 @@
   </div>
   <div class="ant-page-header-actions">
     <a class="ant-btn" href="/export.xlsx{% if query_str %}?{{ query_str }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-file-excel"/></svg>导出 Excel</a>
-    <a class="ant-btn" href="/export.csv{% if query_str %}?{{ query_str }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>CSV</a>
+    <a class="ant-btn" href="/export.csv{% if query_str %}?{{ query_str }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>导出明细</a>
     {% if can_create_store %}
     <a class="ant-btn ant-btn-primary" href="/stores/new" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg>新增门店</a>
     {% endif %}
@@ -105,7 +105,7 @@
                 {% elif s.supervisor.phone %}
                 <span class="mc-oid-dot mc-oid-miss" title="解析失败"></span>
                 {% else %}
-                <span class="mc-oid-dot mc-oid-none" title="未填手机号"></span>
+                <span class="mc-oid-dot mc-oid-none" title="待补充联络信息"></span>
                 {% endif %}
                 <span>{{ s.supervisor.name or '未填姓名' }}</span>
               </div>
@@ -123,7 +123,7 @@
                   {% elif m.phone %}
                   <span class="mc-oid-dot mc-oid-miss" title="解析失败"></span>
                   {% else %}
-                  <span class="mc-oid-dot mc-oid-none" title="未填手机号"></span>
+                  <span class="mc-oid-dot mc-oid-none" title="待补充联络信息"></span>
                   {% endif %}
                   <span>{{ m.name or '未填姓名' }}</span>
                 </div>

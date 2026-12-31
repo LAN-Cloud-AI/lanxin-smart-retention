@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>生产部署与安全 · 兰芯智能保客文档中心 | 兰芯云朵</title>
-  <meta name="description" content="兰芯智能保客技术文档：统一登录、飞书、DMS 对接与安全清单">
+  <meta name="description" content="兰芯智能保客（集团售后保客的 AI 运营中台）技术文档：企业统一身份认证、飞书应用、DMS 数据源对接与生产上线安全基线">
   <link rel="icon" href="../assets/logo/lan-mark-bright.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/logo/icon-180.png">
   <script src="../theme.js"></script>
@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="./docs.css">
 </head>
 <body>
-  <a class="skip-link" href="#doc">跳到正文</a>
+  <a class="skip-link" href="#doc">跳转至正文</a>
   <header class="site-header">
     <div class="container header-inner" style="max-width:1280px">
-      <a class="brand" href="../" aria-label="兰芯智能保客 · 兰芯云朵">
+      <a class="brand" href="../" aria-label="兰芯智能保客 · 集团售后保客的 AI 运营中台">
         <span class="brand-mark">
           <img class="mark-light" src="../assets/logo/lan-mark-bright.svg" width="230" height="88" alt="">
           <img class="mark-dark" src="../assets/logo/lan-mark-black.svg" width="230" height="88" alt="">
@@ -32,11 +32,11 @@
       <div class="header-actions">
         <div class="theme-switch" role="group" aria-label="外观模式">
           <button type="button" data-theme-option="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg></button>
-          <button type="button" data-theme-option="light" aria-pressed="false" title="白天" aria-label="白天"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
-          <button type="button" data-theme-option="dark" aria-pressed="false" title="黑夜" aria-label="黑夜"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
+          <button type="button" data-theme-option="light" aria-pressed="false" title="浅色模式" aria-label="浅色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
+          <button type="button" data-theme-option="dark" aria-pressed="false" title="深色模式" aria-label="深色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
         </div>
         <a class="btn btn-primary btn-sm" href="../#contact">预约演示</a>
-        <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="菜单"><span></span><span></span></button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="导航菜单"><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -48,8 +48,8 @@
         <a href="./"><span class="n">01</span>快速开始</a><a href="./architecture.html"><span class="n">02</span>产品架构</a><a href="./services.html"><span class="n">03</span>子系统与端口</a><a href="./roles.html"><span class="n">04</span>角色与权限</a><a href="./ai-assistant.html"><span class="n">05</span>AI 助理接入与沙盒</a><a href="./white-label.html"><span class="n">06</span>品牌白标</a><a href="./sample-data.html"><span class="n">07</span>样板数据</a><a href="./deployment.html" aria-current="page"><span class="n">08</span>生产部署与安全</a>
       </nav>
       <div class="side-foot">
-        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub 代码仓库</a>
+        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/issues" target="_blank" rel="noopener">问题与建议反馈</a>
         <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>
       </div>
     </aside>
@@ -57,37 +57,37 @@
       <article class="doc">
         <div class="crumb">文档中心 / 生产部署与安全</div>
         <h1>生产部署与安全</h1>
-        <p class="lead">统一登录、飞书、DMS 对接与安全清单</p>
+        <p class="lead">企业统一身份认证、飞书应用、DMS 数据源对接与生产上线安全基线</p>
         
-<p>演示模式适合售前与评估。正式落地时，需要接入企业统一登录、飞书应用与 DMS 数据源，并关闭全部演示开关。</p>
-<h2>1. 统一登录与权限</h2>
-<div class="table-wrap"><table><thead><tr><th>变量</th><th>说明</th></tr></thead><tbody><tr><td><code>LANXIN_AUTH</code></td><td><code>on</code>（强制登录）/ <code>audit</code>（仅记录）/ <code>off</code> / <code>demo</code>（演示身份切换，生产禁用）</td></tr><tr><td><code>LANXIN_AUTH_LOGIN_MODE</code></td><td><code>casdoor</code>（OIDC）或 <code>feishu_otp</code>（飞书验证码）</td></tr><tr><td><code>LANXIN_AUTH_ISSUER</code> / <code>LANXIN_AUTH_CLIENT_ID</code> / <code>LANXIN_AUTH_CLIENT_SECRET</code></td><td>OIDC 颁发者与客户端凭据</td></tr><tr><td><code>LANXIN_AUTH_BASE_URL</code></td><td>各子系统对外访问地址，用于回调</td></tr><tr><td><code>LANXIN_AUTH_SESSION_SECRET</code> / <code>LANXIN_AUTH_SSO_SECRET</code></td><td>会话与跨系统单点登录签名密钥（≥32 字节随机值）</td></tr><tr><td><code>LANXIN_AUTH_COOKIE_DOMAIN</code></td><td>跨子域共享登录态的 Cookie 域</td></tr><tr><td><code>LANXIN_AUTH_POLICY_FILE</code></td><td>权限策略文件，默认 <code>config/permissions-policy.json</code></td></tr><tr><td><code>LANXIN_AUTH_SERVICE_TOKENS</code></td><td>系统间调用令牌，格式 <code>name:role:token</code>（token ≥20 字符）</td></tr></tbody></table></div>
-<h2>2. 通知中心（飞书）</h2>
-<div class="table-wrap"><table><thead><tr><th>变量</th><th>说明</th></tr></thead><tbody><tr><td><code>LANCLAW_SANDBOX</code></td><td>设为 <code>0</code> 使用真实飞书发送（演示模式为 <code>1</code>，本地模拟发送与回调）</td></tr><tr><td><code>LANCLAW_FEISHU_APP_ID</code> / <code>LANCLAW_FEISHU_APP_SECRET</code></td><td>飞书自建应用凭据（需开通消息、卡片与任务权限）</td></tr><tr><td><code>FEISHU_TODO_ENABLED</code></td><td>是否同步创建飞书待办</td></tr><tr><td><code>LANXIN_LANCLAW_TOKEN</code></td><td>业务系统调用通知中心的服务令牌</td></tr></tbody></table></div>
-<h2>3. DMS 数据源</h2>
-<p>DMS 数据同步中台通过 Connector 抽象接入主机厂 DMS。演示版内置本地样板同步流水线；生产环境可实现接口导出、数据库只读视图或浏览器自动导出三种方式之一，输出到 <code>LANXIN_DMS_DATA_DIR</code>，下游报表与提醒应用无需改动。</p>
-<h2>4. AI 助理（MCP）</h2>
-<div class="table-wrap"><table><thead><tr><th>变量</th><th>说明</th></tr></thead><tbody><tr><td><code>LANXIN_MCP_DEMO_TOKENS</code></td><td>生产必须为 <code>0</code></td></tr><tr><td><code>LANXIN_MCP_ISSUER</code></td><td>OAuth 2.0 授权服务器地址</td></tr><tr><td><code>LANXIN_MCP_RESOURCE_URL</code></td><td>MCP 资源地址（对外 HTTPS）</td></tr><tr><td><code>LANXIN_MCP_ROLE_PREFIX</code></td><td>统一登录中的角色前缀，默认 <code>lanxin-</code></td></tr><tr><td><code>LANXIN_MCP_AUDIT_LOG</code></td><td>审计日志路径（自动以 0600 权限创建）</td></tr></tbody></table></div>
-<h2>5. 单容器 / Cloudflare Containers 演示部署</h2>
-<p>仓库根目录内置 <code>Dockerfile</code>（将全套 11 个 Python 服务、2 张静态地图与 nginx 反向代理打入单镜像并在构建期预灌样板数据），<code>deploy/cloudflare/</code> 包含 Cloudflare Worker + Durable Object Container 路由配置：</p>
-<pre><code># 本地验证单容器（监听 8080，通过 X-Lanxin-Host 或 Host 路由至各子系统）
+<p>本地演示模式适用于产品功能评估与售前方案验证。在面向生产环境实施企业级私有化部署时，须对接企业统一身份认证服务、飞书企业自建应用与真实主机厂 DMS 数据源，并严格关闭全部演示与沙盒开关。</p>
+<h2>1. 统一身份认证与权限配置</h2>
+<div class="table-wrap"><table><thead><tr><th>环境变量</th><th>参数配置说明</th></tr></thead><tbody><tr><td><code>LANXIN_AUTH</code></td><td>鉴权运行模式：<code>on</code>（生产环境强制登录鉴权）、<code>audit</code>（仅审计记录）、<code>off</code>（关闭）或 <code>demo</code>（本地演示角色切换，生产环境严禁启用）</td></tr><tr><td><code>LANXIN_AUTH_LOGIN_MODE</code></td><td>登录认证方式：<code>casdoor</code>（标准 OIDC 协议）或 <code>feishu_otp</code>（飞书动态验证码认证）</td></tr><tr><td><code>LANXIN_AUTH_ISSUER</code> / <code>LANXIN_AUTH_CLIENT_ID</code> / <code>LANXIN_AUTH_CLIENT_SECRET</code></td><td>OIDC 身份提供商颁发者地址与客户端应用凭据</td></tr><tr><td><code>LANXIN_AUTH_BASE_URL</code></td><td>各业务子系统对外公网或内网标准访问地址，用于构造认证回调链接</td></tr><tr><td><code>LANXIN_AUTH_SESSION_SECRET</code> / <code>LANXIN_AUTH_SSO_SECRET</code></td><td>会话签名与跨子系统单点登录签名密钥（生产环境须配置不少于 32 字节的高熵随机密钥）</td></tr><tr><td><code>LANXIN_AUTH_COOKIE_DOMAIN</code></td><td>跨子域共享登录会话状态的父级 Cookie 域名</td></tr><tr><td><code>LANXIN_AUTH_POLICY_FILE</code></td><td>集中式权限策略文件路径，默认读取 <code>config/permissions-policy.json</code></td></tr><tr><td><code>LANXIN_AUTH_SERVICE_TOKENS</code></td><td>内部子系统间调用认证令牌列表，格式为 <code>name:role:token</code>（令牌长度不少于 20 个字符）</td></tr></tbody></table></div>
+<h2>2. 消息与待办网关配置（飞书）</h2>
+<div class="table-wrap"><table><thead><tr><th>环境变量</th><th>参数配置说明</th></tr></thead><tbody><tr><td><code>LANCLAW_SANDBOX</code></td><td>生产环境须设为 <code>0</code> 以启用真实飞书消息下发（本地演示模式默认为 <code>1</code>，由内置沙盒模拟消息发送与交互回调）</td></tr><tr><td><code>LANCLAW_FEISHU_APP_ID</code> / <code>LANCLAW_FEISHU_APP_SECRET</code></td><td>飞书开放平台企业自建应用凭据（需开通即时消息、交互卡片及飞书待办任务相关权限）</td></tr><tr><td><code>FEISHU_TODO_ENABLED</code></td><td>下发预警交互卡片时是否同步为责任人创建飞书待办事项</td></tr><tr><td><code>LANXIN_LANCLAW_TOKEN</code></td><td>各保客业务子系统调用 LanClaw 云爪通知中心的服务间认证令牌</td></tr></tbody></table></div>
+<h2>3. 主机厂 DMS 数据源对接</h2>
+<p>DMS 数据同步中台通过标准化连接器（Connector）抽象层对接主机厂售后管理系统。演示环境内置本地合成样板数据同步流水线；生产环境可根据客户 IT 架构选用 REST API 接口同步、数据仓库只读视图抽取或受控自动化报表导出任一接入方式，仅需将标准化数据集输出至 <code>LANXIN_DMS_DATA_DIR</code> 指定目录，下游区域售后报表与各超期提醒子系统即可无需代码改造直接投入运行。</p>
+<h2>4. 智能体服务端配置（MCP）</h2>
+<div class="table-wrap"><table><thead><tr><th>环境变量</th><th>参数配置说明</th></tr></thead><tbody><tr><td><code>LANXIN_MCP_DEMO_TOKENS</code></td><td>生产环境必须显式设为 <code>0</code>，严禁开启免密演示令牌签发端点</td></tr><tr><td><code>LANXIN_MCP_ISSUER</code></td><td>OAuth 2.0 统一身份授权服务器颁发者地址</td></tr><tr><td><code>LANXIN_MCP_RESOURCE_URL</code></td><td>兰芯保客 MCP 受保护资源对外标准 HTTPS 访问地址</td></tr><tr><td><code>LANXIN_MCP_ROLE_PREFIX</code></td><td>统一身份令牌中的业务角色命名前缀，默认值为 <code>lanxin-</code></td></tr><tr><td><code>LANXIN_MCP_AUDIT_LOG</code></td><td>MCP 结构化调用审计日志落盘路径（服务启动时自动以 <code>0600</code> 最小权限创建）</td></tr></tbody></table></div>
+<h2>5. 单容器构建与 Cloudflare Containers 部署</h2>
+<p>代码仓库根目录提供标准化 <code>Dockerfile</code>（将全套 11 个 Python 服务进程、2 项静态空间地图与 Nginx 反向代理封装至单一容器镜像，并在镜像构建阶段预生成合成样板数据），<code>deploy/cloudflare/</code> 目录包含配套的 Cloudflare Worker 与 Durable Object Container 边缘路由配置：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">Shell</span></div><pre><code># 本地构建单容器演示镜像（容器内监听 8080 端口，依据 X-Lanxin-Host 或 Host 请求头路由至对应子系统）
 docker build --platform linux/amd64 -t lanxin-retention-demo .
 
-# 部署至 Cloudflare Containers（默认空闲 5 分钟自动休眠至 0 费用）
-cd deploy/cloudflare &amp;&amp; wrangler deploy</code></pre>
-<h2>6. 上线安全清单</h2>
+# 发布至 Cloudflare Containers（默认配置空闲 5 分钟后自动休眠以控制运行成本）
+cd deploy/cloudflare &amp;&amp; wrangler deploy</code></pre></div>
+<h2>6. 生产环境上线安全核查清单</h2>
 <ul>
-  <li>关闭 <code>LANXIN_AUTH=demo</code>、<code>LANCLAW_SANDBOX=1</code>、<code>LANXIN_MCP_DEMO_TOKENS=1</code>。</li>
-  <li>替换全部演示密钥（<code>start_demo.sh</code> 中的默认 SSO 密钥仅供本地使用）。</li>
-  <li>全部子系统置于 HTTPS 反向代理之后，仅暴露门户、必要业务入口与 MCP。</li>
-  <li>为 SQLite 数据目录与审计日志配置备份与访问控制。</li>
-  <li>执行 <code>scripts/verify_desensitization.py --strict</code> 与冒烟测试后再发布。</li>
-  <li>定期复核 <code>permissions-policy.json</code> 中的账号与角色。</li>
+  <li><strong>关闭全部演示与沙盒开关</strong>：核验生产环境变量已明确配置为 <code>LANXIN_AUTH=on</code>、<code>LANCLAW_SANDBOX=0</code> 及 <code>LANXIN_MCP_DEMO_TOKENS=0</code>。</li>
+  <li><strong>轮换全量会话与服务间密钥</strong>：严禁在生产环境沿用 <code>start_demo.sh</code> 中的本地默认密钥，所有签名密钥与服务令牌均须替换为高熵随机机密值并纳入企业密钥管理系统。</li>
+  <li><strong>落实传输层加密与网络边界收敛</strong>：将全套后端子系统部署于受控 HTTPS 反向代理内网侧，仅按最小暴露原则对外开放运营门户、必要业务应用及受保护的 MCP 服务端点。</li>
+  <li><strong>配置持久化数据备份与访问控制</strong>：为各子系统 SQLite 数据存储目录及 MCP 审计日志文件建立定时离线备份策略与操作系统级最小权限访问控制。</li>
+  <li><strong>执行发布前自动化质量门禁</strong>：正式上线前须完整执行 <code>scripts/verify_desensitization.py --strict</code> 零泄漏扫描及 <code>scripts/smoke_test_suite.py</code> 全链路冒烟测试并确认全部通过。</li>
+  <li><strong>建立周期性账号权限复核机制</strong>：定期审计 <code>config/permissions-policy.json</code> 中的授权人员名单、系统角色等级及门店行级绑定范围。</li>
 </ul>
-<h2>开源协议</h2>
-<p>本项目采用 <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>，再分发须保留 <code>NOTICE</code> 署名。企业私有化实施、定制开发与运营陪跑请联系 <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>。</p>
+<h2>开源许可与商业支持</h2>
+<p>本项目基于 <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> 开源许可协议发布，再分发或发布衍生版本须严格保留 <code>NOTICE</code> 文件中的著作权署名。如需企业级私有化部署实施、主机厂业务定制开发或售后保客运营咨询服务，敬请致信 <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>。</p>
 
-        <nav class="pager" aria-label="翻页"><a class="prev" href="./sample-data.html"><small>上一篇</small>样板数据</a></nav>
+        <nav class="pager" aria-label="章节翻页"><a class="prev" href="./sample-data.html"><small>上一篇</small><span>样板数据</span></a></nav>
       </article>
     </main>
   </div>
@@ -95,7 +95,7 @@ cd deploy/cloudflare &amp;&amp; wrangler deploy</code></pre>
   <footer class="site-footer">
     <div class="container" style="max-width:1280px">
       <div class="footer-legal" style="padding-top:0">
-        <div><p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源协议</p></div>
+        <div><p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源许可协议</p></div>
         <div class="footer-reg"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2026002396号</a><a href="https://lancloudtech.com" target="_blank" rel="noopener">兰芯云朵官网</a><span>© 2026 LAN Cloud AI</span></div>
       </div>
     </div>

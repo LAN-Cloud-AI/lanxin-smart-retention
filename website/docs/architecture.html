@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>产品架构 · 兰芯智能保客文档中心 | 兰芯云朵</title>
-  <meta name="description" content="兰芯智能保客技术文档：四层架构与模块间数据流">
+  <meta name="description" content="兰芯智能保客（集团售后保客的 AI 运营中台）技术文档：兰芯智能保客 · 集团售后保客的 AI 运营中台：四层技术架构与跨模块数据流">
   <link rel="icon" href="../assets/logo/lan-mark-bright.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/logo/icon-180.png">
   <script src="../theme.js"></script>
@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="./docs.css">
 </head>
 <body>
-  <a class="skip-link" href="#doc">跳到正文</a>
+  <a class="skip-link" href="#doc">跳转至正文</a>
   <header class="site-header">
     <div class="container header-inner" style="max-width:1280px">
-      <a class="brand" href="../" aria-label="兰芯智能保客 · 兰芯云朵">
+      <a class="brand" href="../" aria-label="兰芯智能保客 · 集团售后保客的 AI 运营中台">
         <span class="brand-mark">
           <img class="mark-light" src="../assets/logo/lan-mark-bright.svg" width="230" height="88" alt="">
           <img class="mark-dark" src="../assets/logo/lan-mark-black.svg" width="230" height="88" alt="">
@@ -32,11 +32,11 @@
       <div class="header-actions">
         <div class="theme-switch" role="group" aria-label="外观模式">
           <button type="button" data-theme-option="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg></button>
-          <button type="button" data-theme-option="light" aria-pressed="false" title="白天" aria-label="白天"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
-          <button type="button" data-theme-option="dark" aria-pressed="false" title="黑夜" aria-label="黑夜"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
+          <button type="button" data-theme-option="light" aria-pressed="false" title="浅色模式" aria-label="浅色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
+          <button type="button" data-theme-option="dark" aria-pressed="false" title="深色模式" aria-label="深色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
         </div>
         <a class="btn btn-primary btn-sm" href="../#contact">预约演示</a>
-        <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="菜单"><span></span><span></span></button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="导航菜单"><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -48,8 +48,8 @@
         <a href="./"><span class="n">01</span>快速开始</a><a href="./architecture.html" aria-current="page"><span class="n">02</span>产品架构</a><a href="./services.html"><span class="n">03</span>子系统与端口</a><a href="./roles.html"><span class="n">04</span>角色与权限</a><a href="./ai-assistant.html"><span class="n">05</span>AI 助理接入与沙盒</a><a href="./white-label.html"><span class="n">06</span>品牌白标</a><a href="./sample-data.html"><span class="n">07</span>样板数据</a><a href="./deployment.html"><span class="n">08</span>生产部署与安全</a>
       </nav>
       <div class="side-foot">
-        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub 代码仓库</a>
+        <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/issues" target="_blank" rel="noopener">问题与建议反馈</a>
         <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>
       </div>
     </aside>
@@ -57,77 +57,81 @@
       <article class="doc">
         <div class="crumb">文档中心 / 产品架构</div>
         <h1>产品架构</h1>
-        <p class="lead">四层架构与模块间数据流</p>
+        <p class="lead">兰芯智能保客 · 集团售后保客的 AI 运营中台：四层技术架构与跨模块数据流</p>
         
-<p>兰芯智能保客由四层组成：底座层提供统一身份与品牌配置；中台层沉淀主数据、分群、DMS 数据与统一通知；应用层承载五大保客场景与两张空间地图；入口层面向人（运营门户）与 AI（兰芯保客 MCP）。所有子系统共享同一份主数据、同一套权限策略与同一个通知网关。</p>
+<p><strong>兰芯智能保客 · 集团售后保客的 AI 运营中台</strong>采用四层解耦架构设计：<strong>底座层</strong>提供统一身份认证、五级权限控制与主机厂品牌白标配置；<strong>中台层</strong>集中沉淀组织主数据、客户与门店分群、DMS 标准化数据集及消息通知网关；<strong>应用层</strong>承载五大售后保客业务场景与两项空间可视化服务；<strong>入口层</strong>同时面向业务人员（运营门户）与智能体客户端（兰芯保客 MCP）。全平台所有子系统共享同一权威主数据源、同一套权限策略与统一通知闭环网关。</p>
 <h2>交互式架构蓝图</h2>
-<p>点击任意模块，查看职责、端口与上下游联动（绿色高亮）。</p>
+<p>点选下方任意架构节点（或右侧面板中的关联模块标签），即可检视对应模块的核心职责、监听端口及上下游数据联动关系。</p>
+<div class="arch-legend" aria-hidden="true">
+  <span class="arch-legend-item"><span class="arch-swatch"></span>当前选中模块</span>
+  <span class="arch-legend-item"><span class="arch-swatch linked"></span>上下游关联模块</span>
+</div>
 <div class="arch-layout">
   <div class="arch-layers">
     <div class="arch-layer">
-      <div class="layer-label"><span>第 4 层 · 统一入口与 AI 助理</span><span>Portal / MCP</span></div>
+      <div class="layer-label"><span>第 4 层 · 统一门户入口与智能体服务</span><span>Portal / MCP</span></div>
       <div class="node-row">
-        <button type="button" class="arch-node" data-node="hub"><strong>运营门户</strong><span>:9004 · Hub</span></button>
-        <button type="button" class="arch-node" data-node="mcp"><strong>兰芯保客 MCP</strong><span>:9014 · 39 Tools</span></button>
+        <button type="button" class="arch-node" data-node="hub" aria-pressed="false"><strong>运营门户</strong><span>:9004 · Hub</span></button>
+        <button type="button" class="arch-node" data-node="mcp" aria-pressed="true"><strong>兰芯保客 MCP</strong><span>:9014 · 39 Tools</span></button>
       </div>
     </div>
     <div class="arch-layer">
-      <div class="layer-label"><span>第 3 层 · 五大保客场景与空间地图</span><span>Apps &amp; Maps</span></div>
+      <div class="layer-label"><span>第 3 层 · 五大售后保客场景与空间地图</span><span>Apps &amp; Maps</span></div>
       <div class="node-row">
-        <button type="button" class="arch-node" data-node="report"><strong>区域报表与豁免</strong><span>:9013</span></button>
-        <button type="button" class="arch-node" data-node="accident"><strong>事故车超期预警</strong><span>:9000 · 7/10/14d</span></button>
-        <button type="button" class="arch-node" data-node="vip"><strong>VIP 保养闭环</strong><span>:9002</span></button>
-        <button type="button" class="arch-node" data-node="nss"><strong>NSS 90 天满意度</strong><span>:9005 · Day-89</span></button>
-        <button type="button" class="arch-node" data-node="wecom"><strong>企微群与超时评分</strong><span>:5001</span></button>
-        <button type="button" class="arch-node" data-node="maps"><strong>网点地图与热力图</strong><span>:9018 / :9019</span></button>
+        <button type="button" class="arch-node" data-node="report" aria-pressed="false"><strong>区域报表与豁免</strong><span>:9013</span></button>
+        <button type="button" class="arch-node" data-node="accident" aria-pressed="false"><strong>事故车超期提醒</strong><span>:9000 · 7/10/14d</span></button>
+        <button type="button" class="arch-node" data-node="vip" aria-pressed="false"><strong>VIP 保养闭环</strong><span>:9002</span></button>
+        <button type="button" class="arch-node" data-node="nss" aria-pressed="false"><strong>NSS 90 天满意度</strong><span>:9005 · Day-89</span></button>
+        <button type="button" class="arch-node" data-node="wecom" aria-pressed="false"><strong>企微群与响应评分</strong><span>:5001</span></button>
+        <button type="button" class="arch-node" data-node="maps" aria-pressed="false"><strong>网点地图与热力图</strong><span>:9018 / :9019</span></button>
       </div>
     </div>
     <div class="arch-layer">
       <div class="layer-label"><span>第 2 层 · 主数据、分群与协同中台</span><span>Core Platform</span></div>
       <div class="node-row">
-        <button type="button" class="arch-node" data-node="contacts"><strong>兰芯联络人</strong><span>:9015 · Master Data</span></button>
-        <button type="button" class="arch-node" data-node="groups"><strong>门店与用户分群</strong><span>:9016</span></button>
-        <button type="button" class="arch-node" data-node="dms"><strong>DMS 数据同步中台</strong><span>:9003 · Connector</span></button>
-        <button type="button" class="arch-node" data-node="lanclaw"><strong>LanClaw 云爪通知中心</strong><span>:9017 · IM Gateway</span></button>
+        <button type="button" class="arch-node" data-node="contacts" aria-pressed="false"><strong>兰芯联络人</strong><span>:9015 · Master Data</span></button>
+        <button type="button" class="arch-node" data-node="groups" aria-pressed="false"><strong>门店与用户分群</strong><span>:9016</span></button>
+        <button type="button" class="arch-node" data-node="dms" aria-pressed="false"><strong>DMS 数据同步中台</strong><span>:9003 · Connector</span></button>
+        <button type="button" class="arch-node" data-node="lanclaw" aria-pressed="false"><strong>LanClaw 云爪通知中心</strong><span>:9017 · IM Gateway</span></button>
       </div>
     </div>
     <div class="arch-layer">
-      <div class="layer-label"><span>第 1 层 · 统一身份与品牌底座</span><span>Foundation</span></div>
+      <div class="layer-label"><span>第 1 层 · 统一身份与品牌白标底座</span><span>Foundation</span></div>
       <div class="node-row">
-        <button type="button" class="arch-node" data-node="auth"><strong>lanxin-auth 五级权限</strong><span>OIDC + Demo Switcher</span></button>
-        <button type="button" class="arch-node" data-node="brand"><strong>oem_brand.json 白标</strong><span>BoardUI Design System</span></button>
+        <button type="button" class="arch-node" data-node="auth" aria-pressed="false"><strong>lanxin-auth 五级权限</strong><span>OIDC + Demo Switcher</span></button>
+        <button type="button" class="arch-node" data-node="brand" aria-pressed="false"><strong>oem_brand.json 白标</strong><span>BoardUI Design System</span></button>
       </div>
     </div>
   </div>
   <aside class="arch-detail" aria-live="polite">
-    <div class="arch-detail-head"><h3 id="archDetailTitle">兰芯保客 MCP</h3><span class="port-pill" id="archDetailPort">:9014</span></div>
+    <div class="arch-detail-head"><h3 id="archDetailTitle">兰芯保客 MCP 服务端</h3><span class="port-pill" id="archDetailPort">:9014</span></div>
     <p class="detail-desc" id="archDetailDesc"></p>
     <ul class="detail-list" id="archDetailBullets"></ul>
-    <div class="detail-sub">上下游联动模块</div>
+    <div class="detail-sub">上下游关联模块（点击跳转）</div>
     <div class="pipe-tags" id="archDetailLinks"></div>
   </aside>
 </div>
-<h2>核心数据流</h2>
+<h2>核心跨模块数据流</h2>
 <ol>
-  <li><strong>主数据下发</strong>：兰芯联络人与门店分群在每次写操作后原子导出 <code>store_directory.json</code> / <code>store_groups.json</code>，各业务系统按需读取，保证全系统口径一致。</li>
-  <li><strong>业务数据采集</strong>：DMS 数据同步中台通过可插拔 Connector 拉取工单、保养任务与报表源表，标准化后写入 <code>reportdb.sqlite3</code> 与 <code>data/dms_hub/</code>。</li>
-  <li><strong>规则触发</strong>：事故车、VIP、NSS、企微等应用按定时策略计算命中名单，并调用 LanClaw 发送交互卡片与待办。</li>
-  <li><strong>闭环回写</strong>：一线在卡片上确认后，LanClaw 回调业务系统更新状态，并汇总每日触达与闭环统计。</li>
-  <li><strong>AI 查询</strong>：兰芯保客 MCP 以调用者本人身份读取上述数据源，按五级角色过滤结果并写入审计日志。</li>
+  <li><strong>权威主数据分发</strong>：兰芯联络人与门店及用户分群服务在每次写操作提交后，以原子方式导出 <code>store_directory.json</code> 与 <code>store_groups.json</code>；下游各业务子系统按统一数据契约读取，确保全平台组织架构与分群口径严格一致。</li>
+  <li><strong>业务数据采集与标准化</strong>：DMS 数据同步中台通过可插拔连接器（Connector）统一采集维修工单、保养任务与售后源表，经标准化转换后写入 <code>reportdb.sqlite3</code> 与 <code>data/dms_hub/</code> 数据集目录。</li>
+  <li><strong>业务规则评估与预警触发</strong>：事故车超期提醒、VIP 保养提醒、NSS 问卷提醒及企业微信管理等应用按既定调度策略计算命中清单，并调用 LanClaw 云爪通知中心定向下发交互卡片与飞书待办任务。</li>
+  <li><strong>一线处置与闭环回写</strong>：业务人员在交互卡片完成处置确认后，LanClaw 云爪通知中心实时回调对应业务子系统更新闭环状态，并按日汇总各业务线触达率与待办完成率。</li>
+  <li><strong>智能体同权受控查询</strong>：兰芯保客 MCP 严格以调用者本人身份访问上述业务数据源，依据五级角色策略执行行级数据过滤与敏感字段脱敏掩码，并将全量调用明细实时落盘至审计日志。</li>
 </ol>
-<h2>目录结构</h2>
-<pre><code>lanxin-smart-retention/
-├── config/                 # oem_brand.json 品牌白标、permissions-policy.json 权限策略
+<h2>代码仓库目录结构</h2>
+<div class="code-block"><div class="code-head"><span class="code-lang">目录结构</span></div><pre><code>lanxin-smart-retention/
+├── config/                 # oem_brand.json 主机厂品牌白标配置、permissions-policy.json 权限策略
 ├── packages/
-│   ├── lanxin-auth/        # 统一身份与五级权限（含演示身份切换）
-│   ├── lanxin-brand/       # 品牌配置读取
-│   └── design-system/      # BoardUI 设计系统与品牌资源（sync.sh 同步到各子系统）
-├── services/               # 中台：hub / contacts / groups / lanclaw / dms-sync / mcp
-├── apps/                   # 保客场景：accident / vip / nss / wecom
-├── maps/                   # 空间地图：store-map / top30-heatmap
-├── scripts/                # 样板数据、白标同步、门禁与冒烟测试、文档生成
-└── website/                # 商务官网与文档中心（GitHub Pages）</code></pre>
-        <nav class="pager" aria-label="翻页"><a class="prev" href="./"><small>上一篇</small>快速开始</a><a class="next" href="./services.html"><small>下一篇</small>子系统与端口</a></nav>
+│   ├── lanxin-auth/        # 统一身份认证与五级权限控制底座（含演示身份即时切换）
+│   ├── lanxin-brand/       # 品牌白标元数据读取与模板上下文注入
+│   └── design-system/      # BoardUI 设计系统样式与标准品牌资产（sync.sh 分发至全部子系统）
+├── services/               # 核心中台服务：hub / contacts / groups / lanclaw / dms-sync / mcp
+├── apps/                   # 售后保客应用：accident / vip / nss / wecom
+├── maps/                   # 空间地理可视化：store-map / top30-heatmap
+├── scripts/                # 合成样板数据构建、品牌同步、安全门禁与冒烟测试、文档中心生成
+└── website/                # 产品官方网站与技术文档中心（支持静态托管部署）</code></pre></div>
+        <nav class="pager" aria-label="章节翻页"><a class="prev" href="./"><small>上一篇</small><span>快速开始</span></a><a class="next" href="./services.html"><small>下一篇</small><span>子系统与端口</span></a></nav>
       </article>
     </main>
   </div>
@@ -135,7 +139,7 @@
   <footer class="site-footer">
     <div class="container" style="max-width:1280px">
       <div class="footer-legal" style="padding-top:0">
-        <div><p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源协议</p></div>
+        <div><p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源许可协议</p></div>
         <div class="footer-reg"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2026002396号</a><a href="https://lancloudtech.com" target="_blank" rel="noopener">兰芯云朵官网</a><span>© 2026 LAN Cloud AI</span></div>
       </div>
     </div>

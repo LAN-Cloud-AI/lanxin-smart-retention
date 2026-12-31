@@ -170,46 +170,49 @@ def render_docs_html(cfg: Settings) -> str:
       --green:#15803d; --green-bg:#dcfce7; --orange:#c2410c; --orange-bg:#ffedd5;
     }}
     * {{ box-sizing:border-box; }}
-    body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }}
+    body {{ margin:0; font:14px/1.6 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }}
+    :focus-visible {{ outline:2px solid var(--primary); outline-offset:2px; }}
     .topbar {{ background:var(--surface); border-bottom:1px solid var(--border); height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; position:sticky; top:0; z-index:10; }}
     .brand {{ display:flex; align-items:center; gap:12px; font-weight:600; font-size:15px; }}
-    .brand img {{ height:26px; display:block; }}
+    .brand img {{ height:28px; display:block; }}
     .topbar a {{ color:var(--primary); text-decoration:none; font-weight:500; }}
-    .wrap {{ max-width:1120px; margin:24px auto 56px; padding:0 20px; display:flex; flex-direction:column; gap:20px; }}
+    .topbar a:hover {{ text-decoration:underline; }}
+    .wrap {{ max-width:1120px; margin:24px auto 56px; padding:0 24px; display:flex; flex-direction:column; gap:20px; }}
     .hero {{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:center; }}
-    .hero h1 {{ margin:0 0 6px; font-size:22px; }}
-    .meta-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; width:100%; margin-top:8px; }}
-    .meta-item {{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }}
+    .hero h1 {{ margin:0; font-size:22px; line-height:1.35; }}
+    .meta-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; width:100%; margin-top:4px; }}
+    .meta-item {{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-variant-numeric:tabular-nums; }}
     .meta-item span {{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }}
     .meta-item code {{ font-size:13px; color:var(--primary); word-break:break-all; }}
     .card {{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 24px; }}
-    .card-hd {{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }}
+    .card-hd {{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }}
     .card-hd h2 {{ margin:0; font-size:16px; }}
-    .pill {{ background:var(--primary-bg); color:var(--primary); font-size:12px; font-weight:600; padding:2px 10px; border-radius:999px; }}
-    table {{ width:100%; border-collapse:collapse; font-size:13.5px; }}
-    th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }}
-    th {{ background:var(--bg); color:var(--muted); font-weight:600; }}
+    .pill {{ display:inline-flex; align-items:center; height:24px; background:var(--primary-bg); color:var(--primary); font-size:12px; font-weight:600; line-height:1; padding:0 10px; border-radius:999px; font-variant-numeric:tabular-nums; }}
+    .table-wrap {{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }}
+    table {{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }}
+    th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }}
+    th {{ background:var(--bg); color:var(--muted); font-weight:600; white-space:nowrap; }}
     code {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#f1f5f9; padding:2px 6px; border-radius:6px; font-size:12.5px; }}
     pre {{ background:#0f172a; color:#e2e8f0; padding:14px 16px; border-radius:12px; overflow:auto; margin:10px 0; }}
     pre code {{ background:transparent; color:inherit; padding:0; }}
-    .badge {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:500; }}
+    .badge {{ display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; font-size:12px; font-weight:500; line-height:1; white-space:nowrap; }}
     .badge-read {{ background:var(--green-bg); color:var(--green); }}
     .badge-write {{ background:var(--orange-bg); color:var(--orange); }}
     .role-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }}
-    .role-btn {{ text-align:left; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:all .15s; }}
+    .role-btn {{ text-align:left; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:border-color .15s, background-color .15s; font:inherit; }}
     .role-btn:hover, .role-btn.active {{ border-color:var(--primary); background:var(--primary-bg); }}
     .role-btn strong {{ font-size:14px; color:var(--text); }}
     .role-btn span {{ font-size:12px; color:var(--muted); }}
     .token-box {{ margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }}
     .token-meta {{ font-size:13px; color:var(--muted); margin-bottom:8px; }}
-    .btn-primary {{ background:var(--primary); color:#fff; border:0; border-radius:10px; padding:8px 16px; font-weight:500; cursor:pointer; }}
+    .btn-primary {{ display:inline-flex; align-items:center; justify-content:center; height:36px; background:var(--primary); color:#fff; border:0; border-radius:10px; padding:0 16px; font:inherit; font-weight:500; cursor:pointer; }}
     footer {{ text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px; }}
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/ds/brand/logo-blue.png" srcset="/ds/brand/logo-blue@2x.png 2x" alt="兰芯云朵">
+      <img src="/ds/brand/logo-blue.png" srcset="/ds/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28">
       <span>兰芯保客 MCP · AI 智能体接入指南</span>
     </div>
     <a href="{escape(hub_url, quote=True)}">返回运营门户</a>
@@ -231,31 +234,31 @@ def render_docs_html(cfg: Settings) -> str:
 
     <section class="card">
       <div class="card-hd"><h2>五级角色权限矩阵</h2><span class="pill">网页端与 AI 端严格一致</span></div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>角色</th><th>样例账号</th><th>可见范围与写入约束</th></tr></thead>
         <tbody>
           {"".join(f"<tr><td><strong>{escape(ROLE_LABELS.get(k, k))}</strong></td><td>{escape(v['display'])}</td><td>{escape(v['scope_desc'])}</td></tr>" for k, v in DEMO_MCP_ROLES.items())}
         </tbody>
-      </table>
+      </table></div>
     </section>
 
     <section class="card">
       <div class="card-hd"><h2>只读业务洞察工具（{len(read_tools)} 项）</h2><span class="pill">按角色与绑定门店自动过滤</span></div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>工具名称</th><th>所属模块</th><th>最低角色</th><th>类型</th></tr></thead>
         <tbody>{_rows_html(read_tools)}</tbody>
-      </table>
+      </table></div>
     </section>
 
     <section class="card">
       <div class="card-hd"><h2>超级管理员治理工具（{len(write_tools)} 项）</h2><span class="pill">非超管强制拦截</span></div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>工具名称</th><th>所属模块</th><th>最低角色</th><th>类型</th></tr></thead>
         <tbody>{_rows_html(write_tools)}</tbody>
-      </table>
+      </table></div>
     </section>
 
-    <footer>兰芯智能保客 · 兰芯云朵（LAN Cloud AI）开源出品</footer>
+    <footer>兰芯智能保客 · 集团售后保客的 AI 运营中台 · 兰芯云朵（LAN Cloud AI）开源出品</footer>
   </main>
   <script>
     (function(){{

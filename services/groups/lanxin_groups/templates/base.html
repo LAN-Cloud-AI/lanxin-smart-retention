@@ -369,9 +369,6 @@
     .mg-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px; }
     .mg-modal-body > .ant-form-item:last-child { margin-bottom: 0; }
     .mg-modal-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--ant-color-split); }
-    @media (max-width: 640px) {
-      .mg-modal-head, .mg-modal-body, .mg-modal-foot { padding-left: 16px; padding-right: 16px; }
-    }
 
     /* 车主完整档案弹窗 */
     .mg-row-clickable { cursor: pointer; }
@@ -656,7 +653,7 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
-    <footer class="ant-page-footer" style="text-align:center">兰芯智能保客 · 门店与用户分群</footer>
+    <footer class="ant-page-footer" style="text-align:center">兰芯智能保客 · 集团售后保客的 AI 运营中台 · 兰芯云朵（LAN Cloud AI）开源出品</footer>
   </div>
 
   <div id="mg-combo-portal" class="mg-combo-portal" role="listbox" hidden></div>
