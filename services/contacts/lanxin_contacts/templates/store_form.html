@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+{% set is_edit = (mode == 'edit') %}
+{% block title %}{{ '编辑门店' if is_edit else '新增门店' }} — 兰芯联络人{% endblock %}
+{% block content %}
+<header class="ant-page-header" data-ds-back="{{ '/stores/' ~ store.code if is_edit and store else '/' }}" data-ds-back-label="{{ store.name if is_edit and store else '门店通讯录' }}">
+  <div class="ant-page-header-heading">
+    <h1>{{ '编辑门店与联系人' if is_edit else '新增参与考核特约店' }}</h1>
+  </div>
+</header>
+
+<form method="post" action="{{ '/stores/' ~ store.code ~ '/edit' if is_edit and store else '/stores/new' }}" data-af-submit id="store-form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <div class="ant-card ant-mb-4">
+    <div class="ant-card-head"><h2 class="ant-card-head-title">门店基本信息</h2></div>
+    <div class="ant-card-body">
+      <div class="mc-form-grid">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="code">店代码 *</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="code" name="code" value="{{ form_vals.code }}" required {{ 'readonly' if is_edit }} placeholder="例如 YC-SH01" style="{{ 'background:#f5f7fa' if is_edit }}">
+          </div>
+        </div>
+        <div class="ant-form-item mc-col-span-2">
+          <label class="ant-form-item-label" for="name">店名称 *</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="name" name="name" value="{{ form_vals.name }}" required placeholder="例如 云驰汽车武汉光谷用户中心">
+          </div>
+        </div>
+        <div class="ant-form-item mc-col-span-2">
+          <label class="ant-form-item-label" for="full_name">门店全称</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="full_name" name="full_name" value="{{ form_vals.full_name }}" placeholder="例如 武汉某某汽车销售服务有限公司">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="joined_at">入网时间</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="joined_at" name="joined_at" value="{{ form_vals.joined_at }}" placeholder="例如 2024-06-15">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="region">所属区域 *</label>
+          <div class="ant-form-item-control">
+            {% set allow_custom_region = is_admin or actor_regions is none %}
+            {% set in_list = (form_vals.region in regions) or (not form_vals.region) or (not allow_custom_region) %}
+            <select class="ant-select" id="region" name="region" required onchange="var cw=document.getElementById('region-custom-wrap');if(cw)cw.hidden=(this.value!=='__custom__')">
+              <option value="">请选择区域</option>
+              {% for r in regions %}
+              <option value="{{ r }}" {{ 'selected' if form_vals.region == r }}>{{ r }}</option>
+              {% endfor %}
+              {% if allow_custom_region %}
+              <option value="__custom__" {{ 'selected' if not in_list }}>其他（手动填写）</option>
+              {% endif %}
+            </select>
+          </div>
+        </div>
+        {% if allow_custom_region %}
+        <div class="ant-form-item" id="region-custom-wrap" {{ 'hidden' if in_list }}>
+          <label class="ant-form-item-label" for="region_custom">自定义区域名</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="region_custom" name="region_custom" value="{{ '' if in_list else form_vals.region }}" placeholder="例如 华中区">
+          </div>
+        </div>
+        {% endif %}
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="store_type">门店类型</label>
+          <div class="ant-form-item-control">
+            {% set std_types = ['直营店', '代理店'] %}
+            <select class="ant-select" id="store_type" name="store_type">
+              <option value="">请选择门店类型</option>
+              {% if form_vals.store_type and form_vals.store_type not in std_types %}
+              <option value="{{ form_vals.store_type }}" selected>{{ form_vals.store_type }}</option>
+              {% endif %}
+              {% for st in std_types %}
+              <option value="{{ st }}" {{ 'selected' if form_vals.store_type == st }}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="store_func">门店功能</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="store_func" name="store_func" value="{{ form_vals.store_func }}" placeholder="例如 体验中心 / 服务中心 / 综合中心">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="email">门店邮箱</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="email" name="email" value="{{ form_vals.email }}" placeholder="例如 service@example.com">
+          </div>
+        </div>
+        <div class="ant-form-item mc-col-span-2">
+          <label class="ant-form-item-label" for="address">门店地址</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="address" name="address" value="{{ form_vals.address }}" placeholder="详细经营地址">
+          </div>
+        </div>
+
+        <div class="ant-form-item mc-col-span-all">
+          <div class="mc-geo-panel" id="mc-geo-panel" data-init-province="{{ form_vals.province }}" data-init-city="{{ form_vals.city }}" data-init-district="{{ form_vals.district }}">
+            <div class="mc-geo-head">
+              <div class="mc-geo-title-wrap">
+                <span class="mc-geo-title">门店省 / 市 / 区</span>
+                <span id="geo-status-tag" class="ant-tag {{ 'ant-tag-success' if geo_matched else ('ant-tag-warning' if (form_vals.province or form_vals.city or form_vals.district) else 'ant-tag-default') }}">
+                  {% if geo_matched %}
+                    已匹配：{{ [form_vals.province, form_vals.city, form_vals.district] | join(' / ') }}
+                  {% elif form_vals.province or form_vals.city or form_vals.district %}
+                    请完成省市区三级选择
+                  {% else %}
+                    未填写（选填）
+                  {% endif %}
+                </span>
+              </div>
+              <button type="button" class="ant-btn mc-geo-clear" id="geo-clear-btn" {{ 'hidden' if not (form_vals.province or form_vals.city or form_vals.district) }}>清空</button>
+            </div>
+
+            <div class="mc-geo-search-wrap">
+              <input
+                type="search"
+                class="ant-input"
+                id="geo-search"
+                autocomplete="off"
+                aria-label="快捷搜索省市区"
+                aria-autocomplete="list"
+                aria-controls="geo-suggest"
+                placeholder="快捷搜索省/市/区（如：江夏、北京朝阳、东莞塘厦）"
+              >
+              <div class="mc-geo-suggest" id="geo-suggest" role="listbox" hidden></div>
+            </div>
+
+            <div class="mc-geo-grid">
+              <div class="ant-form-item">
+                <label class="ant-form-item-label" for="province">门店省</label>
+                <div class="ant-form-item-control">
+                  <select class="ant-select" id="province" name="province">
+                    <option value="">请选择省份</option>
+                    {% if form_vals.province and form_vals.province not in geo_provinces %}
+                    <option value="{{ form_vals.province }}" selected>{{ form_vals.province }}</option>
+                    {% endif %}
+                    {% for p in geo_provinces %}
+                    <option value="{{ p }}" {{ 'selected' if form_vals.province == p }}>{{ p }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="ant-form-item">
+                <label class="ant-form-item-label" for="city">门店市</label>
+                <div class="ant-form-item-control">
+                  <select class="ant-select" id="city" name="city">
+                    <option value="">{{ '请选择城市' if geo_cities else '请先选择省份' }}</option>
+                    {% if form_vals.city and form_vals.city not in geo_cities %}
+                    <option value="{{ form_vals.city }}" selected>{{ form_vals.city }}</option>
+                    {% endif %}
+                    {% for c in geo_cities %}
+                    <option value="{{ c }}" {{ 'selected' if form_vals.city == c }}>{{ c }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="ant-form-item">
+                <label class="ant-form-item-label" for="district">门店区 / 县</label>
+                <div class="ant-form-item-control">
+                  <select class="ant-select" id="district" name="district">
+                    <option value="">{{ '请选择区县' if geo_districts else '请先选择城市' }}</option>
+                    {% if form_vals.district and form_vals.district not in geo_districts %}
+                    <option value="{{ form_vals.district }}" selected>{{ form_vals.district }}</option>
+                    {% endif %}
+                    {% for d in geo_districts %}
+                    <option value="{{ d }}" {{ 'selected' if form_vals.district == d }}>{{ d }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="mc-geo-error" id="geo-error" role="alert" hidden></div>
+          </div>
+        </div>
+
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="legacy_code">原代码</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="legacy_code" name="legacy_code" value="{{ form_vals.legacy_code }}" placeholder="换码前的历史店代码">
+          </div>
+        </div>
+        <div class="ant-form-item mc-col-span-2">
+          <label class="ant-form-item-label" for="legacy_name">原门店名称</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="legacy_name" name="legacy_name" value="{{ form_vals.legacy_name }}" placeholder="更名前的历史店名称">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="tech_support">技术支援</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="tech_support" name="tech_support" value="{{ form_vals.tech_support }}" placeholder="技术支援对接人">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="tech_director">技术大区</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="tech_director" name="tech_director" value="{{ form_vals.tech_director }}" placeholder="技术大区负责人">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="tech_region">技术援助区域</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="tech_region" name="tech_region" value="{{ form_vals.tech_region }}" placeholder="技术援助片区">
+          </div>
+        </div>
+
+        <div class="ant-form-item mc-col-span-all">
+          <label class="ant-form-item-label" for="note">备注</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="note" name="note" value="{{ form_vals.note }}" placeholder="选填：开业/迁址/特殊说明">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ant-card ant-mb-4">
+    <div class="ant-card-head">
+      <h2 class="ant-card-head-title">服务督导</h2>
+      {% if is_edit and form_vals.supervisor_open_id %}
+      <span class="ant-tag ant-tag-success">飞书已匹配</span>
+      {% elif is_edit and form_vals.supervisor_phone %}
+      <span class="ant-tag ant-tag-error">解析失败</span>
+      {% endif %}
+    </div>
+    <div class="ant-card-body">
+      <div class="mc-form-grid">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="supervisor_name">督导姓名</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="supervisor_name" name="supervisor_name" list="sup-datalist" value="{{ form_vals.supervisor_name }}" placeholder="例如 许三林">
+            <datalist id="sup-datalist">
+              {% for sp in supervisors %}
+              <option value="{{ sp.name }}">{{ sp.name }}</option>
+              {% endfor %}
+            </datalist>
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="supervisor_phone">督导手机号</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input mc-phone" id="supervisor_phone" name="supervisor_phone" value="{{ form_vals.supervisor_phone }}" placeholder="11 位手机号" inputmode="numeric" maxlength="20">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ant-card ant-mb-4">
+    <div class="ant-card-head">
+      <h2 class="ant-card-head-title">门店售后业务负责人（1~4 位）</h2>
+    </div>
+    <div class="ant-card-body">
+      {% for idx in range(1, 5) %}
+      {% set m = form_vals.managers[idx - 1] %}
+      <div class="mc-slot-grid">
+        <div class="mc-slot-label">负责人 {{ idx }}</div>
+        <div class="ant-form-item" style="margin-bottom:0;">
+          <label class="ant-form-item-label" for="manager_name_{{ idx }}">姓名</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="manager_name_{{ idx }}" name="manager_name_{{ idx }}" value="{{ m.name }}" placeholder="姓名">
+          </div>
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0;">
+          <label class="ant-form-item-label" for="manager_phone_{{ idx }}">手机号</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input mc-phone" id="manager_phone_{{ idx }}" name="manager_phone_{{ idx }}" value="{{ m.phone }}" placeholder="11 位手机号" inputmode="numeric" maxlength="20">
+          </div>
+        </div>
+        <div class="mc-slot-status">
+          {% if m.open_id %}
+          <span class="ant-tag ant-tag-success">飞书已匹配</span>
+          {% elif m.phone %}
+            {% if is_edit %}
+            <span class="ant-tag ant-tag-error">解析失败</span>
+            {% else %}
+            <span class="ant-tag ant-tag-warning">保存时匹配</span>
+            {% endif %}
+          {% else %}
+          <span class="muted">留空忽略</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="mc-form-actions">
+    <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-save"/></svg>{{ '保存修改' if is_edit else '确认新增' }}</button>
+    <a class="ant-btn" href="{{ '/stores/' ~ store.code if is_edit and store else '/' }}" data-ds-link="off">取消</a>
+  </div>
+</form>
+{% endblock %}
+{% block tail %}
+<script>
+(function () {
+  var supMap = {
+    {% for sp in supervisors %}
+    {{ sp.name | tojson }}: {{ sp.phone | tojson }},
+    {% endfor %}
+  };
+  var nameInput = document.getElementById('supervisor_name');
+  var phoneInput = document.getElementById('supervisor_phone');
+  if (nameInput && phoneInput) {
+    nameInput.addEventListener('change', function () {
+      var v = (nameInput.value || '').trim();
+      if (supMap[v]) phoneInput.value = supMap[v];
+    });
+  }
+
+  // ---- 中国行政区划离线三级联动 + 关键词智能匹配 ----
+  var provSel = document.getElementById('province');
+  var citySel = document.getElementById('city');
+  var distSel = document.getElementById('district');
+  var searchInput = document.getElementById('geo-search');
+  var suggestBox = document.getElementById('geo-suggest');
+  var statusTag = document.getElementById('geo-status-tag');
+  var clearBtn = document.getElementById('geo-clear-btn');
+  var errorBox = document.getElementById('geo-error');
+  var panel = document.getElementById('mc-geo-panel');
+  if (!provSel || !citySel || !distSel) return;
+
+  var divisions = null;
+  var flatEntries = [];
+  var activeIdx = -1;
+  var currentMatches = [];
+
+  function setOptions(sel, items, placeholder, selectedVal) {
+    sel.innerHTML = '';
+    var opt0 = document.createElement('option');
+    opt0.value = '';
+    opt0.textContent = placeholder;
+    sel.appendChild(opt0);
+    var found = false;
+    (items || []).forEach(function (val) {
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      if (val === selectedVal) {
+        opt.selected = true;
+        found = true;
+      }
+      sel.appendChild(opt);
+    });
+    if (selectedVal && !found) {
+      var fallback = document.createElement('option');
+      fallback.value = selectedVal;
+      fallback.textContent = selectedVal + '（待重新匹配）';
+      fallback.selected = true;
+      sel.appendChild(fallback);
+    }
+  }
+
+  function showGeoError(msg) {
+    if (!errorBox) return;
+    if (msg) {
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    } else {
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+    }
+  }
+
+  function syncValidityAndStatus() {
+    var p = provSel.value;
+    var c = citySel.value;
+    var d = distSel.value;
+    var anyFilled = !!(p || c || d);
+    if (clearBtn) clearBtn.hidden = !anyFilled;
+
+    provSel.setCustomValidity('');
+    citySel.setCustomValidity('');
+    distSel.setCustomValidity('');
+    provSel.removeAttribute('aria-invalid');
+    citySel.removeAttribute('aria-invalid');
+    distSel.removeAttribute('aria-invalid');
+
+    if (!anyFilled) {
+      if (statusTag) {
+        statusTag.className = 'ant-tag ant-tag-default';
+        statusTag.textContent = '未填写（选填）';
+      }
+      showGeoError('');
+      return;
+    }
+
+    var validInTree = divisions
+      ? !!(divisions[p] && divisions[p][c] && divisions[p][c].indexOf(d) !== -1)
+      : !!(p && c && d);
+
+    if (p && c && d && validInTree) {
+      if (statusTag) {
+        statusTag.className = 'ant-tag ant-tag-success';
+        statusTag.textContent = '已匹配：' + (p === c ? (p + ' / ' + d) : (p + ' / ' + c + ' / ' + d));
+      }
+      showGeoError('');
+    } else {
+      if (!p) provSel.setCustomValidity('请选择门店省');
+      else if (!c) citySel.setCustomValidity('请选择门店市');
+      else if (!d) distSel.setCustomValidity('请选择门店区/县');
+      else if (divisions && !validInTree) distSel.setCustomValidity('当前省市区归属不一致，请重新选择');
+
+      if (statusTag) {
+        statusTag.className = 'ant-tag ant-tag-warning';
+        statusTag.textContent = !c ? '请继续选择门店市' : (!d ? '请继续选择门店区/县' : '请重新选择一致的省市区');
+      }
+    }
+  }
+
+  function populateCities(prov, preferredCity, preferredDist) {
+    if (!divisions || !prov || !divisions[prov]) {
+      setOptions(citySel, [], '请先选择省份', '');
+      setOptions(distSel, [], '请先选择城市', '');
+      syncValidityAndStatus();
+      return;
+    }
+    var cities = Object.keys(divisions[prov]);
+    var pickCity = preferredCity || (cities.length === 1 ? cities[0] : '');
+    setOptions(citySel, cities, '请选择城市', pickCity);
+    populateDistricts(prov, citySel.value, preferredDist);
+  }
+
+  function populateDistricts(prov, city, preferredDist) {
+    if (!divisions || !prov || !city || !divisions[prov] || !divisions[prov][city]) {
+      setOptions(distSel, [], '请先选择城市', '');
+      syncValidityAndStatus();
+      return;
+    }
+    var districts = divisions[prov][city];
+    var pickDist = preferredDist || (districts.length === 1 ? districts[0] : '');
+    setOptions(distSel, districts, '请选择区县', pickDist);
+    syncValidityAndStatus();
+  }
+
+  function applySelection(p, c, d) {
+    if (!divisions) return;
+    provSel.value = p;
+    populateCities(p, c, d);
+    showGeoError('');
+    if (searchInput) searchInput.value = '';
+    hideSuggest();
+  }
+
+  function hideSuggest() {
+    if (!suggestBox) return;
+    suggestBox.hidden = true;
+    suggestBox.innerHTML = '';
+    activeIdx = -1;
+    currentMatches = [];
+  }
+
+  function renderSuggest(matches) {
+    if (!suggestBox) return;
+    currentMatches = matches;
+    activeIdx = matches.length ? 0 : -1;
+    suggestBox.innerHTML = '';
+    if (!matches.length) {
+      var empty = document.createElement('div');
+      empty.className = 'mc-geo-empty';
+      empty.textContent = '未匹配到省市区，请更换关键词或直接使用下方下拉选择';
+      suggestBox.appendChild(empty);
+      suggestBox.hidden = false;
+      return;
+    }
+    matches.forEach(function (item, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mc-geo-opt' + (idx === 0 ? ' is-active' : '');
+      btn.setAttribute('role', 'option');
+      var main = document.createElement('span');
+      main.textContent = item.d;
+      var path = document.createElement('span');
+      path.className = 'mc-geo-opt-path';
+      path.textContent = item.p === item.c ? item.p : (item.p + ' · ' + item.c);
+      btn.appendChild(main);
+      btn.appendChild(path);
+      btn.addEventListener('mousedown', function (ev) {
+        ev.preventDefault();
+        applySelection(item.p, item.c, item.d);
+      });
+      suggestBox.appendChild(btn);
+    });
+    suggestBox.hidden = false;
+  }
+
+  function searchLocal(raw) {
+    var q = (raw || '').trim();
+    if (!q || !flatEntries.length) {
+      hideSuggest();
+      return;
+    }
+    var tokens = q.split(/[\s/·\-、,，]+/).filter(Boolean);
+    var exact = [];
+    var prefix = [];
+    var partial = [];
+    for (var i = 0; i < flatEntries.length; i++) {
+      var it = flatEntries[i];
+      var ok = true;
+      for (var t = 0; t < tokens.length; t++) {
+        if (it.hay.indexOf(tokens[t]) === -1) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      if (it.d === q || it.c === q) exact.push(it);
+      else if (it.d.indexOf(q) === 0 || it.c.indexOf(q) === 0 || it.hay.indexOf(q) === 0) prefix.push(it);
+      else partial.push(it);
+      if (exact.length + prefix.length >= 24 && partial.length >= 16) break;
+    }
+    renderSuggest(exact.concat(prefix, partial).slice(0, 15));
+  }
+
+  function updateActiveOpt() {
+    if (!suggestBox) return;
+    var opts = suggestBox.querySelectorAll('.mc-geo-opt');
+    opts.forEach(function (el, idx) {
+      el.classList.toggle('is-active', idx === activeIdx);
+      if (idx === activeIdx && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  provSel.addEventListener('change', function () {
+    populateCities(provSel.value, '', '');
+  });
+  citySel.addEventListener('change', function () {
+    populateDistricts(provSel.value, citySel.value, '');
+  });
+  distSel.addEventListener('change', function () {
+    syncValidityAndStatus();
+  });
+
+  [provSel, citySel, distSel].forEach(function (sel) {
+    sel.addEventListener('invalid', function () {
+      sel.setAttribute('aria-invalid', 'true');
+      showGeoError(sel.validationMessage || '请完成门店省、市、区三级地理匹配');
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      provSel.value = '';
+      setOptions(citySel, [], '请先选择省份', '');
+      setOptions(distSel, [], '请先选择城市', '');
+      if (searchInput) searchInput.value = '';
+      hideSuggest();
+      syncValidityAndStatus();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      searchLocal(searchInput.value);
+    });
+    searchInput.addEventListener('focus', function () {
+      if ((searchInput.value || '').trim()) searchLocal(searchInput.value);
+    });
+    searchInput.addEventListener('blur', function () {
+      setTimeout(hideSuggest, 120);
+    });
+    searchInput.addEventListener('keydown', function (ev) {
+      if (!suggestBox || suggestBox.hidden || !currentMatches.length) return;
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        activeIdx = (activeIdx + 1) % currentMatches.length;
+        updateActiveOpt();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+        updateActiveOpt();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var picked = currentMatches[activeIdx >= 0 ? activeIdx : 0];
+        if (picked) applySelection(picked.p, picked.c, picked.d);
+      } else if (ev.key === 'Escape') {
+        hideSuggest();
+      }
+    });
+  }
+
+  fetch('/api/geo/divisions', { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data) return;
+      divisions = data;
+      flatEntries = [];
+      Object.keys(data).forEach(function (p) {
+        var pShort = p.replace(/(?:特别行政区|维吾尔自治区|回族自治区|壮族自治区|自治区|省|市)$/, '');
+        var cities = data[p] || {};
+        Object.keys(cities).forEach(function (c) {
+          var cShort = c.replace(/(?:自治州|地区|市|盟)$/, '');
+          (cities[c] || []).forEach(function (d) {
+            var hay = p + c + d + ' ' + pShort + cShort + d + ' ' + pShort + d + ' ' + cShort + d;
+            flatEntries.push({ p: p, c: c, d: d, hay: hay });
+          });
+        });
+      });
+      var initP = (panel && panel.getAttribute('data-init-province')) || provSel.value || '';
+      var initC = (panel && panel.getAttribute('data-init-city')) || citySel.value || '';
+      var initD = (panel && panel.getAttribute('data-init-district')) || distSel.value || '';
+      setOptions(provSel, Object.keys(data), '请选择省份', initP);
+      if (initP && data[initP]) {
+        populateCities(initP, initC, initD);
+      } else {
+        syncValidityAndStatus();
+      }
+    })
+    .catch(function () {
+      syncValidityAndStatus();
+    });
+})();
+</script>
+{% endblock %}

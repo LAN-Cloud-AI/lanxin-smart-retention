@@ -1,0 +1,53 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment & secrets
+.env
+.env.local
+
+# Runtime data (auto-generated)
+data/repair_orders/
+data/reports/
+data/followup/
+data/run_manifest.json
+
+# Config cache (auto-generated from list.xlsx)
+config/recipients.json
+config/todo_config.json
+config/stores.local.json
+data/lanclaw_notify_rules.json
+data/national_recipients.json
+data/.*.lock
+
+# Browser profile & state
+.browser-profile/
+.runtime/
+
+# Crawled & downloaded files (auto-generated)
+output/
+downloads/
+recordings/
+
+# Business data — contains real contact info, DO NOT commit
+list.xlsx
+list_backup_*.xlsx
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.code-workspace
+
+# Claude Code
+.claude/
+
+# Logs
+*.log

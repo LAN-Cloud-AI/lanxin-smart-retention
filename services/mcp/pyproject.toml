@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lanxin-mcp"
+version = "0.1.0"
+description = "兰芯智能保客中台只读 OAuth 2.0 MCP 服务端"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.4,<3",
+    "pyjwt[crypto]>=2.8",
+    "cryptography>=41",
+    "starlette",
+    "uvicorn",
+    "httpx",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio", "httpx"]
+
+[tool.setuptools.packages.find]
+include = ["lanxin_mcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

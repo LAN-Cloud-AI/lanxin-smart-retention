@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}变更记录 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>变更记录</h1>
+  </div>
+</header>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">最近 {{ rows|length }} 条操作记录</h2>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>操作人</th>
+          <th>动作</th>
+          <th>对象</th>
+          <th data-card-title>变更摘要</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="mg-mono mg-nowrap">{{ r.ts }}</td>
+          <td class="mg-nowrap">{{ r.actor_display }}{% if r.actor_role %} <span class="mg-sub">({{ role_label.get(r.actor_role, r.actor_role) }})</span>{% endif %}</td>
+          <td class="mg-nowrap">
+            <span class="ant-tag ant-tag-{{ action_tone.get(r.action, 'default') }}">
+              {{ action_label.get(r.action, r.action) }}
+            </span>
+          </td>
+          <td class="mg-wrap mg-audit-target">{{ r.target_label }}</td>
+          <td class="mg-wrap">{{ r.summary }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="mg-empty-cell">暂无变更记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

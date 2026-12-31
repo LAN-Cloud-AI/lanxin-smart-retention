@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>区域报表自动生成</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="./static/assets/brand/favicon.ico" />
+    <link rel="stylesheet" href="./static/assets/boardui-tokens.css" />
+    <link rel="stylesheet" href="./static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <main class="panel">
+        <section class="hero">
+          <div class="hero-brand">
+            <img src="./static/assets/brand/logo-blue.png" srcset="./static/assets/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28" />
+          </div>
+          <h1>区域各指标情况一览自动生成</h1>
+        </section>
+
+        <section class="workspace">
+          <div class="drop-card" id="sourceDrop">
+            <div class="drop-copy">
+              <h2>上传 7 份源报表</h2>
+              <p>直接拖进来，或点击选择多个 Excel（.xlsx）文件。</p>
+            </div>
+            <button class="ghost-button" id="pickSourceButton" type="button">选择文件</button>
+            <input id="sourceInput" type="file" accept=".xlsx" multiple hidden />
+          </div>
+
+          <div class="template-card">
+            <div>
+              <h2>模板</h2>
+              <p id="templateHint">默认使用标准模板，也可以额外上传新的“区域各指标情况一览”模板文件。</p>
+            </div>
+            <button class="ghost-button" id="pickTemplateButton" type="button">替换模板</button>
+            <input id="templateInput" type="file" accept=".xlsx" hidden />
+          </div>
+
+          <div class="status-grid" id="statusGrid"></div>
+
+          <div class="action-row">
+            <div class="message" id="messageBox">等待上传文件。</div>
+            <button class="primary-button" id="generateButton" type="button" disabled>生成并下载 Excel</button>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer">兰芯智能保客 · 兰芯云朵（LAN Cloud AI）开源出品</footer>
+    </div>
+
+    <script src="./static/app.js"></script>
+    <script>(function(){if(window.__dsZoomGuard)return;window.__dsZoomGuard=1;var l=0;function p(e){if(e.cancelable)e.preventDefault()}document.addEventListener('gesturestart',p,{passive:false});document.addEventListener('gesturechange',p,{passive:false});document.addEventListener('touchend',function(e){var t=e.target;if(t&&t.closest&&t.closest('input,select,textarea,label,[contenteditable]'))return;var n=Date.now();if(l&&n-l<300){if(e.cancelable)e.preventDefault();l=0;return}l=n},{passive:false})})();</script>
+  </body>
+</html>

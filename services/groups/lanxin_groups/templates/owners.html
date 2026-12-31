@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% block title %}实体管理 · 车主实体 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>实体管理 · 车主档案</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" data-ds-link="off" href="/owners/export.csv{{ '?' ~ qs_base if qs_base }}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>导出明细</a>
+    {% if can_write_global %}
+    <button type="button" class="ant-btn ant-btn-primary" data-mg-modal-open="#modal-upload-csv"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入车主数据</button>
+    {% endif %}
+  </div>
+</header>
+
+{{ entity_switcher('person', entity_overview, can_view_details) }}
+
+{% if is_store_role and not scope_store_codes %}
+<div class="ant-alert ant-alert-warning ant-mb-4">
+  <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <div class="ant-alert-content">当前账号暂未绑定所属门店，请联系管理员在权限管理中心为您分配门店。</div>
+</div>
+{% endif %}
+
+{% set ewid_linked_total = stats.ewid_linked if stats.ewid_linked is defined else (stats.total - stats.by_ewid_source.get('none', 0)) %}
+<div class="mg-kpi-grid">
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">车主总数</span>
+    <span class="mg-kpi-val">{{ stats.total }}</span>
+    <span class="mg-kpi-sub">个人 {{ stats.by_customer_type.get('个人', 0) }} · 企业 {{ stats.by_customer_type.get('企业', 0) }} · 复购多车 {{ stats.by_type.get('multi_car', 0) }} · 大客户 {{ stats.by_type.get('fleet', 0) }}</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">车辆档案</span>
+    <span class="mg-kpi-val"><a class="mg-entity-link" data-ds-link="off" href="/vehicles">{{ stats.vehicles_total }}</a></span>
+    <span class="mg-kpi-sub">已交付 {{ stats.vehicles_delivered }} 台 · 试驾车 {{ stats.test_drive_vehicles }} 台{% if stats.vehicles_unassigned %} · 待交车 {{ stats.vehicles_unassigned }} 台{% endif %}</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">已归属门店</span>
+    <span class="mg-kpi-val">{{ stats.with_store }}</span>
+    <span class="mg-kpi-sub">占比 {{ '%.1f'|format(stats.with_store * 100.0 / stats.total) if stats.total else '0.0' }}%</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">已关联企微</span>
+    <span class="mg-kpi-val is-ok">{{ ewid_linked_total }}</span>
+    <span class="mg-kpi-sub">已入服务群 {{ stats.in_group }} 人 · VIP {{ stats.vip_total }} 人（S {{ stats.by_vip.get('S', 0) }} / A {{ stats.by_vip.get('A', 0) }} / B {{ stats.by_vip.get('B', 0) }}）</span>
+  </div>
+</div>
+
+<div class="mg-dist-grid">
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按车主类型分布</h2></div>
+    <div class="ant-card-body">
+      {% for k, lbl in owner_type_label.items() %}
+      <div class="mg-bar-row">
+        <a href="/owners?owner_type={{ k }}">{{ lbl }}</a>
+        <strong class="mg-num">{{ stats.by_type.get(k, 0) }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按售后车系分布（台）</h2></div>
+    <div class="ant-card-body">
+      {% for ser, cnt in stats.by_aftersales_series.items() %}
+      <div class="mg-bar-row">
+        <a href="/owners?series={{ ser|urlencode }}">{{ ser }}</a>
+        <strong class="mg-num">{{ cnt }}</strong>
+      </div>
+      {% else %}
+      <div class="mg-sub mg-sub-flat">尚未导入车辆档案数据</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按售后区域分布（人）</h2></div>
+    <div class="ant-card-body">
+      {% for reg in standard_regions %}
+      {% set rcnt = stats.by_region.get(reg, 0) %}
+      <div class="mg-bar-row">
+        <a href="/owners?region={{ reg|urlencode }}">{{ reg }}</a>
+        <strong class="mg-num">{{ rcnt }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mg-filter-card">
+  <form method="get" action="/owners" class="mg-filter-row">
+    <div class="mg-field mg-field-sel">
+      <label for="o-region">售后区域</label>
+      <select id="o-region" name="region" class="ant-select">
+        <option value="">全部区域</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel-wide">
+      <label for="o-store">归属门店</label>
+      <select id="o-store" name="store_code" class="ant-select">
+        <option value="">全部门店</option>
+        {% for st in active_stores %}
+        <option value="{{ st.code }}" {{ 'selected' if store_code == st.code }}>{{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-ctype">客户性质</label>
+      <select id="o-ctype" name="customer_type" class="ant-select">
+        <option value="">全部性质</option>
+        <option value="个人" {{ 'selected' if customer_type == '个人' }}>个人</option>
+        <option value="企业" {{ 'selected' if customer_type == '企业' }}>企业</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-type">车主类型</label>
+      <select id="o-type" name="owner_type" class="ant-select">
+        <option value="">全部类型</option>
+        {% for k, lbl in owner_type_label.items() %}
+        <option value="{{ k }}" {{ 'selected' if owner_type == k }}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-role">关系角色</label>
+      <select id="o-role" name="role" class="ant-select">
+        <option value="">全部角色</option>
+        {% for rk, rlbl in owner_role_label.items() %}
+        <option value="{{ rk }}" {{ 'selected' if role == rk }}>{{ rlbl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-series">车系</label>
+      <select id="o-series" name="series" class="ant-select">
+        <option value="">全部车系</option>
+        {% for ser in series_options %}
+        <option value="{{ ser }}" {{ 'selected' if series == ser }}>{{ ser }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-vip">VIP 等级</label>
+      <select id="o-vip" name="vip_level" class="ant-select">
+        <option value="">全部</option>
+        <option value="any" {{ 'selected' if vip_level == 'any' }}>全部 VIP（{{ stats.vip_total }}）</option>
+        <option value="S" {{ 'selected' if vip_level == 'S' }}>S 级（{{ stats.by_vip.get('S', 0) }}）</option>
+        <option value="A" {{ 'selected' if vip_level == 'A' }}>A 级（{{ stats.by_vip.get('A', 0) }}）</option>
+        <option value="B" {{ 'selected' if vip_level == 'B' }}>B 级（{{ stats.by_vip.get('B', 0) }}）</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-ewid">企微关联</label>
+      <select id="o-ewid" name="ewid" class="ant-select">
+        <option value="">全部</option>
+        <option value="linked" {{ 'selected' if ewid == 'linked' }}>已关联企微</option>
+        <option value="none" {{ 'selected' if ewid == 'none' }}>未关联企微</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="o-grp">进群状态</label>
+      <select id="o-grp" name="in_group" class="ant-select">
+        <option value="all" {{ 'selected' if in_group == 'all' }}>全部</option>
+        <option value="1" {{ 'selected' if in_group == '1' }}>已入服务群</option>
+        <option value="0" {{ 'selected' if in_group == '0' }}>未入服务群</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="o-q">搜索</label>
+      <input id="o-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="姓名、联系电话、地址、客户编号、车牌号、VIN、车型或门店">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/owners" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">车主档案明细（共 {{ data.total }} 人）</h2>
+    </div>
+    {% if stats.last_dms_sync_at %}
+    <div class="ant-card-head-actions">
+      <span class="mg-sub mg-sub-flat">最近更新 {{ stats.last_dms_sync_at[:16] }}</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>车主姓名</th>
+          <th>联系电话 / 地址</th>
+          <th>性质 / 角色</th>
+          <th>车主类型 / VIP</th>
+          <th>车系 / 关联车辆</th>
+          <th>企微 / 服务群</th>
+          <th>归属门店</th>
+          <th class="mg-num">车数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in data.rows %}
+        <tr>
+          <td class="mg-wrap">
+            <div>
+              <a class="mg-entity-link" data-ds-link="off" href="/owners/{{ o.owner_id|urlencode }}"><strong>{{ o.customer_name or '未登记' }}</strong></a>
+              {% if o.gender %} <span class="mg-sub mg-sub-flat">{{ o.gender }}</span>{% endif %}
+            </div>
+            <div class="mg-sub mg-mono">
+              <a class="mg-entity-link mg-mono" data-ds-link="off" href="/owners/{{ o.owner_id|urlencode }}">{{ o.owner_id }}</a>
+            </div>
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-mono mg-nowrap">{{ o.phone or '—' }}</div>
+            {% if o.address or o.city_region %}
+            <div class="mg-sub mg-owner-addr" title="{{ o.address or o.city_region }}">{{ o.address or o.city_region }}</div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              <span class="ant-tag {{ 'ant-tag-purple' if o.customer_type == '企业' else 'ant-tag-default' }}">{{ o.customer_type or '个人' }}</span>
+              {% for rl in o.role_labels %}
+              <span class="ant-tag ant-tag-blue">{{ rl }}</span>
+              {% endfor %}
+            </div>
+          </td>
+          <td class="mg-wrap">
+            <div>
+              <span class="ant-tag {{ 'ant-tag-purple' if o.owner_type == 'multi_car' else ('ant-tag-warning' if o.owner_type in ('fleet', 'test_drive') else 'ant-tag-blue') }}">
+                {{ owner_type_label.get(o.owner_type, o.owner_type) }}
+              </span>
+            </div>
+            {% if o.vip_level or o.vip_attr or o.abnormal_tags %}
+            <div class="mg-vip-row">
+              {% if o.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ o.vip_level }}</span>{% endif %}
+              {% if o.vip_attr %}<span class="mg-sub mg-sub-flat">{{ o.vip_attr }}</span>{% endif %}
+              {% for tag in o.abnormal_tags %}<span class="ant-tag ant-tag-orange">{{ tag }}</span>{% endfor %}
+            </div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div>{{ o.series|join('、') if o.series else '—' }}</div>
+            {% if o.vehicles_preview %}
+              {% set pv = o.vehicles_preview[0] %}
+              <div class="mg-sub">
+                <a class="mg-entity-link mg-mono" data-ds-link="off" href="/vehicles/{{ pv.vin|urlencode }}">{{ pv.vin }}</a>
+                {% if pv.plate %} · <span class="mg-mono">{{ pv.plate }}</span>{% endif %}
+                {% if pv.delivery_date %} · {{ pv.delivery_date }}{% endif %}
+                {% if o.vehicle_count > 1 %} (+{{ o.vehicle_count - 1 }}){% endif %}
+              </div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if o.ewid_linked %}
+              <span class="ant-tag ant-tag-green">已关联企微</span>
+              {% else %}
+              <span class="ant-tag ant-tag-default">未关联</span>
+              {% endif %}
+              {% if o.linked_group_count > 0 %}
+              <span class="ant-tag ant-tag-blue">{{ o.linked_group_count }} 群</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="mg-wrap">
+            {% if o.primary_store_code and o.primary_store_name %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ o.primary_store_code|urlencode }}"><strong>{{ o.primary_store_name | nobreak_tail }}</strong></a>
+              <div class="mg-sub">{{ o.primary_region }}</div>
+            {% elif o.primary_store_name %}
+              <strong>{{ o.primary_store_name | nobreak_tail }}</strong>
+              <div class="mg-sub">{{ o.primary_region }}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">未归店</span>
+            {% endif %}
+          </td>
+          <td class="mg-num">{{ o.vehicle_count }} 台</td>
+          <td class="mg-nowrap">
+            <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/owners/{{ o.owner_id|urlencode }}"><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>专属档案</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="mg-empty-cell">暂无车主记录{% if can_write_global %}，请点击右上角「导入车主数据」更新数据{% endif %}。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_pages > 1 %}
+  <div class="mg-pager">
+    <span>共 {{ data.total }} 人 · 第 {{ data.page }} / {{ total_pages }} 页</span>
+    <div class="mg-pager-btns">
+      {% if data.page > 1 %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/owners?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page - 1 }}"><svg class="ai" aria-hidden="true"><use href="#i-left"/></svg>上一页</a>
+      {% endif %}
+      {% if data.page < total_pages %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/owners?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page + 1 }}">下一页<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if can_write_global %}
+<!-- 手动上传 DMS 三表弹窗 -->
+<div id="modal-upload-csv" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-upload-csv">
+    <div class="mg-modal-head">
+      <h3 id="title-upload-csv" class="mg-modal-title">导入车主与车辆数据</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/owners/upload" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="up-vf">车辆档案表（.xlsx）</label>
+          <input id="up-vf" type="file" name="vehicle_files_xlsx" accept=".xlsx" class="ant-input">
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="up-ci">客户信息表（.xlsx）</label>
+          <input id="up-ci" type="file" name="customer_info_xlsx" accept=".xlsx" class="ant-input">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="ant-form-item-label" for="up-rel">客户车辆关系表（.xlsx）</label>
+          <input id="up-rel" type="file" name="relations_xlsx" accept=".xlsx" class="ant-input">
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">上传并更新</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

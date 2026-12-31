@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}规则管理 — 事故车提醒系统{% endblock %}
+{% block content %}
+<h2 style="font-size:20px; margin-bottom:16px;">规则管理</h2>
+
+{% if todo_saved %}
+<div class="ant-alert ant-alert-success ant-alert-toast-auto" data-ds-toast-auto="success" data-ds-toast-type="success">
+  <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+  <div class="ant-alert-content">飞书待办创建配置已保存。</div>
+</div>
+{% endif %}
+
+<div class="card" id="todo-settings-card">
+  <h2>飞书待办创建配置</h2>
+  <p style="color:var(--gray); margin-bottom:12px;">设置发送提醒时是否同步创建飞书待办，不影响原有飞书消息提醒。</p>
+  <form method="post" action="/rules/todo-settings" data-antd-loading="正在保存待办配置…">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; margin-bottom:12px;">
+      <label class="checkbox" style="min-height:28px; font-size:14px;">
+        <input type="checkbox" name="todo_for_supervisor" value="1" {% if todo_config.todo_for_supervisor %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+        <span>给督导创建待办</span>
+      </label>
+      <label class="checkbox" style="min-height:28px; font-size:14px;">
+        <input type="checkbox" name="todo_for_store" value="1" {% if todo_config.todo_for_store %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+        <span>给门店联络人创建待办</span>
+      </label>
+    </div>
+    {% if can_edit %}
+    <button type="submit" class="btn btn-primary btn-sm">保存待办配置</button>
+    {% else %}
+    <p style="color:var(--gray); font-size:13px;">仅管理员可修改飞书待办创建配置。</p>
+    {% endif %}
+  </form>
+</div>
+
+{% for rule in rules %}
+<div class="card {% if rule.id == 1 %}{% elif rule.id == 2 %}{% elif rule.id == 3 %}alert-yellow{% elif rule.id == 4 %}alert-orange{% elif rule.id == 5 %}alert-red{% endif %}">
+  <h2>
+    规则 {{ rule.id }}：{{ rule.name }}
+    {% if rule.get('enabled', true) %}
+      <span class="badge badge-green">启用</span>
+    {% else %}
+      <span class="badge badge-red">禁用</span>
+    {% endif %}
+  </h2>
+  <p style="color:var(--gray); margin-bottom:12px;">{{ rule.description }}</p>
+
+  <div class="ds-collapse" data-ds-title="规则详情">
+  <table style="margin-top:8px;">
+    <thead><tr><th>配置项</th><th>内容</th></tr></thead>
+    {% if rule.get('trigger_display') or rule.get('trigger_time') or rule.get('trigger_times') %}
+    <tr><td style="width:120px;">触发频率</td><td>{{ rule.get('trigger_display', '') }}{% if rule.get('trigger_time') %} {{ rule.trigger_time }}{% endif %}{% if rule.get('trigger_times') %} {{ rule.trigger_times | join('、') }}{% endif %}</td></tr>
+    {% endif %}
+    <tr><td style="width:120px;">收件人</td><td>{{ rule.get('recipient_display', '—') }}</td></tr>
+    {% if rule.get('msg_type_display') %}
+    <tr><td>消息类型</td><td>{{ rule.get('msg_type_display', '') }}</td></tr>
+    {% endif %}
+    {% if rule.levels %}
+    <tr><td>分级</td>
+      <td>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        {% for lv in rule.levels %}
+        <span class="badge badge-{{ lv.color }}"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg>{{ lv.label }}（≥{{ lv.threshold }}天）</span>
+        {% endfor %}
+        </div>
+      </td>
+    </tr>
+    {% endif %}
+    {% if rule.get('condition_display') %}
+    <tr><td>过滤条件</td><td>{{ rule.condition_display }}，{{ rule.action_display }}</td></tr>
+    {% endif %}
+  </table>
+  </div>
+
+  <div style="margin-top:12px;">
+    <a href="/rules/edit/{{ rule.id }}" class="btn btn-outline btn-sm"><svg class="ai" aria-hidden="true"><use href="#i-edit"/></svg>编辑</a>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

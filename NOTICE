@@ -1,0 +1,22 @@
+兰芯智能保客 (Lanxin Smart Retention)
+Copyright 2026 四川兰芯云朵智能科技有限公司 (Sichuan Lanxin Yunduo Intelligent Technology Co., Ltd. / 兰芯云朵 · LAN Cloud AI)
+
+This product includes software developed by 兰芯云朵 (LAN Cloud AI)
+https://lancloudtech.com
+https://github.com/LAN-Cloud-AI/lanxin-smart-retention
+
+Attribution Notice:
+Pursuant to Section 4(d) of the Apache License, Version 2.0, any redistribution or
+derivative work of this software must retain this NOTICE file and prominently preserve
+the attribution to "兰芯云朵 (LAN Cloud AI)".
+
+Trademark Notice:
+"兰芯云朵", "LAN Cloud AI", "兰芯智能保客", "LanClaw" and associated logos are
+trademarks or brand identifiers of 四川兰芯云朵智能科技有限公司. Use of these marks
+is governed by Section 6 of the Apache License, Version 2.0.
+
+Sample Data Disclaimer:
+All vehicle records, VINs, store names ("云驰汽车 / YunChi Auto"), customer profiles,
+staff names, and operational metrics included in the demo dataset are 100% synthetically
+generated for demonstration and testing purposes and do not correspond to any real
+individuals, vehicles, or commercial entities.

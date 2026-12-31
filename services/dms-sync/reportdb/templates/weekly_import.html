@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>导入云驰周报</h1>
+  </div>
+  <div class="ant-page-header-actions"><a class="ant-btn" href="../weekly?{% if week %}week={{ week|urlencode }}&amp;{% endif %}tab={{ tab }}"><svg class="ai" aria-hidden="true"><use href="#i-arrow-left"/></svg>返回周报</a></div>
+</header>
+{% if err %}<div class="ant-alert ant-alert-error ant-alert-toast-auto"><div class="ant-alert-content">{{ err }}</div></div>{% endif %}
+<div class="ant-card">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">经营报表（收款 · 日报）</h2></div>
+  <div class="ant-card-body">
+    <form method="post" action="import" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="kind" value="operation">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <div class="ant-form-item"><label class="ant-form-item-label" for="weekly-file">文件</label>
+        <input class="ant-input" id="weekly-file" type="file" name="file" accept=".xlsx" required></div>
+      <div class="ant-form-row">
+        <label class="ant-form-item"><span class="ant-form-item-label">更新周的周一</span>
+          <input class="ant-input" type="date" name="week" value="{{ week }}" required></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">比较角色</span>
+           <select class="ant-select" name="span" required>
+             <option value="quarter">季度累计</option>
+             <option value="quarter_base">季度环比对比期</option>
+             <option value="year">年度累计（只补录旧文件）</option>
+             <option value="year_base">年度同比对比期（只补录旧文件）</option>
+             <option value="month">月度原件</option>
+           </select>
+        </label>
+        <label class="ant-form-item"><span class="ant-form-item-label">统计起日</span>
+          <input class="ant-input" type="date" name="period_start" required></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">统计止日</span>
+          <input class="ant-input" type="date" name="period_end" required></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">本次更新截止日（对比期必填）</span>
+          <input class="ant-input" type="date" name="as_of"><small class="muted">须在更新周内</small></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">导出时间</span>
+          <input class="ant-input" name="exported_at" required placeholder="2026-11-20 14:25:35"></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">时区</span>
+          <input class="ant-input" name="timezone" value="+08:00" required></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">统计类型</span>
+          <input class="ant-input" name="stat_type" value="收款" required></label>
+        <label class="ant-form-item"><span class="ant-form-item-label">报表类型</span>
+          <input class="ant-input" name="report_type" value="日报" required></label>
+      </div>
+      <p style="margin:14px 0 16px"><label class="ant-checkbox"><input type="checkbox" name="allow_revision" value="1"> 保留旧快照并写入新修订</label></p>
+      <button class="ant-btn ant-btn-primary" type="submit"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入经营 Excel</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

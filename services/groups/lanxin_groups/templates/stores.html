@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}实体管理 · 门店实体 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>实体管理 · 门店档案</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" data-ds-link="off" href="/stores/export.csv{{ '?' ~ qs_base if qs_base }}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>导出明细</a>
+    <a class="ant-btn" href="/api/v1/export" target="_blank"><svg class="ai" aria-hidden="true"><use href="#i-export"/></svg>导出数据</a>
+  </div>
+</header>
+
+{{ entity_switcher('store', entity_overview, can_view_details) }}
+
+{% if is_store_role and not scope_store_codes %}
+<div class="ant-alert ant-alert-warning ant-mb-4">
+  <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <div class="ant-alert-content">当前账号暂未绑定所属门店，请联系管理员在权限管理中心为您分配门店。</div>
+</div>
+{% endif %}
+
+{% set direct_cnt = stats.by_store_type.get('直营店', 0) %}
+{% set agency_cnt = stats.by_store_type.get('代理店', 0) %}
+<div class="mg-kpi-grid">
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">在网售后门店</span>
+    <span class="mg-kpi-val is-ok">{{ stats.total_active }}</span>
+    <span class="mg-kpi-sub">退网门店 {{ stats.total_retired }} 家 · <a href="/cohorts?entity_type=store">门店分群 {{ summary.segments_total }} 个</a></span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">门店类型与通知就绪</span>
+    <span class="mg-kpi-val">{{ direct_cnt }} / {{ agency_cnt }}</span>
+    <span class="mg-kpi-sub">直营 {{ direct_cnt }} 家 · 代理 {{ agency_cnt }} 家 · 飞书就绪 {{ stats.feishu_ready_count }} 家</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">归属车辆与车主覆盖</span>
+    <span class="mg-kpi-val">{{ stats.vehicles_total }}</span>
+    <span class="mg-kpi-sub">{% if can_view_details %}<a href="/owners">车主 {{ stats.owners_total }} 人</a>{% else %}车主 {{ stats.owners_total }} 人{% endif %} · VIP {{ stats.vip_owners_total }} 人 · 企微群 {{ stats.groups_total }} 个</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">门店关联</span>
+    <span class="mg-kpi-val">{{ summary.raw_stores_mapped }} / {{ summary.raw_stores_total }}</span>
+    <span class="mg-kpi-sub"><a href="/mappings?status=pending">待人工分配 {{ summary.raw_stores_pending }} 家</a> · 非门店 {{ summary.raw_stores_non_store }} 家</span>
+  </div>
+</div>
+
+<div class="mg-filter-card">
+  <form method="get" action="/stores" class="mg-filter-row">
+    <div class="mg-field mg-field-sel">
+      <label for="s-region">售后区域</label>
+      <select id="s-region" name="region" class="ant-select">
+        <option value="">全部区域</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="s-type">门店类型</label>
+      <select id="s-type" name="store_type" class="ant-select">
+        <option value="">全部类型</option>
+        {% for st in (stats.store_types or ['直营店', '代理店']) %}
+        <option value="{{ st }}" {{ 'selected' if store_type == st }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="s-func">门店功能</label>
+      <select id="s-func" name="store_func" class="ant-select">
+        <option value="">全部功能</option>
+        {% for fn in stats.store_funcs %}
+        <option value="{{ fn }}" {{ 'selected' if store_func == fn }}>{{ fn }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel-wide">
+      <label for="s-segment">门店分群</label>
+      <select id="s-segment" name="segment" class="ant-select">
+        <option value="">全部分群</option>
+        {% for seg in segments %}
+        <option value="{{ seg.slug }}" {{ 'selected' if segment == seg.slug }}>{{ seg.name }}（{{ seg.store_count }}）</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="s-sup">服务督导</label>
+      <select id="s-sup" name="supervisor_name" class="ant-select">
+        <option value="">全部督导</option>
+        {% for sup in stats.supervisors %}
+        <option value="{{ sup }}" {{ 'selected' if supervisor_name == sup }}>{{ sup }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="s-status">营业状态</label>
+      <select id="s-status" name="status" class="ant-select">
+        <option value="active" {{ 'selected' if status == 'active' }}>在网门店</option>
+        <option value="retired" {{ 'selected' if status == 'retired' }}>已退网</option>
+        <option value="all" {{ 'selected' if status == 'all' }}>全部门店</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="s-q">搜索门店</label>
+      <input id="s-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="门店名称、编码、全称、城市、督导、技术团队或旧店名">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/stores" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">门店档案明细（{{ stores|length }} 家）</h2>
+    </div>
+    <div class="ant-card-head-actions">
+      {% if stats.last_contacts_sync_at %}
+      <span class="mg-sub mg-sub-flat">更新于 {{ stats.last_contacts_sync_at[:16] }}</span>
+      {% endif %}
+      <a class="ant-btn ant-btn-sm" href="/cohorts?entity_type=store">管理门店分群</a>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th>门店编码</th>
+          <th data-card-title>门店名称</th>
+          <th>类型 / 功能</th>
+          <th>售后区域 / 省市</th>
+          <th>服务团队</th>
+          <th class="mg-num">车辆 / 车主 / 群</th>
+          <th>所属分群</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stores %}
+        <tr>
+          <td class="mg-mono mg-nowrap">
+            <a class="mg-entity-link mg-mono" data-ds-link="off" href="/stores/{{ s.code|urlencode }}">{{ s.code }}</a>
+            {% if s.status == 'retired' %}<div class="mg-sub"><span class="ant-tag ant-tag-warning">已退网</span></div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div><a class="mg-entity-link" data-ds-link="off" href="/stores/{{ s.code|urlencode }}"><strong>{{ s.name | nobreak_tail }}</strong></a></div>
+            {% if s.full_name and s.full_name != s.name %}<div class="mg-sub">{{ s.full_name }}</div>{% endif %}
+            {% if s.legacy_name and s.legacy_name != s.name %}<div class="mg-sub">原名：{{ s.legacy_name }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if s.store_type %}<span class="ant-tag {{ 'ant-tag-purple' if '直营' in s.store_type else 'ant-tag-blue' }}">{{ s.store_type }}</span>{% endif %}
+              {% if s.store_func %}<span class="ant-tag ant-tag-default">{{ s.store_func }}</span>{% endif %}
+              {% if not s.store_type and not s.store_func %}<span class="mg-sub mg-sub-flat">—</span>{% endif %}
+            </div>
+            {% if s.joined_at %}<div class="mg-sub mg-mono">入网 {{ s.joined_at }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div><span class="ant-tag ant-tag-geekblue">{{ s.region or '未分区域' }}</span></div>
+            {% if s.province or s.city %}
+            <div class="mg-sub">{{ s.province }}{% if s.city and s.city != s.province %} · {{ s.city }}{% elif not s.province and s.city %}{{ s.city }}{% endif %}</div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div>
+              {% if s.supervisor_name %}督导：{{ s.supervisor_name }}{% else %}<span class="mg-sub mg-sub-flat">待分配督导</span>{% endif %}
+              {% if s.feishu_ready %} <span class="ant-tag ant-tag-green">飞书就绪</span>{% endif %}
+            </div>
+            {% if s.service_managers %}
+            <div class="mg-sub">售后：{{ s.service_managers|join('、') }}</div>
+            {% endif %}
+            {% if s.tech_support or s.tech_director %}
+            <div class="mg-sub">技术：{{ s.tech_support or s.tech_director }}</div>
+            {% endif %}
+          </td>
+          <td class="mg-num">
+            <div>{{ s.vehicle_count }} 台</div>
+            <div class="mg-sub">{{ s.owner_count }} 车主 · {{ s.group_count }} 群</div>
+          </td>
+          <td>
+            <div class="mg-tags">
+              {% for seg in s.segments %}
+                {% if seg.slug != 'all-active' %}
+                <a href="/stores?segment={{ seg.slug }}" class="ant-tag ant-tag-{{ seg.color or 'blue' }}">{{ seg.name }}</a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </td>
+          <td class="mg-nowrap">
+            <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/stores/{{ s.code|urlencode }}"><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>总档案</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="mg-empty-cell">暂无符合条件的门店。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}门店联系人 — VIP 保养提醒{% endblock %}
+{% block content %}
+<header class="ant-page-header" data-ds-back="/" data-ds-back-label="首页">
+  <div class="ant-page-header-heading">
+    <h1>门店联系人</h1>
+  </div>
+  <div class="ant-page-header-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    {% if nav_perms.show_notifications %}
+    <a class="ant-btn ant-btn-sm" href="/notifications">前往通知管理</a>
+    {% endif %}
+    <a class="ant-btn ant-btn-primary ant-btn-sm" href="https://portal.example.invalid/contacts/" target="_blank" rel="noopener" data-ds-link="off">前往兰芯联络人维护</a>
+  </div>
+</header>
+
+{% if sync_message %}
+<div class="ant-alert {{ 'ant-alert-success' if sync_ok else 'ant-alert-error' }} ant-alert-toast-auto" data-ds-toast-auto="{{ 'success' if sync_ok else 'error' }}" data-ds-toast-type="{{ 'success' if sync_ok else 'error' }}">
+  <div class="ant-alert-content">{{ sync_message }}</div>
+</div>
+{% endif %}
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">门店列表 <span class="ant-card-head-sub">{{ store_list | length }} 家</span></h2></div>
+  <div class="ant-card-body">
+  <div class="tw ant-table-wrap"><table data-ds-primary><thead><tr><th>店代码</th><th data-card-title>店名称</th><th>区域</th><th>督导</th><th>售后负责人</th></tr></thead>
+    <tbody>
+    {% for s in store_list %}
+    <tr>
+      <td>
+        {% if s.store_href and s.code %}
+          <a class="entity-link entity-link-vin" href="{{ s.store_href }}" data-ds-link="off">{{ s.code }}</a>
+        {% else %}
+          {{ s.code }}
+        {% endif %}
+      </td>
+      <td>
+        {% if s.store_href and s.name %}
+          <a class="entity-link" href="{{ s.store_href }}" data-ds-link="off">{{ s.name }}</a>
+        {% else %}
+          {{ s.name }}
+        {% endif %}
+      </td>
+      <td>{{ s.region }}</td>
+      <td>{{ s.supervisor }}</td>
+      <td>{% if s.manager_ok %}{{ s.manager or "已配置" }}{% else %}<span class="ant-tag ant-tag-error">未匹配</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">暂无门店联系人数据</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  </div>
+</div>
+{% endblock %}

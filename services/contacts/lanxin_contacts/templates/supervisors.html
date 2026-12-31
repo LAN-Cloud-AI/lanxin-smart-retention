@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block title %}督导汇总 — 兰芯联络人{% endblock %}
+{% block content %}
+<header class="ant-page-header" data-ds-back="/" data-ds-back-label="门店通讯录">
+  <div class="ant-page-header-heading">
+    <h1>督导汇总</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn {{ 'ant-btn-primary' if status == 'active' }}" href="/supervisors?status=active" data-ds-link="off">仅看在网 ({{ stats.active_count }})</a>
+    <a class="ant-btn {{ 'ant-btn-primary' if status == 'all' }}" href="/supervisors?status=all" data-ds-link="off">含退网 ({{ stats.total_count }})</a>
+    {% if is_admin %}
+    <button type="button" class="ant-btn" id="mc-todo-settings-btn"><svg class="ai" aria-hidden="true"><use href="#i-setting"/></svg>待办配置</button>
+    <button type="button" class="ant-btn ant-btn-primary" id="mc-add-supervisor-btn"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg>新增督导</button>
+    {% endif %}
+  </div>
+</header>
+
+<div class="ant-card ant-card-table ant-mb-4">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">督导总览 <span class="ant-card-head-sub">{{ supervisors | length }} 人</span></h2></div>
+  <div class="ant-card-body">
+    <div class="tw ant-table-wrap">
+      <table data-ds-primary>
+        <thead>
+          <tr>
+            <th data-card-title>督导姓名</th>
+            <th>负责区域</th>
+            <th>负责门店数</th>
+            <th>飞书状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sp in supervisors %}
+          <tr>
+            <td data-label="督导姓名">
+              <strong>{{ sp.name }}</strong>
+              {% if sp.note %}<div class="muted" style="font-size:12px">{{ sp.note }}</div>{% endif %}
+            </td>
+            <td data-label="负责区域">{{ sp.regions | join('、') or '—' }}</td>
+            <td data-label="负责门店数">{{ sp.store_count }} 家</td>
+            <td data-label="飞书状态">
+              {% if sp.open_id %}
+              <span class="ant-tag ant-tag-success">已解析</span>
+              {% elif sp.phone %}
+              <span class="ant-tag ant-tag-error">解析失败</span>
+              {% else %}
+              <span class="ant-tag ant-tag-default">未匹配</span>
+              {% endif %}
+            </td>
+            <td data-label="操作">
+              <div class="mc-actions-inline">
+                <a class="ant-btn ant-btn-sm" href="/?status={{ status }}&supervisor={{ sp.name | urlencode }}">查看名下门店<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+                {% if is_admin and sp.id %}
+                <button type="button" class="ant-btn ant-btn-sm ant-btn-primary mc-edit-sup-btn" data-sup-id="{{ sp.id }}"><svg class="ai" aria-hidden="true"><use href="#i-edit"/></svg>编辑</button>
+                <button type="button" class="ant-btn ant-btn-sm ant-btn-danger mc-del-sup-btn" data-sup-id="{{ sp.id }}"><svg class="ai" aria-hidden="true"><use href="#i-delete"/></svg>删除</button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">暂无督导数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% for sp in supervisors %}
+<div class="ds-collapse" data-ds-title="{{ sp.name }}（{{ sp.regions | join('、') or '未分配区域' }}）" data-ds-count="{{ sp.store_count }}">
+  <div class="tw ant-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>店代码</th>
+          <th data-card-title>店名称</th>
+          <th>区域</th>
+          <th>省 / 市</th>
+          <th>售后业务负责人</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sp.stores %}
+        <tr>
+          <td data-label="店代码"><a href="/stores/{{ s.code }}" data-ds-link="off">{{ s.code }}</a></td>
+          <td data-label="店名称" class="mc-store-name"><a href="/stores/{{ s.code }}">{{ s.name | nobreak_tail }}</a></td>
+          <td data-label="区域">{{ s.region }}</td>
+          <td data-label="省 / 市">{{ [s.province, s.city] | select | join(' / ') or '—' }}</td>
+          <td data-label="售后业务负责人">
+            {% if s.service_managers %}
+            <div class="mc-person-list">
+              {% for m in s.service_managers %}
+              <div class="mc-person-row">
+                <span>{{ m.name }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+              <span class="ant-tag ant-tag-error">未配置</span>
+            {% endif %}
+          </td>
+          <td data-label="操作">
+            <div class="mc-actions-inline">
+              <a class="ant-btn ant-btn-sm" href="/stores/{{ s.code }}">详情<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+              {% if can_write_region(s.region) %}
+              <a class="ant-btn ant-btn-sm ant-btn-primary" href="/stores/{{ s.code }}/edit" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-edit"/></svg>编辑</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">暂无归属门店</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+
+{% if is_admin %}
+<div class="mc-modal-backdrop" id="mc-supervisor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mc-sup-modal-title">
+  <div class="mc-modal-dialog">
+    <div class="mc-modal-head">
+      <h3 class="mc-modal-title" id="mc-sup-modal-title">新增督导</h3>
+      <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/supervisors/new" id="mc-supervisor-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <div class="mc-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-sup-name">督导姓名 *</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-sup-name" name="name" required maxlength="60" placeholder="例如：张三">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-sup-phone">督导手机号</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-sup-phone" name="phone" maxlength="20" inputmode="tel" placeholder="请输入 11 位手机号">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label">负责区域</label>
+          <div class="ant-form-item-control">
+            <div class="mc-region-checks" id="mc-sup-region-checks">
+              {% for r in regions %}
+              <label class="mc-region-chip">
+                <input type="checkbox" name="regions" value="{{ r }}">
+                <span>{{ r }}</span>
+                <span class="mc-region-owner" data-region-owner="{{ r }}">{% if region_owners.get(r) %}（当前：{{ region_owners[r] }}）{% endif %}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-sup-regions-custom">新增其他区域（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-sup-regions-custom" name="regions_custom" maxlength="120" placeholder="如需新区域可填写，多个用顿号或逗号分隔">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-sup-note">备注（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-sup-note" name="note" maxlength="200" placeholder="选填备注信息">
+          </div>
+        </div>
+      </div>
+      <div class="mc-modal-foot">
+        <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary" id="mc-sup-submit-btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="mc-modal-backdrop" id="mc-delete-supervisor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mc-del-modal-title">
+  <div class="mc-modal-dialog">
+    <div class="mc-modal-head">
+      <h3 class="mc-modal-title mc-modal-title-danger" id="mc-del-modal-title"><svg class="ai" aria-hidden="true"><use href="#i-exclamation-circle"/></svg>确认删除督导？</h3>
+      <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/supervisors/0/delete" id="mc-delete-supervisor-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <div class="mc-modal-body">
+        <div class="mc-modal-highlight mc-modal-highlight-danger" id="mc-del-sup-summary"></div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-del-transfer">名下区域与在网门店移交至</label>
+          <div class="ant-form-item-control">
+            <select class="ant-select" id="mc-del-transfer" name="transfer_to_id">
+              <option value="">不移交（门店暂置为未配置督导）</option>
+              {% for sp in all_supervisors %}
+              <option value="{{ sp.id }}">{{ sp.name }}{% if sp.managed_regions %}（{{ sp.managed_regions | join('、') }}）{% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:12px">删除后不可恢复；已退网门店的历史督导记录将保持不变。</p>
+      </div>
+      <div class="mc-modal-foot">
+        <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-danger-filled"><svg class="ai" aria-hidden="true"><use href="#i-delete"/></svg>确认删除</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="mc-modal-backdrop" id="mc-todo-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mc-todo-modal-title">
+  <div class="mc-modal-dialog">
+    <div class="mc-modal-head">
+      <h3 class="mc-modal-title" id="mc-todo-modal-title"><svg class="ai" aria-hidden="true"><use href="#i-setting"/></svg>飞书待办创建配置</h3>
+      <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/supervisors/todo-settings" id="mc-todo-settings-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <div class="mc-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label">待办创建对象</label>
+          <div class="ant-form-item-control">
+            <div class="mc-region-checks" id="mc-todo-checks">
+              <label class="mc-region-chip {{ 'is-checked' if todo_settings.todo_for_supervisor }}">
+                <input type="checkbox" name="todo_for_supervisor" value="1" {{ 'checked' if todo_settings.todo_for_supervisor }}>
+                <span>给督导创建待办</span>
+              </label>
+              <label class="mc-region-chip {{ 'is-checked' if todo_settings.todo_for_store }}">
+                <input type="checkbox" name="todo_for_store" value="1" {{ 'checked' if todo_settings.todo_for_store }}>
+                <span>给门店联络人创建待办</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mc-modal-foot">
+        <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">保存配置</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block tail %}
+{% if is_admin %}
+<script id="mc-supervisors-data" type="application/json">{{ {
+  "items": supervisors_modal_data,
+  "regionOwners": region_owners
+} | tojson }}</script>
+<script>
+(function () {
+  var dataEl = document.getElementById('mc-supervisors-data');
+  var payload = { items: [], regionOwners: {} };
+  try {
+    payload = JSON.parse(dataEl ? dataEl.textContent : '{}');
+  } catch (e) {}
+
+  var supById = {};
+  (payload.items || []).forEach(function (sp) {
+    if (sp && sp.id != null) supById[String(sp.id)] = sp;
+  });
+  var regionOwners = payload.regionOwners || {};
+
+  var modal = document.getElementById('mc-supervisor-modal');
+  var form = document.getElementById('mc-supervisor-form');
+  var titleEl = document.getElementById('mc-sup-modal-title');
+  var nameInput = document.getElementById('mc-sup-name');
+  var phoneInput = document.getElementById('mc-sup-phone');
+  var customInput = document.getElementById('mc-sup-regions-custom');
+  var noteInput = document.getElementById('mc-sup-note');
+  var checksBox = document.getElementById('mc-sup-region-checks');
+
+  var delModal = document.getElementById('mc-delete-supervisor-modal');
+  var delForm = document.getElementById('mc-delete-supervisor-form');
+  var delSummary = document.getElementById('mc-del-sup-summary');
+  var delTransfer = document.getElementById('mc-del-transfer');
+
+  var createAction = (form && form.getAttribute('action')) || '/supervisors/new';
+  var basePath = createAction.replace(/\/new$/, '');
+
+  function openModal(el) {
+    if (window.MCModal && typeof window.MCModal.open === 'function') {
+      window.MCModal.open(el);
+    } else if (el) {
+      el.hidden = false;
+    }
+  }
+
+  function refreshRegionOwners(editingName) {
+    if (!checksBox) return;
+    checksBox.querySelectorAll('[data-region-owner]').forEach(function (span) {
+      var region = span.getAttribute('data-region-owner') || '';
+      var owner = regionOwners[region] || '';
+      span.textContent = (owner && owner !== editingName) ? '（当前：' + owner + '）' : '';
+    });
+  }
+
+  function setCheckedRegions(selected) {
+    if (!checksBox) return;
+    var map = {};
+    (selected || []).forEach(function (r) { map[r] = true; });
+    checksBox.querySelectorAll('input[type="checkbox"][name="regions"]').forEach(function (cb) {
+      cb.checked = !!map[cb.value];
+      var chip = cb.closest('.mc-region-chip');
+      if (chip) chip.classList.toggle('is-checked', cb.checked);
+    });
+  }
+
+  if (checksBox) {
+    checksBox.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (cb && cb.type === 'checkbox') {
+        var chip = cb.closest('.mc-region-chip');
+        if (chip) chip.classList.toggle('is-checked', cb.checked);
+      }
+    });
+  }
+
+  var addBtn = document.getElementById('mc-add-supervisor-btn');
+  if (addBtn && modal && form) {
+    addBtn.addEventListener('click', function () {
+      titleEl.textContent = '新增督导';
+      form.setAttribute('action', basePath + '/new');
+      nameInput.value = '';
+      phoneInput.value = '';
+      customInput.value = '';
+      noteInput.value = '';
+      setCheckedRegions([]);
+      refreshRegionOwners('');
+      openModal(modal);
+      nameInput.focus();
+    });
+  }
+
+  document.querySelectorAll('.mc-edit-sup-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-sup-id');
+      var sp = supById[String(id)];
+      if (!sp || !modal || !form) return;
+      titleEl.textContent = '编辑督导 — ' + (sp.name || '');
+      form.setAttribute('action', basePath + '/' + encodeURIComponent(id) + '/edit');
+      nameInput.value = sp.name || '';
+      phoneInput.value = sp.phone || '';
+      customInput.value = '';
+      noteInput.value = sp.note || '';
+      setCheckedRegions(sp.managed_regions || sp.regions || []);
+      refreshRegionOwners(sp.name || '');
+      openModal(modal);
+      nameInput.focus();
+    });
+  });
+
+  document.querySelectorAll('.mc-del-sup-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-sup-id');
+      var sp = supById[String(id)];
+      if (!sp || !delModal || !delForm) return;
+      delForm.setAttribute('action', basePath + '/' + encodeURIComponent(id) + '/delete');
+      var regs = (sp.managed_regions && sp.managed_regions.length ? sp.managed_regions : (sp.regions || []));
+      var regText = regs.length ? regs.join('、') : '未分配区域';
+      delSummary.textContent = '';
+      var strong = document.createElement('strong');
+      strong.textContent = sp.name || '';
+      delSummary.appendChild(strong);
+      var meta = document.createElement('div');
+      meta.className = 'muted';
+      meta.style.marginTop = '4px';
+      meta.textContent = '负责区域：' + regText + ' · 当前名下门店：' + String(sp.store_count || 0) + ' 家';
+      delSummary.appendChild(meta);
+
+      if (delTransfer) {
+        delTransfer.value = '';
+        Array.prototype.forEach.call(delTransfer.options, function (opt) {
+          var isSelf = opt.value === String(id);
+          opt.hidden = isSelf;
+          opt.disabled = isSelf;
+        });
+      }
+      openModal(delModal);
+    });
+  });
+
+  var todoModal = document.getElementById('mc-todo-settings-modal');
+  var todoBtn = document.getElementById('mc-todo-settings-btn');
+  var todoChecks = document.getElementById('mc-todo-checks');
+  if (todoBtn && todoModal) {
+    todoBtn.addEventListener('click', function () {
+      openModal(todoModal);
+    });
+  }
+  if (todoChecks) {
+    todoChecks.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (cb && cb.type === 'checkbox') {
+        var chip = cb.closest('.mc-region-chip');
+        if (chip) chip.classList.toggle('is-checked', cb.checked);
+      }
+    });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

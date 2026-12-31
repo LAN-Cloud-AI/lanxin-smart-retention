@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>门店超时评分 · 企业微信管理</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='brand/icon-16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/icon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/icon-180.png') }}">
+    <meta name="theme-color" content="#ffffff">
+    <style>{{ ds_css()|safe }}</style>
+    {% include '_range_assets.html' %}
+    {% from '_range_picker.html' import picker with context %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15">
+    <style>
+        .score-pill { display: inline-block; min-width: 3em; padding: 0 8px; border-radius: 4px; font-weight: 600; text-align: center; }
+        .score-100 { background: var(--color-status-lime-background); color: var(--color-status-lime-text); }
+        .score-80 { background: var(--color-status-blue-background); color: var(--color-status-blue-text); }
+        .score-60 { background: var(--color-status-yellow-background); color: var(--color-status-yellow-text); }
+        .score-0 { background: var(--color-badge-neutral-background); color: var(--color-text-primary); }
+        .score-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .score-notes { display: flex; flex-direction: column; gap: 6px; margin: 0 0 20px; }
+        .score-note { margin: 0; color: var(--color-text-secondary); font: var(--type-body-2); line-height: 1.65; }
+        .store-table td.num, .store-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .score-list { max-height: none; }
+    </style>
+</head>
+<body>
+    {{ ds_sprite()|safe }}
+    <header class="ant-header"><div class="in">
+        <a class="brand" href="/"><img class="brand-logo" src="{{ url_for('static', filename='brand/logo-blue.png') }}" srcset="{{ url_for('static', filename='brand/logo-blue@2x.png') }} 2x" alt="兰芯云朵" height="28">企业微信管理</a>
+        {% set nav_active = 'score' %}
+        {% include '_nav.html' %}
+        <span class="cl-meta">{{ report.start }} ~ {{ report.end }}</span>
+    </div></header>
+    <div class="container">
+        <header class="ant-page-header">
+            <div class="ant-page-header-heading">
+                <h1>门店超时评分</h1>
+            </div>
+            {% if not store_unbound and (can_export is not defined or can_export) %}
+            <div class="ant-page-header-actions score-actions">
+                <a class="export-link" href="/api/score/export.csv?start={{ report.start }}&amp;end={{ report.end }}{% if report.theater %}&amp;theater={{ report.theater|urlencode }}{% endif %}{% if report.q %}&amp;q={{ report.q|urlencode }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>导出 CSV</a>
+                <a class="export-link" href="/api/score/export.xlsx?start={{ report.start }}&amp;end={{ report.end }}{% if report.theater %}&amp;theater={{ report.theater|urlencode }}{% endif %}{% if report.q %}&amp;q={{ report.q|urlencode }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-file-excel"/></svg>导出 Excel</a>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if store_unbound %}
+        <div class="no-data">
+            <div class="ant-empty">
+                <div class="ant-empty-image"><svg class="ai" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+                <h2 class="ant-empty-title">尚未绑定门店</h2>
+                <p class="ant-empty-desc">当前门店账号未绑定具体门店，请联系管理员配置门店范围后再查看。</p>
+            </div>
+        </div>
+        {% else %}
+        <form class="month-selector timeout-filters list-filters" method="get" action="/score">
+            {% for key, value in request.args.items() %}
+            {% if key not in ['start', 'end', 'theater', 'region', 'segment', 'q'] %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+            {% endfor %}
+            {{ picker(report.start, report.end) }}
+            <div class="selector-group">
+                <label for="theater-select">售后区域</label>
+                <select id="theater-select" name="theater">
+                    <option value="">全部售后区域</option>
+                    {% for name in report.theaters %}
+                    <option value="{{ name }}" {% if name == report.theater %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if report.segments %}
+            <div class="selector-group">
+                <label for="segment-select">门店分群</label>
+                <select id="segment-select" name="segment">
+                    <option value="">全部分群</option>
+                    {% for seg in report.segments %}
+                    <option value="{{ seg.slug }}" {% if seg.slug == report.segment %}selected{% endif %}>{{ seg.name }}（{{ seg.store_count }}）</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="selector-group">
+                <label for="store-q">门店</label>
+                <input id="store-q" name="q" type="search" value="{{ report.q }}" placeholder="门店名称或编码" autocomplete="off">
+            </div>
+            <button class="filter-btn" type="submit">查询</button>
+        </form>
+
+        <div class="score-notes">
+        {% if not report.llm_available %}
+        <p class="score-note" id="llm-status" data-auto="0">复核未启用</p>
+        {% elif report.llm_cached < report.llm_pending %}
+        <p class="score-note ds-text-pretty" id="llm-status" data-auto="{{ '1' if report.llm_job.status == 'running' else '0' }}" data-start="{{ report.start }}" data-end="{{ report.end }}" data-state="{{ report.llm_job.status }}" data-since="{{ report.llm_job.updated_at }}">{% if report.llm_job.status == 'running' %}复核进行中，完成后将自动更新得分。{% else %}复核结果已计入{% endif %}</p>
+        {% else %}
+        <p class="score-note" id="llm-status" data-auto="0" data-start="{{ report.start }}" data-end="{{ report.end }}">复核结果已计入</p>
+        {% endif %}
+
+        <p class="score-note ds-text-pretty">
+            超时率 = (有效超时 + {{ report.m }}×μ) / (机器人群数 + {{ report.m }}) × 100，
+            <span class="ds-nowrap">μ = 参与排名门店有效超时 / 机器人群 = {{ '%.3f'|format(report.mu_per_100) }} / 百群。</span>
+            按超时率从低到高，<span class="ds-nowrap">名次 ≤ 20% 为 100 分</span>，<span class="ds-nowrap">≤ 50% 为 80 分</span>，<span class="ds-nowrap">其余 60 分；</span><span class="ds-nowrap">同率并列取较高档。</span>
+            <span class="ds-nowrap">参与排名 {{ report.ranked }} 家。</span><span class="ds-nowrap">未归店超时 {{ report.unmatched }} 条。</span>
+        </p>
+        {% if report.filtered %}
+        <p class="score-note ds-text-pretty">当前筛选 {{ report.matched }} 家（售后区域 {{ report.theater or '全部' }}{% if report.segment %}，分群 {{ report.segment_name or report.segment }}{% endif %}{% if report.q %}，门店「{{ report.q }}」{% endif %}）。分档仍按全部参与排名门店计算。</p>
+        {% endif %}
+        </div>
+
+        <div class="stat-block store-block">
+            <div class="table-head"><h2>门店得分</h2></div>
+            <div class="store-table-wrapper score-list">
+                <table class="store-table score-table" data-ds-primary>
+                    <thead>
+                        <tr>
+                            <th data-card-title>门店名称</th>
+                            <th>门店编码</th>
+                            <th>售后区域</th>
+                            <th class="num">机器人群数</th>
+                            <th class="num">原始超时</th>
+                            <th class="num">有效超时</th>
+                            <th class="num">复核剔除</th>
+                            <th class="num">超时率</th>
+                            <th>分档</th>
+                            <th class="num">得分</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.stores %}
+                        {% set score_detail_url = '/score/store?name=' ~ (row.name|urlencode) ~ '&start=' ~ report.start ~ '&end=' ~ report.end ~ (('&theater=' ~ (report.theater|urlencode)) if report.theater else '') ~ (('&q=' ~ (report.q|urlencode)) if report.q else '') %}
+                        <tr>
+                            <td data-card-title>{% if can_view_details is not defined or can_view_details %}{% if row.code %}<a class="store-link" href="{{ store_href(row.name, code=row.code, start=report.start, end=report.end, theater=report.theater) }}">{{ row.name | nobreak_tail }}</a>{% else %}<a href="{{ score_detail_url }}">{{ row.name | nobreak_tail }}</a>{% endif %}{% else %}{{ row.name | nobreak_tail }}{% endif %}</td>
+                            <td class="col-nowrap">{{ row.code or '—' }}</td>
+                            <td class="col-nowrap">{% if row.theater %}<a class="store-link" href="{{ theater_href(row.theater, report.start, report.end) }}"><span>{{ row.theater | nobreak_tail }}</span><svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}—{% endif %}</td>
+                            <td class="num">{{ row.robot_group_count }}</td>
+                            <td class="num">{{ row.raw }}</td>
+                            <td class="num">{{ row.valid }}</td>
+                            <td class="num">{{ row.llm_excluded or 0 }}</td>
+                            <td class="num">{% if row.kind in ['zero', 'avg'] or row.rate is none %}—{% else %}{{ '%.2f'|format(row.rate) }}{% endif %}</td>
+                            <td class="col-nowrap">{{ row.tier or '—' }}</td>
+                            <td class="num">{% if can_view_details is not defined or can_view_details %}<a href="{{ score_detail_url }}" title="查看超时评分明细" style="text-decoration:none"><span class="score-pill {% if row.score >= 100 %}score-100{% elif row.score >= 80 %}score-80{% elif row.score >= 60 %}score-60{% else %}score-0{% endif %}">{{ '%.2f'|format(row.score) }}</span></a>{% else %}<span class="score-pill {% if row.score >= 100 %}score-100{% elif row.score >= 80 %}score-80{% elif row.score >= 60 %}score-60{% else %}score-0{% endif %}">{{ '%.2f'|format(row.score) }}</span>{% endif %}</td>
+                            <td>{{ row.remark or '—' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="11" style="text-align:center" class="cl-muted">{% if report.filtered %}当前筛选没有门店{% else %}暂无门店评分数据{% endif %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% include '_footer.html' %}
+    <script>{{ ds_cards()|safe }}</script>
+    <script src="{{ url_for('static', filename='js/score.js') }}?v=6"></script>
+</body>
+</html>

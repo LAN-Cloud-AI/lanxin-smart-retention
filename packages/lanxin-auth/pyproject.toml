@@ -1,0 +1,12 @@
+[project]
+name = "lanxin-auth"
+version = "1.0.0"
+description = "Unified 5-role RBAC & OIDC/Demo login middleware for Lanxin Smart Retention (Flask + FastAPI/ASGI)"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=41"]
+
+[project.optional-dependencies]
+test = ["pytest", "flask", "fastapi", "httpx", "requests"]
+
+[tool.setuptools]
+packages = ["lanxin_auth", "lanxin_auth.ds"]

@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% block title %}门店通讯录 — 兰芯联络人{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>兰芯联络人</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" href="/export.xlsx{% if query_str %}?{{ query_str }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-file-excel"/></svg>导出 Excel</a>
+    <a class="ant-btn" href="/export.csv{% if query_str %}?{{ query_str }}{% endif %}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>CSV</a>
+    {% if can_create_store %}
+    <a class="ant-btn ant-btn-primary" href="/stores/new" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg>新增门店</a>
+    {% endif %}
+  </div>
+</header>
+
+{% if meta.export_pending == '1' %}
+<div class="ant-alert ant-alert-warning ant-alert-toast-auto" data-type="warning" hidden>
+  <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <div class="ant-alert-content">通讯录同步暂未完成，请稍后重试；当前页面数据仍为最新。</div>
+</div>
+{% endif %}
+
+<div class="mc-filter-card">
+  <form method="get" action="/" class="ds-collapse ds-filter" data-ds-title="筛选条件">
+    <div class="mc-filter-row">
+      <div class="mc-filter-field mc-filter-grow">
+        <label for="f-q">关键词</label>
+        <input class="ant-input" id="f-q" name="q" value="{{ filters.q }}" placeholder="店代码 / 店名 / 省市区 / 姓名">
+      </div>
+      <div class="mc-filter-field mc-filter-select">
+        <label for="f-status">门店状态</label>
+        <select class="ant-select" id="f-status" name="status">
+          <option value="active" {{ 'selected' if filters.status == 'active' }}>在网 ({{ stats.active_count }})</option>
+          <option value="retired" {{ 'selected' if filters.status == 'retired' }}>已退网 ({{ stats.retired_count }})</option>
+          <option value="all" {{ 'selected' if filters.status == 'all' }}>全部 ({{ stats.total_count }})</option>
+        </select>
+      </div>
+      <div class="mc-filter-field mc-filter-select">
+        <label for="f-region">区域</label>
+        <select class="ant-select" id="f-region" name="region">
+          <option value="">全部区域</option>
+          {% for r in regions %}
+          <option value="{{ r }}" {{ 'selected' if filters.region == r }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mc-filter-field mc-filter-select">
+        <label for="f-sup">督导</label>
+        <select class="ant-select" id="f-sup" name="supervisor">
+          <option value="">全部督导</option>
+          {% for sp in supervisors %}
+          <option value="{{ sp.name }}" {{ 'selected' if filters.supervisor == sp.name }}>{{ sp.name }} ({{ sp.store_count }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mc-filter-field">
+        <span class="mc-field-label">快速筛选</span>
+        <div class="mc-filter-checks">
+          <label class="ant-checkbox"><input type="checkbox" name="missing_manager" value="1" {{ 'checked' if filters.missing_manager }}> 缺负责人 <span class="mc-count-badge {{ 'mc-count-alert' if stats.missing_manager_count > 0 }}">({{ stats.missing_manager_count }})</span></label>
+          <label class="ant-checkbox"><input type="checkbox" name="missing_open_id" value="1" {{ 'checked' if filters.missing_open_id }}> 飞书解析失败 <span class="mc-count-badge {{ 'mc-count-alert' if stats.missing_open_id_count > 0 }}">({{ stats.missing_open_id_count }})</span></label>
+        </div>
+      </div>
+      <div class="mc-filter-actions">
+        <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+        <a class="ant-btn" href="/" data-ds-link="off">重置</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <h2 class="ant-card-head-title">门店联系人列表 <span class="ant-card-head-sub">共 {{ stores | length }} 家</span></h2>
+  </div>
+  <div class="ant-card-body">
+    <div class="tw ant-table-wrap">
+      <table class="mc-table-compact" data-ds-primary>
+        <thead>
+          <tr>
+            <th>店代码</th>
+            <th data-card-title>店名称</th>
+            <th>区域</th>
+            <th>省 / 市 / 区</th>
+            <th>服务督导</th>
+            <th>售后业务负责人</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stores %}
+          <tr>
+            <td data-label="店代码"><a href="/stores/{{ s.code }}" data-ds-link="off"><strong>{{ s.code }}</strong></a></td>
+            <td data-label="店名称" class="mc-store-name">
+              <a href="/stores/{{ s.code }}">{{ s.name | nobreak_tail }}</a>
+            </td>
+            <td data-label="区域">{{ s.region }}</td>
+            <td data-label="省 / 市 / 区" class="mc-addr-cell">{{ [s.province, s.city, s.district] | select | join(' / ') or '—' }}</td>
+            <td data-label="服务督导">
+              {% if s.supervisor.name or s.supervisor.phone %}
+              <div class="mc-person-row">
+                {% if s.supervisor.open_id %}
+                <span class="mc-oid-dot mc-oid-ok" title="飞书账号已匹配"></span>
+                {% elif s.supervisor.phone %}
+                <span class="mc-oid-dot mc-oid-miss" title="解析失败"></span>
+                {% else %}
+                <span class="mc-oid-dot mc-oid-none" title="未填手机号"></span>
+                {% endif %}
+                <span>{{ s.supervisor.name or '未填姓名' }}</span>
+              </div>
+              {% else %}
+              <span class="muted">未配置</span>
+              {% endif %}
+            </td>
+            <td data-label="售后业务负责人">
+              {% if s.service_managers %}
+              <div class="mc-person-list">
+                {% for m in s.service_managers %}
+                <div class="mc-person-row">
+                  {% if m.open_id %}
+                  <span class="mc-oid-dot mc-oid-ok" title="飞书账号已匹配"></span>
+                  {% elif m.phone %}
+                  <span class="mc-oid-dot mc-oid-miss" title="解析失败"></span>
+                  {% else %}
+                  <span class="mc-oid-dot mc-oid-none" title="未填手机号"></span>
+                  {% endif %}
+                  <span>{{ m.name or '未填姓名' }}</span>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <span class="ant-tag ant-tag-error">未配置</span>
+              {% endif %}
+            </td>
+            <td data-label="状态">
+              {% if s.status == 'active' %}
+              <span class="ant-tag ant-tag-success">在网</span>
+              {% else %}
+              <span class="ant-tag ant-tag-default">已退网</span>
+              {% endif %}
+            </td>
+            <td data-label="操作">
+              <div class="mc-actions-inline">
+                <a class="ant-btn ant-btn-sm" href="/stores/{{ s.code }}">详情<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+                {% if can_write_region(s.region) %}
+                <a class="ant-btn ant-btn-sm ant-btn-primary" href="/stores/{{ s.code }}/edit" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-edit"/></svg>编辑</a>
+                <button type="button" class="ant-btn ant-btn-sm mc-more-trigger" aria-haspopup="menu" aria-expanded="false" data-store-code="{{ s.code }}" data-store-name="{{ s.name }}" data-store-status="{{ s.status }}">更多<svg class="ai" aria-hidden="true"><use href="#i-down"/></svg></button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="muted" style="text-align:center; padding:32px 0;">当前筛选条件下暂无门店记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if can_edit %}
+<div class="mc-more-menu" id="mc-row-more-menu" role="menu" hidden>
+  <button type="button" class="mc-menu-item mc-menu-item-danger" id="mc-menu-retire" role="menuitem"><svg class="ai" aria-hidden="true"><use href="#i-stop"/></svg>退网</button>
+  <button type="button" class="mc-menu-item" id="mc-menu-restore" role="menuitem"><svg class="ai" aria-hidden="true"><use href="#i-undo"/></svg>恢复在网</button>
+</div>
+
+<div class="mc-modal-backdrop" id="mc-retire-modal" role="dialog" aria-modal="true" aria-labelledby="mc-retire-title" hidden>
+  <div class="mc-modal-dialog">
+    <div class="mc-modal-head">
+      <h3 class="mc-modal-title mc-modal-title-danger" id="mc-retire-title"><svg class="ai" aria-hidden="true"><use href="#i-exclamation-circle"/></svg>确认办理门店退网？</h3>
+      <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/stores/__CODE__/retire" id="mc-retire-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ '/?' ~ query_str if query_str else '/' }}">
+      <div class="mc-modal-body">
+        <div class="mc-modal-highlight mc-modal-highlight-danger">
+          <strong id="mc-retire-store-label"></strong>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-retire-reason">退网原因（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-retire-reason" name="reason" placeholder="选填：例如 终止授权退网 / 迁址换码">
+          </div>
+        </div>
+      </div>
+      <div class="mc-modal-foot">
+        <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-danger-filled">确认退网</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="mc-modal-backdrop" id="mc-restore-modal" role="dialog" aria-modal="true" aria-labelledby="mc-restore-title" hidden>
+  <div class="mc-modal-dialog">
+    <div class="mc-modal-head">
+      <h3 class="mc-modal-title" id="mc-restore-title"><svg class="ai" aria-hidden="true"><use href="#i-undo"/></svg>确认恢复门店在网？</h3>
+      <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/stores/__CODE__/restore" id="mc-restore-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ '/?' ~ query_str if query_str else '/' }}">
+      <div class="mc-modal-body">
+        <div class="mc-modal-highlight">
+          <strong id="mc-restore-store-label"></strong>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="mc-restore-reason">恢复说明（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="mc-restore-reason" name="reason" placeholder="选填：例如 重新签约开业 / 误操作恢复">
+          </div>
+        </div>
+      </div>
+      <div class="mc-modal-foot">
+        <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-undo"/></svg>确认恢复</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block tail %}
+{% if can_edit %}
+<script>
+(function () {
+  var menu = document.getElementById('mc-row-more-menu');
+  var btnRetire = document.getElementById('mc-menu-retire');
+  var btnRestore = document.getElementById('mc-menu-restore');
+  var retireModal = document.getElementById('mc-retire-modal');
+  var retireForm = document.getElementById('mc-retire-form');
+  var retireLabel = document.getElementById('mc-retire-store-label');
+  var retireReason = document.getElementById('mc-retire-reason');
+  var restoreModal = document.getElementById('mc-restore-modal');
+  var restoreForm = document.getElementById('mc-restore-form');
+  var restoreLabel = document.getElementById('mc-restore-store-label');
+  var restoreReason = document.getElementById('mc-restore-reason');
+  if (!menu) return;
+  if (menu.parentNode !== document.body) document.body.appendChild(menu);
+
+  var activeTrigger = null;
+  var currentStore = null;
+  var retireActionTpl = (retireForm && retireForm.getAttribute('action')) || '/stores/__CODE__/retire';
+  var restoreActionTpl = (restoreForm && restoreForm.getAttribute('action')) || '/stores/__CODE__/restore';
+
+  function closeMenu() {
+    if (!menu.hidden) menu.hidden = true;
+    if (activeTrigger) {
+      activeTrigger.setAttribute('aria-expanded', 'false');
+      activeTrigger = null;
+    }
+  }
+
+  function openMenuFor(trigger) {
+    var code = trigger.getAttribute('data-store-code') || '';
+    var name = trigger.getAttribute('data-store-name') || '';
+    var status = trigger.getAttribute('data-store-status') || 'active';
+    currentStore = { code: code, name: name, status: status };
+    if (btnRetire) btnRetire.hidden = (status !== 'active');
+    if (btnRestore) btnRestore.hidden = (status === 'active');
+
+    menu.hidden = false;
+    menu.style.visibility = 'hidden';
+    menu.style.left = '0px';
+    menu.style.top = '0px';
+    var rect = trigger.getBoundingClientRect();
+    var mRect = menu.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+
+    var left = Math.round(rect.right - mRect.width);
+    if (left < 8) left = 8;
+    if (left + mRect.width > vw - 8) left = Math.max(8, vw - mRect.width - 8);
+
+    var top = Math.round(rect.bottom + 4);
+    if (top + mRect.height > vh - 8 && rect.top - mRect.height - 4 >= 8) {
+      top = Math.round(rect.top - mRect.height - 4);
+    }
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    menu.style.visibility = '';
+    activeTrigger = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('.mc-more-trigger');
+    if (trigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (activeTrigger === trigger && !menu.hidden) {
+        closeMenu();
+      } else {
+        closeMenu();
+        openMenuFor(trigger);
+      }
+      return;
+    }
+    if (!menu.hidden && !menu.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menu.hidden) {
+      var prev = activeTrigger;
+      closeMenu();
+      if (prev && prev.focus) prev.focus();
+    }
+  });
+  window.addEventListener('scroll', closeMenu, true);
+  window.addEventListener('resize', closeMenu);
+
+  if (btnRetire) {
+    btnRetire.addEventListener('click', function () {
+      var target = currentStore;
+      closeMenu();
+      if (!target || !retireModal || !retireForm) return;
+      retireForm.action = retireActionTpl.replace('__CODE__', encodeURIComponent(target.code));
+      if (retireLabel) retireLabel.textContent = target.code + ' · ' + target.name;
+      if (retireReason) retireReason.value = '';
+      if (window.MCModal) window.MCModal.open(retireModal);
+    });
+  }
+
+  if (btnRestore) {
+    btnRestore.addEventListener('click', function () {
+      var target = currentStore;
+      closeMenu();
+      if (!target || !restoreModal || !restoreForm) return;
+      restoreForm.action = restoreActionTpl.replace('__CODE__', encodeURIComponent(target.code));
+      if (restoreLabel) restoreLabel.textContent = target.code + ' · ' + target.name;
+      if (restoreReason) restoreReason.value = '';
+      if (window.MCModal) window.MCModal.open(restoreModal);
+    });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

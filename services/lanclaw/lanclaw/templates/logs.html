@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}通知日志 · LanClaw 云爪通知中心{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>全系统通知与待办日志</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" href="{{ export_url }}" download><svg class="ai" aria-hidden="true"><use href="#i-file-excel"/></svg>导出当前筛选日志</a>
+  </div>
+</header>
+
+<section class="hc-filter-card ds-filter" aria-label="日志筛选">
+  <form method="get" action="/logs" class="hc-filter-row">
+    <div class="hc-field hc-field-grow">
+      <label for="lf-q">关键词</label>
+      <input id="lf-q" type="text" name="q" class="ant-input" value="{{ filters.q }}" placeholder="搜索门店、区域、场景、标题或单号">
+    </div>
+    <div class="hc-field hc-field-sel">
+      <label for="lf-recip">接收人</label>
+      <input id="lf-recip" type="text" name="recipient" class="ant-input" value="{{ filters.recipient }}" placeholder="按接收人姓名筛选">
+    </div>
+    <div class="hc-field hc-field-sel">
+      <label for="lf-sys">业务系统</label>
+      <select id="lf-sys" name="system" class="ant-select">
+        <option value="">全部系统</option>
+        {% for sys in systems_catalog %}
+        <option value="{{ sys.id }}" {% if filters.system == sys.id %}selected{% endif %}>{{ sys.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="hc-field hc-field-sel">
+      <label for="lf-ch">发送形式</label>
+      <select id="lf-ch" name="channel" class="ant-select">
+        <option value="">全部形式</option>
+        <option value="notify" {% if filters.channel == 'notify' %}selected{% endif %}>飞书通知</option>
+        <option value="todo" {% if filters.channel == 'todo' %}selected{% endif %}>飞书待办</option>
+      </select>
+    </div>
+    <div class="hc-field hc-field-sel">
+      <label for="lf-role">接收角色</label>
+      <select id="lf-role" name="role" class="ant-select">
+        <option value="">全部角色</option>
+        {% for rk, rl in role_labels.items() %}
+        <option value="{{ rk }}" {% if filters.role == rk %}selected{% endif %}>{{ rl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="hc-field hc-field-sel">
+      <label for="lf-st">投递状态</label>
+      <select id="lf-st" name="status" class="ant-select">
+        <option value="">全部状态</option>
+        {% for sk, sl in status_labels.items() %}
+        <option value="{{ sk }}" {% if filters.status == sk %}selected{% endif %}>{{ sl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="hc-field hc-field-date">
+      <label for="lf-from">开始日期</label>
+      <input id="lf-from" type="date" name="date_from" class="ant-input" value="{{ filters.date_from }}">
+    </div>
+    <div class="hc-field hc-field-date">
+      <label for="lf-to">结束日期</label>
+      <input id="lf-to" type="date" name="date_to" class="ant-input" value="{{ filters.date_to }}">
+    </div>
+    <div class="hc-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a class="ant-btn" href="/logs">重置</a>
+    </div>
+  </form>
+</section>
+
+<section class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title">通知与待办明细列表<span class="hc-pill hc-pill-muted">共 {{ data.total }} 条</span></h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px">
+      <span class="hc-pill hc-pill-notify">通知触达 {{ data.summary.notify_people }} 人（{{ data.summary.notify_count }} 条）</span>
+      <span class="hc-pill hc-pill-todo">待办下发 {{ data.summary.todo_people }} 人（{{ data.summary.todo_count }} 条）</span>
+      {% if data.summary.failed_count > 0 %}
+      <span class="hc-pill hc-pill-fail">失败 {{ data.summary.failed_count }} 条</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if data.logs %}
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th>发送时间</th>
+          <th>业务系统</th>
+          <th>触发场景</th>
+          <th>发送形式</th>
+          <th data-card-title>接收对象</th>
+          <th>区域 / 门店</th>
+          <th>标题与内容摘要</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data.logs %}
+        <tr>
+          <td data-label="发送时间" style="white-space:nowrap">{{ item.created_at }}</td>
+          <td data-label="业务系统"><strong>{{ item.system_name }}</strong></td>
+          <td data-label="触发场景">{{ item.scene or '—' }}</td>
+          <td data-label="发送形式">
+            <span class="hc-pill {{ 'hc-pill-todo' if item.channel == 'todo' else 'hc-pill-notify' }}">{{ item.channel_label }}</span>
+            <div style="font-size:13px;color:var(--color-text-secondary);margin-top:3px">{{ item.sub_type_label }}</div>
+          </td>
+          <td data-label="接收对象">
+            <div><strong>{{ item.recipient_name or '—' }}</strong></div>
+            <div style="font-size:13px;color:var(--color-text-secondary)">{{ item.role_label }}</div>
+          </td>
+          <td data-label="区域 / 门店">
+            <div>{{ item.store_name or item.store_code or '—' }}</div>
+            {% if item.region %}<div style="font-size:13px;color:var(--color-text-secondary)">{{ item.region }}</div>{% endif %}
+          </td>
+          <td data-label="标题与内容摘要" style="max-width:340px">
+            <div style="font-weight:600;color:var(--color-text-primary)">{{ item.title or '—' }}</div>
+            <div style="font-size:13px;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ item.content_preview or '' }}</div>
+          </td>
+          <td data-label="状态">
+            <span class="hc-pill {{ 'hc-pill-ok' if item.status in ('sent', 'completed') else ('hc-pill-fail' if item.status == 'failed' else 'hc-pill-muted') }}">{{ item.status_label }}</span>
+          </td>
+          <td data-label="操作">
+            <button
+              type="button"
+              class="ant-btn ant-btn-sm js-log-detail"
+              data-ts="{{ item.created_at }}"
+              data-sys="{{ item.system_name }}"
+              data-scene="{{ item.scene }}"
+              data-channel="{{ item.channel_label }}（{{ item.sub_type_label }}）"
+              data-recip="{{ item.recipient_name }}（{{ item.role_label }}）"
+              data-store="{{ (item.region ~ ' · ' if item.region else '') ~ (item.store_name or item.store_code or '—') }}"
+              data-biz="{{ item.biz_key or '—' }}"
+              data-title="{{ item.title }}"
+              data-body="{{ item.content_preview }}"
+              data-status="{{ item.status_label }}"
+              data-err="{{ item.error_message }}"
+            >详情</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if data.pages > 1 %}
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--ant-color-split);flex-wrap:wrap;gap:10px">
+    <span style="font-size:13px;color:var(--color-text-secondary)">第 {{ data.page }} / {{ data.pages }} 页（每页 {{ data.per_page }} 条）</span>
+    <div style="display:inline-flex;gap:8px">
+      {% if data.page > 1 %}
+      <a class="ant-btn ant-btn-sm" href="{{ page_url(data.page - 1) }}">上一页</a>
+      {% endif %}
+      {% if data.page < data.pages %}
+      <a class="ant-btn ant-btn-sm" href="{{ page_url(data.page + 1) }}">下一页</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="ant-card-body">
+    <div class="ant-empty">
+      <div class="ant-empty-title">暂无符合条件的通知记录</div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 日志详情弹窗（严格 24px 内边距） -->
+<div class="hc-modal-backdrop" id="log-detail-modal" role="dialog" aria-modal="true" aria-labelledby="ld-heading">
+  <div class="hc-modal-box">
+    <div class="hc-modal-hd">
+      <h3 id="ld-heading">通知投递详情</h3>
+      <button type="button" class="ds-close" id="ld-close" aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="hc-modal-bd">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:12px 14px;border-radius:12px;background:var(--color-background-secondary-default);border:1px solid var(--ant-color-split);font-size:13px">
+        <div><span style="color:var(--color-text-secondary)">发送时间：</span><strong id="ld-ts"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">业务系统：</span><strong id="ld-sys"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">触发场景：</span><strong id="ld-scene"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">发送形式：</span><strong id="ld-channel"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">接收对象：</span><strong id="ld-recip"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">区域与门店：</span><strong id="ld-store"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">关联单号：</span><strong id="ld-biz"></strong></div>
+        <div><span style="color:var(--color-text-secondary)">投递状态：</span><strong id="ld-status"></strong></div>
+      </div>
+      <div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-secondary);margin-bottom:6px">标题与消息内容</div>
+        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--ant-color-split);background:#fff;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65">
+          <div style="font-weight:600;margin-bottom:6px" id="ld-title"></div>
+          <div id="ld-body"></div>
+        </div>
+      </div>
+      <div id="ld-err-box" style="display:none;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px"></div>
+    </div>
+    <div class="hc-modal-ft">
+      <button type="button" class="ant-btn ant-btn-primary" id="ld-ok">关闭</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var modal = document.getElementById('log-detail-modal');
+  function syncScrollLock(){
+    var open = modal.classList.contains('is-open');
+    document.documentElement.classList.toggle('ds-modal-open', open);
+    document.body.classList.toggle('ds-modal-open', open);
+  }
+  function close(){ modal.classList.remove('is-open'); syncScrollLock(); }
+  document.getElementById('ld-close').addEventListener('click', close);
+  document.getElementById('ld-ok').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.js-log-detail');
+    if (!btn) return;
+    ['ts','sys','scene','channel','recip','store','biz','title','body','status'].forEach(function(k){
+      var el = document.getElementById('ld-' + k);
+      if (el) el.textContent = btn.getAttribute('data-' + k) || '—';
+    });
+    var err = btn.getAttribute('data-err') || '';
+    var errBox = document.getElementById('ld-err-box');
+    if (err) {
+      errBox.style.display = '';
+      errBox.textContent = '异常说明：' + err;
+    } else {
+      errBox.style.display = 'none';
+    }
+    modal.classList.add('is-open');
+    syncScrollLock();
+  });
+})();
+</script>
+{% endblock %}

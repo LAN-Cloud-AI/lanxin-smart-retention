@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}{{ store.name if store else missing_code }} — 兰芯联络人{% endblock %}
+{% block content %}
+<header class="ant-page-header" data-ds-back="/" data-ds-back-label="门店通讯录">
+  <div class="ant-page-header-heading">
+    <h1>
+      {% if store %}
+      <span>{{ store.name }}</span>
+      {% if store.status == 'active' %}
+      <span class="ant-tag ant-tag-success">在网</span>
+      {% else %}
+      <span class="ant-tag ant-tag-default">已退网</span>
+      {% endif %}
+      {% if store.store_type %}
+      <span class="ant-tag ant-tag-processing">{{ store.store_type }}</span>
+      {% endif %}
+      {% if store.store_func %}
+      <span class="ant-tag">{{ store.store_func }}</span>
+      {% endif %}
+      {% else %}
+      <span>{{ missing_code or '未知门店' }}</span>
+      <span class="ant-tag ant-tag-default">未收录</span>
+      {% endif %}
+    </h1>
+  </div>
+  {% if store and can_write_region(store.region) %}
+  <div class="ant-page-header-actions">
+    <a class="ant-btn ant-btn-primary" href="/stores/{{ store.code }}/edit" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-edit"/></svg>编辑门店与联系人</a>
+  </div>
+  {% elif not store %}
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" href="/" data-ds-link="off">返回门店通讯录</a>
+    {% if can_create_store %}
+    <a class="ant-btn ant-btn-primary" href="/stores/new" data-ds-link="off">新增门店</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</header>
+
+{% if cross_links %}
+<nav class="mc-cross-nav" aria-label="同门店跨系统视图">
+  <span class="mc-cross-nav-label">跨系统直达</span>
+  {% for item in cross_links %}
+  <a href="{{ item.url }}" class="{{ 'is-current' if item.active }}"{% if item.active %} aria-current="page"{% endif %} data-ds-link="off">{{ item.label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if not store %}
+<div class="ant-card ant-mb-4">
+  <div class="ant-card-body" style="padding:32px 24px;text-align:center;">
+    <p style="margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ant-color-text);">未收录门店：{{ missing_code or '—' }}</p>
+    <p class="muted" style="margin:0 0 16px;">兰芯联络人目录中暂未查到该店代码的档案与联系人记录，可通过上方快捷栏切换查看其他系统，或返回门店通讯录检索。</p>
+    <div style="display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <a class="ant-btn ant-btn-primary" href="/" data-ds-link="off">返回门店通讯录</a>
+      {% if can_create_store %}
+      <a class="ant-btn" href="/stores/new" data-ds-link="off">新增门店</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="ant-card ant-mb-4">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">门店基础信息</h2></div>
+  <div class="ant-card-body">
+    <div class="mc-kv">
+      <div class="mc-kv-item"><div class="k">店代码</div><div class="v">{{ store.code }}</div></div>
+      <div class="mc-kv-item"><div class="k">店名称</div><div class="v">{{ store.name }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店全称</div><div class="v">{{ store.full_name or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店类型</div><div class="v">{{ store.store_type or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店功能</div><div class="v">{{ store.store_func or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">所属区域</div><div class="v">{{ store.region }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店省</div><div class="v">{{ store.province or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店市</div><div class="v">{{ store.city or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店区</div><div class="v">{{ store.district or '—' }}</div></div>
+      <div class="mc-kv-item mc-col-span-2"><div class="k">门店地址</div><div class="v">{{ store.address or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">门店邮箱</div><div class="v">{{ store.email or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">入网时间</div><div class="v">{{ store.joined_at or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">原代码</div><div class="v">{{ store.legacy_code or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">原门店名称</div><div class="v">{{ store.legacy_name or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">技术支援</div><div class="v">{{ store.tech_support or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">技术大区</div><div class="v">{{ store.tech_director or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">技术援助区域</div><div class="v">{{ store.tech_region or '—' }}</div></div>
+      <div class="mc-kv-item"><div class="k">创建时间</div><div class="v">{{ store.created_at }}（{{ store.created_by | format_actor }}）</div></div>
+      <div class="mc-kv-item"><div class="k">更新时间</div><div class="v">{{ store.updated_at }}（{{ store.updated_by | format_actor }}）</div></div>
+      <div class="mc-kv-item"><div class="k">备注</div><div class="v">{{ store.note or '—' }}</div></div>
+      {% if store.status == 'retired' %}
+      <div class="mc-kv-item mc-col-span-all"><div class="k">退网信息</div><div class="v">该门店已退网（退网时间：{{ store.retired_at or '—' }}，操作人：{{ store.retired_by | format_actor if store.retired_by else '—' }}，原因：{{ store.retired_reason or '未填写' }}）</div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ant-card ant-card-table ant-mb-4">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">门店联系人</h2></div>
+  <div class="ant-card-body">
+    <div class="tw ant-table-wrap">
+      <table data-ds-primary>
+        <thead>
+          <tr>
+            <th>角色</th>
+            <th data-card-title>姓名</th>
+            <th>飞书通知状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="角色"><span class="ant-tag ant-tag-processing">服务督导</span></td>
+            <td data-label="姓名">{{ store.supervisor.name or '未配置' }}</td>
+            <td data-label="飞书通知状态">
+              {% if store.supervisor.open_id %}
+              <span class="ant-tag ant-tag-success">已解析</span>
+              {% elif store.supervisor.phone %}
+              <span class="ant-tag ant-tag-error">解析失败</span>
+              {% else %}
+              <span class="ant-tag ant-tag-default">未匹配</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% for m in store.service_managers %}
+          <tr>
+            <td data-label="角色"><span class="ant-tag">售后业务负责人 {{ m.slot }}</span></td>
+            <td data-label="姓名">{{ m.name or '未填姓名' }}</td>
+            <td data-label="飞书通知状态">
+              {% if m.open_id %}
+              <span class="ant-tag ant-tag-success">已解析</span>
+              {% elif m.phone %}
+              <span class="ant-tag ant-tag-error">解析失败</span>
+              {% else %}
+              <span class="ant-tag ant-tag-default">未匹配</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td data-label="角色"><span class="ant-tag">售后业务负责人</span></td>
+            <td colspan="2"><span class="ant-tag ant-tag-error">尚未配置售后业务负责人</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if can_write_region(store.region) %}
+<div class="ant-card ant-mb-4">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">{{ '门店退网' if store.status == 'active' else '恢复门店在网' }}</h2></div>
+  <div class="ant-card-body">
+    {% if store.status == 'active' %}
+    <form method="post" action="/stores/{{ store.code }}/retire" id="mc-detail-retire-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mc-inline-form-row">
+        <div class="ant-form-item mc-inline-grow">
+          <label class="ant-form-item-label" for="retire-reason">退网原因（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="retire-reason" name="reason" placeholder="选填：例如 2026-12 终止授权退网 / 迁址换码">
+          </div>
+        </div>
+        <div class="ant-form-item mc-inline-btn">
+          <button type="submit" class="ant-btn ant-btn-danger-filled" id="mc-detail-retire-btn">确认退网</button>
+        </div>
+      </div>
+    </form>
+    <div class="mc-modal-backdrop" id="mc-detail-retire-modal" role="dialog" aria-modal="true" aria-labelledby="mc-detail-retire-title" hidden>
+      <div class="mc-modal-dialog">
+        <div class="mc-modal-head">
+          <h3 class="mc-modal-title mc-modal-title-danger" id="mc-detail-retire-title"><svg class="ai" aria-hidden="true"><use href="#i-exclamation-circle"/></svg>确认办理门店退网？</h3>
+          <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="mc-modal-body">
+          <div class="mc-modal-highlight mc-modal-highlight-danger">
+            <strong>{{ store.code }} · {{ store.name }}</strong>
+          </div>
+          <p class="muted" style="margin:0;">退网原因：<span id="mc-detail-retire-reason-preview">未填写</span></p>
+        </div>
+        <div class="mc-modal-foot">
+          <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+          <button type="button" class="ant-btn ant-btn-danger-filled" id="mc-detail-retire-confirm">确认退网</button>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <form method="post" action="/stores/{{ store.code }}/restore" id="mc-detail-restore-form" data-af-submit>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mc-inline-form-row">
+        <div class="ant-form-item mc-inline-grow">
+          <label class="ant-form-item-label" for="restore-reason">恢复说明（选填）</label>
+          <div class="ant-form-item-control">
+            <input class="ant-input" id="restore-reason" name="reason" placeholder="例如：重新签约开业 / 误操作恢复">
+          </div>
+        </div>
+        <div class="ant-form-item mc-inline-btn">
+          <button type="submit" class="ant-btn ant-btn-primary" id="mc-detail-restore-btn"><svg class="ai" aria-hidden="true"><use href="#i-undo"/></svg>恢复在网</button>
+        </div>
+      </div>
+    </form>
+    <div class="mc-modal-backdrop" id="mc-detail-restore-modal" role="dialog" aria-modal="true" aria-labelledby="mc-detail-restore-title" hidden>
+      <div class="mc-modal-dialog">
+        <div class="mc-modal-head">
+          <h3 class="mc-modal-title" id="mc-detail-restore-title"><svg class="ai" aria-hidden="true"><use href="#i-undo"/></svg>确认恢复门店在网？</h3>
+          <button type="button" class="mc-modal-close" data-mc-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="mc-modal-body">
+          <div class="mc-modal-highlight">
+            <strong>{{ store.code }} · {{ store.name }}</strong>
+          </div>
+          <p class="muted" style="margin:0;">恢复说明：<span id="mc-detail-restore-reason-preview">未填写</span></p>
+        </div>
+        <div class="mc-modal-foot">
+          <button type="button" class="ant-btn" data-mc-modal-close>取消</button>
+          <button type="button" class="ant-btn ant-btn-primary" id="mc-detail-restore-confirm">确认恢复</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="ds-collapse ant-mb-4" data-ds-title="本店变更记录" data-ds-count="{{ logs | length }}">
+  <div class="tw ant-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>操作人</th>
+          <th>动作</th>
+          <th data-card-title>变更说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lg in logs %}
+        <tr>
+          <td data-label="时间" class="mc-phone">{{ lg.ts }}</td>
+          <td data-label="操作人">{{ lg.actor | format_actor }}</td>
+          <td data-label="动作"><span class="ant-tag ant-tag-{{ ACTION_TONE.get(lg.action, 'default') }}">{{ ACTION_LABEL.get(lg.action, lg.action) }}</span></td>
+          <td data-label="变更说明">{{ lg.summary | format_audit_summary }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">暂无变更记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block tail %}
+{% if store and can_write_region(store.region) %}
+<script>
+(function () {
+  function bindConfirmModal(formId, triggerId, modalId, confirmId, inputId, previewId) {
+    var form = document.getElementById(formId);
+    var trigger = document.getElementById(triggerId);
+    var modal = document.getElementById(modalId);
+    var confirmBtn = document.getElementById(confirmId);
+    var reasonInput = document.getElementById(inputId);
+    var reasonPreview = document.getElementById(previewId);
+    if (!form || !trigger || !modal || !confirmBtn) return;
+
+    var confirmed = false;
+    trigger.addEventListener('click', function (e) {
+      if (confirmed) return;
+      e.preventDefault();
+      if (reasonPreview) {
+        var val = reasonInput ? (reasonInput.value || '').trim() : '';
+        reasonPreview.textContent = val || '未填写';
+      }
+      if (window.MCModal) window.MCModal.open(modal);
+    });
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !confirmed) {
+        e.preventDefault();
+        trigger.click();
+      }
+    });
+    confirmBtn.addEventListener('click', function () {
+      confirmed = true;
+      if (window.MCModal) window.MCModal.close(modal);
+      if (form.requestSubmit) form.requestSubmit(trigger);
+      else form.submit();
+    });
+  }
+  bindConfirmModal('mc-detail-retire-form', 'mc-detail-retire-btn', 'mc-detail-retire-modal', 'mc-detail-retire-confirm', 'retire-reason', 'mc-detail-retire-reason-preview');
+  bindConfirmModal('mc-detail-restore-form', 'mc-detail-restore-btn', 'mc-detail-restore-modal', 'mc-detail-restore-confirm', 'restore-reason', 'mc-detail-restore-reason-preview');
+})();
+</script>
+{% endif %}
+{% endblock %}

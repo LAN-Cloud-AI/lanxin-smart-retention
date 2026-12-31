@@ -1,0 +1,1594 @@
+{% extends "base.html" %}
+{% block title %}分群管理 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>分群管理</h1>
+  </div>
+  {% if can_edit %}
+  <div class="ant-page-header-actions">
+    {% if has_nss_source and can_write_global and entity_type != 'store' %}
+    <button type="button" class="ant-btn" data-mg-modal-open="#modal-migrate-nss"><svg class="ai" aria-hidden="true"><use href="#i-cloud-download"/></svg>导入历史分群</button>
+    {% endif %}
+    {% if entity_type == 'store' %}
+    <button type="button" class="ant-btn" data-mg-modal-open="#modal-create-manual-store-cohort"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg>手动勾选门店建群</button>
+    {% endif %}
+    <button type="button" class="ant-btn" data-mg-modal-open="#modal-create-filter-cohort"><svg class="ai" aria-hidden="true"><use href="#i-filter"/></svg>按实体条件筛选建群</button>
+    <button type="button" class="ant-btn ant-btn-primary" data-mg-modal-open="#modal-create-upload-cohort"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>上传数据集交叉分析</button>
+  </div>
+  {% endif %}
+</header>
+
+{% set p_sum = entities_summary.person %}
+{% set v_sum = entities_summary.vehicle %}
+{% set s_sum = entities_summary.store %}
+<div class="mg-entity-switcher" role="tablist" aria-label="分群实体类型">
+  {% if can_view_details %}
+  <a href="/cohorts?entity_type=person" data-ds-link="off" role="tab" aria-selected="{{ 'true' if entity_type == 'person' else 'false' }}" class="mg-entity-tab {{ 'is-active' if entity_type == 'person' }}">
+    <div class="mg-entity-tab-main">
+      <span class="mg-entity-tab-title">
+        <span class="mg-entity-tab-heading"><svg class="ai" aria-hidden="true"><use href="#i-user"/></svg><span>人 · 车主实体</span></span>
+        <span class="ant-tag ant-tag-blue">主键：客户编号</span>
+      </span>
+      <span class="mg-entity-tab-meta">所属实体：车主实体 · {{ p_sum.cohort_count }} 个分群（自定义 {{ p_sum.custom_cohorts }} 个）</span>
+    </div>
+    <div class="mg-entity-tab-num">
+      <span class="mg-entity-tab-count">{{ p_sum.base_count }}</span>
+      <span class="mg-entity-tab-unit">位车主</span>
+    </div>
+  </a>
+  <a href="/cohorts?entity_type=vehicle" data-ds-link="off" role="tab" aria-selected="{{ 'true' if entity_type == 'vehicle' else 'false' }}" class="mg-entity-tab {{ 'is-active' if entity_type == 'vehicle' }}">
+    <div class="mg-entity-tab-main">
+      <span class="mg-entity-tab-title">
+        <span class="mg-entity-tab-heading"><svg class="ai" aria-hidden="true"><use href="#i-car"/></svg><span>车 · 车辆实体</span></span>
+        <span class="ant-tag ant-tag-purple">主键：VIN</span>
+      </span>
+      <span class="mg-entity-tab-meta">所属实体：车辆实体 · {{ v_sum.cohort_count }} 个分群（自定义 {{ v_sum.custom_cohorts }} 个）</span>
+    </div>
+    <div class="mg-entity-tab-num">
+      <span class="mg-entity-tab-count">{{ v_sum.base_count }}</span>
+      <span class="mg-entity-tab-unit">台车辆</span>
+    </div>
+  </a>
+  {% else %}
+  <div class="mg-entity-tab is-locked" aria-disabled="true">
+    <div class="mg-entity-tab-main">
+      <span class="mg-entity-tab-title">
+        <span class="mg-entity-tab-heading"><svg class="ai" aria-hidden="true"><use href="#i-user"/></svg><span>人 · 车主实体</span></span>
+        <span class="ant-tag ant-tag-blue">主键：客户编号</span>
+      </span>
+      <span class="mg-entity-tab-meta">仅汇总统计</span>
+    </div>
+    <div class="mg-entity-tab-num">
+      <span class="mg-entity-tab-count">{{ p_sum.base_count }}</span>
+      <span class="mg-entity-tab-unit">位车主</span>
+    </div>
+  </div>
+  <div class="mg-entity-tab is-locked" aria-disabled="true">
+    <div class="mg-entity-tab-main">
+      <span class="mg-entity-tab-title">
+        <span class="mg-entity-tab-heading"><svg class="ai" aria-hidden="true"><use href="#i-car"/></svg><span>车 · 车辆实体</span></span>
+        <span class="ant-tag ant-tag-purple">主键：VIN</span>
+      </span>
+      <span class="mg-entity-tab-meta">仅汇总统计</span>
+    </div>
+    <div class="mg-entity-tab-num">
+      <span class="mg-entity-tab-count">{{ v_sum.base_count }}</span>
+      <span class="mg-entity-tab-unit">台车辆</span>
+    </div>
+  </div>
+  {% endif %}
+  <a href="/cohorts?entity_type=store" data-ds-link="off" role="tab" aria-selected="{{ 'true' if entity_type == 'store' else 'false' }}" class="mg-entity-tab {{ 'is-active' if entity_type == 'store' }}">
+    <div class="mg-entity-tab-main">
+      <span class="mg-entity-tab-title">
+        <span class="mg-entity-tab-heading"><svg class="ai" aria-hidden="true"><use href="#i-shop"/></svg><span>店 · 门店实体</span></span>
+        <span class="ant-tag ant-tag-green">主键：门店编码</span>
+      </span>
+      <span class="mg-entity-tab-meta">所属实体：门店实体 · {{ s_sum.cohort_count }} 个分群（自定义 {{ s_sum.custom_cohorts }} 个）</span>
+    </div>
+    <div class="mg-entity-tab-num">
+      <span class="mg-entity-tab-count">{{ s_sum.base_count }}</span>
+      <span class="mg-entity-tab-unit">家门店</span>
+    </div>
+  </a>
+</div>
+
+{% set unit_zh = '位车主' if entity_type == 'person' else ('家门店' if entity_type == 'store' else '台车辆') %}
+{% set base_page_url = '/owners' if entity_type == 'person' else ('/stores' if entity_type == 'store' else '/vehicles') %}
+
+<div class="mg-section-head">
+  <h2 class="mg-section-title">基础数据集</h2>
+</div>
+
+<div class="mg-cohort-grid">
+  {% for c in base_cohorts %}
+  <div class="mg-cohort-card {{ 'is-active' if selected_cohort and selected_cohort.id == c.id }}">
+    <div class="mg-cohort-head">
+      <h3 class="mg-cohort-name">{{ c.name }}</h3>
+      <span class="ant-tag ant-tag-blue">基础数据集</span>
+    </div>
+    <div class="mg-cohort-meta">
+      <span class="mg-cohort-count">{{ c.record_count }}</span>
+      <span>{{ unit_zh }}</span>
+      {% if c.updated_at %}<span>· 更新于 {{ c.updated_at[:16] }}</span>{% endif %}
+    </div>
+    <div class="mg-cohort-foot">
+      <a class="ant-btn ant-btn-sm {{ 'ant-btn-primary' if selected_cohort and selected_cohort.id == c.id }}" data-ds-link="off" href="/cohorts?entity_type={{ entity_type }}&cohort_id={{ c.id|urlencode }}#cohort-records">查看明细与交叉分析</a>
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="{{ base_page_url }}">进入实体管理</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="mg-section-head">
+  <h2 class="mg-section-title">预置分群</h2>
+</div>
+
+<div class="mg-cohort-grid">
+  {% for c in builtin_cohorts %}
+  <div class="mg-cohort-card {{ 'is-active' if selected_cohort and selected_cohort.id == c.id }}">
+    <div class="mg-cohort-head">
+      <h3 class="mg-cohort-name">{{ c.name }}</h3>
+      <span class="ant-tag {{ 'ant-tag-blue' if c.is_default else 'ant-tag-processing' }}">{{ '默认数据集' if c.is_default else '预置分群' }}</span>
+    </div>
+    <div class="mg-cohort-meta">
+      <span class="mg-cohort-count">{{ c.record_count }}</span>
+      <span>{{ '家门店' if entity_type == 'store' else '条记录' }}</span>
+      {% if c.updated_at %}<span>· 更新于 {{ c.updated_at[:16] }}</span>{% endif %}
+    </div>
+    <div class="mg-cohort-foot">
+      <a class="ant-btn ant-btn-sm {{ 'ant-btn-primary' if selected_cohort and selected_cohort.id == c.id }}" data-ds-link="off" href="/cohorts?entity_type={{ entity_type }}&cohort_id={{ c.id|urlencode }}#cohort-records">查看明细</a>
+      {% if entity_type == 'store' %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/stores?segment={{ c.id|urlencode }}">在实体中查看</a>
+      {% endif %}
+      {% if c.is_default %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/api/v1/user-cohorts/{{ c.id|urlencode }}/template.xlsx"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>模板</a>
+      {% if can_write_global %}
+      <button type="button" class="ant-btn ant-btn-sm" data-cohort-import-id="{{ c.id }}" data-cohort-import-name="{{ c.name }}"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入更新</button>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="mg-section-head">
+  <h2 class="mg-section-title">自定义分群</h2>
+</div>
+
+<div class="mg-cohort-grid">
+  {% for c in custom_cohorts %}
+  <div class="mg-cohort-card {{ 'is-active' if selected_cohort and selected_cohort.id == c.id }}">
+    <div class="mg-cohort-head">
+      <h3 class="mg-cohort-name">{{ c.name }}</h3>
+      <span class="ant-tag {{ 'ant-tag-blue' if c.cohort_mode == 'manual' else ('ant-tag-green' if c.cohort_mode == 'filter' else 'ant-tag-purple') }}">{{ '手动勾选' if c.cohort_mode == 'manual' else ('条件筛选' if c.cohort_mode == 'filter' else '上传交叉') }}</span>
+    </div>
+    <div class="mg-cohort-meta">
+      <span class="mg-cohort-count">{{ c.record_count }}</span>
+      <span>{{ '家门店' if entity_type == 'store' else '条记录' }}</span>
+      {% if c.cohort_mode == 'upload' and c.cross_analysis %}
+      <span>· 命中率 {{ c.cross_analysis.match_rate }}%</span>
+      {% endif %}
+      {% if c.updated_at %}<span>· 更新于 {{ c.updated_at[:16] }}</span>{% endif %}
+    </div>
+    {% if c.description %}<div class="mg-sub mg-sub-flat">{{ c.description }}</div>{% endif %}
+    {% if c.cohort_mode == 'filter' and c.filter_rules %}
+    {% set fk_labels = {
+      'region': '售后区域', 'store_code': '归属门店', 'customer_type': '客户性质',
+      'owner_type': '车主类型', 'vip_level': 'VIP等级', 'in_group': '企微入群',
+      'series': '车系', 'role': '关系角色', 'model': '车型', 'data_type': '车辆性质',
+      'delivered': '交付状态', 'date_from': '交付起日', 'date_to': '交付止日',
+      'store_type': '门店类型', 'store_func': '门店功能', 'province': '省份', 'city': '城市',
+      'supervisor_name': '服务督导', 'tech_director': '技术大区', 'tech_region': '技术援助区域',
+      'status': '营业状态', 'joined_from': '入网起日', 'joined_to': '入网止日',
+      'min_vehicles': '最少车辆', 'max_vehicles': '最多车辆', 'min_owners': '最少车主',
+      'min_vip_owners': '最少VIP', 'min_groups': '最少群数', 'q': '关键词'
+    } %}
+    <div class="mg-kv-list">
+      {% for fk, fv in c.filter_rules.items() %}
+      {% set fv_zh = ('已入服务群' if fv == '1' else '未入服务群') if fk == 'in_group'
+        else (('已交付' if fv == '1' else '未交付') if fk == 'delivered'
+        else (('在网门店' if fv == 'active' else ('已退网' if fv == 'retired' else '全部门店')) if fk == 'status'
+        else (owner_type_label.get(fv, fv) if fk == 'owner_type'
+        else (owner_role_label.get(fv, fv) if fk == 'role'
+        else ('全部 VIP' if (fk == 'vip_level' and fv == 'any')
+        else ('试驾/非客户车' if (fk == 'data_type' and fv == 'non_customer')
+        else ('待交车' if (fk == 'data_type' and fv == 'unassigned') else fv))))))) %}
+      <span class="mg-kv-pill"><span>{{ fk_labels.get(fk, fk) }}</span><strong>{{ fv_zh }}</strong></span>
+      {% endfor %}
+    </div>
+    {% elif c.custom_headers %}
+    <div class="mg-tags">
+      {% for col in c.custom_headers[:5] %}
+      <span class="ant-tag ant-tag-default">{{ col }}</span>
+      {% endfor %}
+      {% if c.custom_headers|length > 5 %}
+      <span class="ant-tag ant-tag-processing">等 {{ c.custom_headers|length }} 列</span>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="mg-cohort-foot">
+      <a class="ant-btn ant-btn-sm {{ 'ant-btn-primary' if selected_cohort and selected_cohort.id == c.id }}" data-ds-link="off" href="/cohorts?entity_type={{ entity_type }}&cohort_id={{ c.id|urlencode }}#cohort-records">查看明细</a>
+      {% if entity_type == 'store' %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/stores?segment={{ c.id|urlencode }}">在实体中查看</a>
+      {% endif %}
+      {% if c.cohort_mode == 'upload' %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/api/v1/user-cohorts/{{ c.id|urlencode }}/template.xlsx"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>模板</a>
+      {% if c.can_manage %}
+      <button type="button" class="ant-btn ant-btn-sm" data-cohort-import-id="{{ c.id }}" data-cohort-import-name="{{ c.name }}"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入更新</button>
+      {% endif %}
+      {% endif %}
+      {% if c.can_manage %}
+      {% if entity_type == 'store' and c.cohort_mode == 'manual' %}
+      <button type="button" class="ant-btn ant-btn-sm"
+        data-manual-store-edit-id="{{ c.id }}"
+        data-manual-store-edit-name="{{ c.name }}"
+        data-manual-store-edit-desc="{{ c.description }}"
+        data-manual-store-edit-color="{{ c.color or 'blue' }}"
+        data-manual-store-edit-codes='{{ (c.store_codes or [])|tojson }}'>编辑门店</button>
+      {% else %}
+      <button type="button" class="ant-btn ant-btn-sm" data-cohort-edit-id="{{ c.id }}" data-cohort-edit-name="{{ c.name }}" data-cohort-edit-desc="{{ c.description }}">编辑</button>
+      {% endif %}
+      <button type="button" class="ant-btn ant-btn-sm ant-btn-danger" data-cohort-delete-id="{{ c.id }}" data-cohort-delete-name="{{ c.name }}">删除</button>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="ant-card" style="grid-column:1 / -1;margin-bottom:0">
+    <div class="ant-card-body" style="text-align:center;color:var(--color-text-secondary)">当前实体下暂无自定义分群{% if can_edit %}，可点击右上角按钮快速创建{% endif %}。</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if selected_cohort %}
+{% set ca = selected_cohort.cross_analysis %}
+{% set is_person_sel = (selected_cohort.entity_type == 'person') %}
+{% set is_store_sel = (selected_cohort.entity_type == 'store') %}
+<div id="cohort-records" class="ant-card mg-cross-card">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">
+        <svg class="ai" aria-hidden="true"><use href="#i-bar-chart"/></svg>
+        <span>实体交叉分析 · {{ selected_cohort.name }}</span>
+        <span class="ant-tag {{ 'ant-tag-blue' if is_person_sel else ('ant-tag-green' if is_store_sel else 'ant-tag-purple') }}">{{ selected_cohort.entity_label }}实体</span>
+      </h2>
+    </div>
+    <div class="ant-card-head-actions">
+      {% if selected_cohort.cohort_mode == 'upload' or selected_cohort.is_default %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/api/v1/user-cohorts/{{ selected_cohort.id|urlencode }}/template.xlsx"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>下载模板</a>
+      {% if (selected_cohort.is_default and can_write_global) or (not selected_cohort.is_default and selected_cohort.can_manage) %}
+      <button type="button" class="ant-btn ant-btn-sm ant-btn-primary" data-cohort-import-id="{{ selected_cohort.id }}" data-cohort-import-name="{{ selected_cohort.name }}"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入更新</button>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="ant-card-body">
+    {% if is_store_sel %}
+    <div class="mg-cross-kpis">
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">{{ '数据集门店数' if selected_cohort.cohort_mode == 'upload' else '分群门店数' }}</span>
+        <span class="mg-cross-kpi-val">{{ ca.uploaded_total }}</span>
+        <span class="mg-cross-kpi-sub">家门店</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">门店档案命中</span>
+        <span class="mg-cross-kpi-val">{{ ca.matched_count }}</span>
+        <span class="mg-cross-kpi-sub">命中率 {{ ca.match_rate }}%{% if ca.unmatched_count %} · 未命中 {{ ca.unmatched_count }}{% endif %}</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">合计覆盖车主</span>
+        <span class="mg-cross-kpi-val">{{ ca.total_owners or 0 }}</span>
+        <span class="mg-cross-kpi-sub">VIP 车主 {{ ca.total_vip_owners or 0 }} 人</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">合计覆盖车辆</span>
+        <span class="mg-cross-kpi-val">{{ ca.total_vehicles or 0 }}</span>
+        <span class="mg-cross-kpi-sub">台归属车辆</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">覆盖企微群 / 飞书</span>
+        <span class="mg-cross-kpi-val">{{ ca.total_groups or 0 }}</span>
+        <span class="mg-cross-kpi-sub">飞书就绪 {{ ca.feishu_ready_count or 0 }} 家</span>
+      </div>
+    </div>
+
+    <div class="mg-cross-panels">
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">售后区域分布</h3>
+        {% set reg_max = ca.by_region[0].count if ca.by_region else 1 %}
+        {% for item in ca.by_region[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / reg_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无区域分布数据</div>
+        {% endfor %}
+      </div>
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">门店类型分布</h3>
+        {% set st_max = ca.by_store_type[0].count if ca.by_store_type else 1 %}
+        {% for item in ca.by_store_type or [] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / st_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无门店类型分布</div>
+        {% endfor %}
+      </div>
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">门店功能分布</h3>
+        {% set fn_max = ca.by_store_func[0].count if ca.by_store_func else 1 %}
+        {% for item in (ca.by_store_func or [])[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / fn_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无门店功能分布</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="mg-cross-kpis">
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">{{ '数据集总数' if selected_cohort.cohort_mode == 'upload' else '分群总数' }}</span>
+        <span class="mg-cross-kpi-val">{{ ca.uploaded_total }}</span>
+        <span class="mg-cross-kpi-sub">{{ '位车主' if is_person_sel else '台车辆' }}</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">实体命中</span>
+        <span class="mg-cross-kpi-val">{{ ca.matched_count }}</span>
+        <span class="mg-cross-kpi-sub">命中率 {{ ca.match_rate }}%{% if ca.unmatched_count %} · 未命中 {{ ca.unmatched_count }}{% endif %}</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">企微在群</span>
+        <span class="mg-cross-kpi-val">{{ ca.in_group_count }}</span>
+        <span class="mg-cross-kpi-sub">占比 {{ ca.in_group_rate }}%</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">VIP 覆盖</span>
+        {% set vip_sum = namespace(v=0) %}
+        {% for item in ca.by_vip %}{% set vip_sum.v = vip_sum.v + item.count %}{% endfor %}
+        <span class="mg-cross-kpi-val">{{ vip_sum.v }}</span>
+        <span class="mg-cross-kpi-sub">{% for item in ca.by_vip %}{{ item.name }} {{ item.count }}{{ ' / ' if not loop.last }}{% else %}暂无 VIP{% endfor %}</span>
+      </div>
+      <div class="mg-cross-kpi">
+        <span class="mg-cross-kpi-label">{{ '关联车辆总数' if is_person_sel else '关联车主人数' }}</span>
+        <span class="mg-cross-kpi-val">{{ ca.linked_vehicles_total if is_person_sel else ca.linked_owners_count }}</span>
+        <span class="mg-cross-kpi-sub">{{ '台名下车辆' if is_person_sel else '位关联客户' }}</span>
+      </div>
+    </div>
+
+    <div class="mg-cross-panels">
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">售后区域分布</h3>
+        {% set reg_max = ca.by_region[0].count if ca.by_region else 1 %}
+        {% for item in ca.by_region[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / reg_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无区域分布数据</div>
+        {% endfor %}
+      </div>
+
+      {% if is_person_sel %}
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">车主类型分布</h3>
+        {% set ot_max = ca.by_owner_type[0].count if ca.by_owner_type else 1 %}
+        {% for item in ca.by_owner_type[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.label or item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / ot_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无车主类型分布</div>
+        {% endfor %}
+      </div>
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">客户性质与 VIP 分布</h3>
+        {% set ct_max = ca.by_customer_type[0].count if ca.by_customer_type else 1 %}
+        {% for item in ca.by_customer_type %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / ct_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无客户性质分布</div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">售后车系分布</h3>
+        {% set ser_max = ca.by_series[0].count if ca.by_series else 1 %}
+        {% for item in ca.by_series[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / ser_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无车系分布</div>
+        {% endfor %}
+      </div>
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">车辆性质分布</h3>
+        {% set dt_max = ca.by_data_type[0].count if ca.by_data_type else 1 %}
+        {% for item in ca.by_data_type[:6] %}
+        <div class="mg-cross-bar-item">
+          <div class="mg-cross-bar-head"><span>{{ item.name }}</span><strong class="mg-num">{{ item.count }}</strong></div>
+          <div class="mg-cross-bar-track"><div class="mg-cross-bar-fill" style="width:{{ (item.count * 100 / dt_max)|round(1) }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="mg-sub mg-sub-flat">暂无车辆性质分布</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if ca.custom_columns %}
+    <div class="mg-cross-custom-grid">
+      {% for col in ca.custom_columns %}
+      <div class="mg-cross-panel">
+        <h3 class="mg-cross-panel-title">{{ col.column }} <span class="mg-sub mg-sub-flat">({{ col.distinct_count }} 项)</span></h3>
+        {% for tv in col.top_values %}
+        <div class="mg-cross-bar-head" style="padding:3px 0"><span>{{ tv.value }}</span><strong class="mg-num">{{ tv.count }}</strong></div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mg-filter-card">
+  <form method="get" action="/cohorts" class="mg-filter-row">
+    <input type="hidden" name="entity_type" value="{{ entity_type }}">
+    <input type="hidden" name="cohort_id" value="{{ selected_cohort.id }}">
+    <div class="mg-field mg-field-sel">
+      <label for="c-region">所属大区</label>
+      <select id="c-region" name="region" class="ant-select">
+        <option value="">全部大区</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="c-q">搜索明细</label>
+      <input id="c-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="{{ '客户编号、客户姓名、联系电话、VIN、门店或扩展列' if is_person_sel else ('门店编码、门店名称、城市、督导、门店类型或扩展列' if is_store_sel else 'VIN、车牌号、客户姓名、车系、门店或扩展列') }}">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/cohorts?entity_type={{ entity_type }}&cohort_id={{ selected_cohort.id|urlencode }}#cohort-records" data-ds-link="off" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">
+        <span>{{ selected_cohort.name }}明细</span>
+        <span class="ant-tag ant-tag-blue">共 {{ rec_data.total }} {{ '家' if is_store_sel else '条' }}</span>
+      </h2>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    {% if is_store_sel %}
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>门店名称 / 编码</th>
+          <th>门店类型 / 功能</th>
+          <th>售后区域 / 省市</th>
+          <th>服务团队</th>
+          <th class="mg-num">车辆 / 车主 / 群</th>
+          <th>扩展属性</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in rec_data.records %}
+        <tr>
+          <td class="mg-wrap">
+            {% if rec.store_code %}
+            <div><a class="mg-entity-link" data-ds-link="off" href="/stores/{{ rec.store_code|urlencode }}"><strong>{{ rec.store_name or rec.store_code }}</strong></a></div>
+            <div class="mg-sub mg-mono"><a class="mg-entity-link mg-mono" data-ds-link="off" href="/stores/{{ rec.store_code|urlencode }}">{{ rec.store_code }}</a></div>
+            {% else %}
+            <strong>{{ rec.store_name or rec.record_key or '—' }}</strong>
+            <div class="mg-sub">未匹配标准门店</div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if rec.store_type %}<span class="ant-tag {{ 'ant-tag-purple' if '直营' in rec.store_type else 'ant-tag-blue' }}">{{ rec.store_type }}</span>{% endif %}
+              {% if rec.store_func %}<span class="ant-tag ant-tag-default">{{ rec.store_func }}</span>{% endif %}
+              {% if not rec.store_type and not rec.store_func %}<span class="mg-sub mg-sub-flat">—</span>{% endif %}
+            </div>
+            {% if rec.joined_at %}<div class="mg-sub mg-mono">入网 {{ rec.joined_at }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div><span class="ant-tag ant-tag-geekblue">{{ rec.region or '未分区域' }}</span></div>
+            {% if rec.province or rec.city %}
+            <div class="mg-sub">{{ rec.province }}{% if rec.city and rec.city != rec.province %} · {{ rec.city }}{% elif not rec.province and rec.city %}{{ rec.city }}{% endif %}</div>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div>{{ rec.supervisor_name or '—' }}{% if rec.feishu_ready %} <span class="ant-tag ant-tag-green">飞书就绪</span>{% endif %}</div>
+            {% if rec.service_managers %}<div class="mg-sub">{{ rec.service_managers|join('、') }}</div>{% endif %}
+          </td>
+          <td class="mg-num">
+            <div>{{ rec.vehicle_count or 0 }} 台</div>
+            <div class="mg-sub">{{ rec.owner_count or 0 }} 车主 · {{ rec.group_count or 0 }} 群</div>
+          </td>
+          <td class="mg-wrap">
+            {% set cf_items = rec.custom_fields.items()|list %}
+            {% if cf_items %}
+              <div class="mg-kv-list">
+                {% for k, v in cf_items[:4] %}
+                <span class="mg-kv-pill"><span>{{ k }}</span><strong>{{ v }}</strong></span>
+                {% endfor %}
+                {% if cf_items|length > 4 %}<span class="mg-kv-pill">+{{ cf_items|length - 4 }} 项</span>{% endif %}
+              </div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          <td class="mg-nowrap">
+            {% if rec.store_code %}
+            <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/stores/{{ rec.store_code|urlencode }}"><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>总档案</a>
+            {% else %}
+            <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="mg-empty-cell">当前门店分群暂无匹配门店。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% elif is_person_sel %}
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>客户姓名 / 编号</th>
+          <th>联系电话</th>
+          <th>车主标签</th>
+          <th>代表车辆 (VIN)</th>
+          <th>归属门店</th>
+          <th>扩展属性</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in rec_data.records %}
+        <tr>
+          <td class="mg-wrap">
+            {% if rec.owner_id %}
+            <div><a class="mg-entity-link" data-ds-link="off" href="/owners/{{ rec.owner_id|urlencode }}"><strong>{{ rec.customer_name or rec.owner_id }}</strong></a></div>
+            <div class="mg-sub mg-mono"><a class="mg-entity-link mg-mono" data-ds-link="off" href="/owners/{{ rec.owner_id|urlencode }}">{{ rec.owner_id }}</a></div>
+            {% else %}
+            <span>{{ rec.customer_name or '—' }}</span>
+            {% endif %}
+          </td>
+          <td class="mg-mono mg-nowrap">{{ rec.phone or '—' }}</td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if rec.customer_type %}<span class="ant-tag {{ 'ant-tag-purple' if rec.customer_type == '企业' else 'ant-tag-default' }}">{{ rec.customer_type }}</span>{% endif %}
+              {% if rec.owner_type %}<span class="ant-tag ant-tag-blue">{{ owner_type_label.get(rec.owner_type, rec.owner_type) }}</span>{% endif %}
+              {% if rec.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ rec.vip_level }}</span>{% endif %}
+              {% if rec.in_group %}<span class="ant-tag ant-tag-green">企微在群</span>{% endif %}
+            </div>
+          </td>
+          <td class="mg-wrap">
+            {% if rec.vin %}
+              <div><a class="mg-entity-link mg-mono" data-ds-link="off" href="/vehicles/{{ rec.vin|urlencode }}">{{ rec.vin }}</a></div>
+              <div class="mg-sub">{{ rec.plate }}{% if rec.series_name %}{% if rec.plate %} · {% endif %}{{ rec.series_name }}{% endif %}{% if rec.delivery_date %} · {{ rec.delivery_date }}{% endif %}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if rec.store_code and rec.store_name %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ rec.store_code|urlencode }}"><strong>{{ rec.store_name | nobreak_tail }}</strong></a>
+              <div class="mg-sub">{{ rec.region or '未分大区' }}</div>
+            {% elif rec.store_name %}
+              <strong>{{ rec.store_name | nobreak_tail }}</strong>
+              <div class="mg-sub">{{ rec.region or '未分大区' }}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">未归店</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% set cf_items = rec.custom_fields.items()|list %}
+            {% if cf_items %}
+              <div class="mg-kv-list">
+                {% for k, v in cf_items[:4] %}
+                <span class="mg-kv-pill"><span>{{ k }}</span><strong>{{ v }}</strong></span>
+                {% endfor %}
+                {% if cf_items|length > 4 %}<span class="mg-kv-pill">+{{ cf_items|length - 4 }} 项</span>{% endif %}
+              </div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="mg-empty-cell">当前用户分群暂无匹配记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>VIN / 车牌</th>
+          <th>车系 / 车型</th>
+          <th>交付 / 主日期</th>
+          <th>关联车主</th>
+          <th>归属门店</th>
+          <th>车辆标签</th>
+          <th>扩展属性</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in rec_data.records %}
+        <tr>
+          <td class="mg-mono mg-nowrap">
+            {% if rec.vin %}
+            <a class="mg-entity-link mg-mono" data-ds-link="off" href="/vehicles/{{ rec.vin|urlencode }}">{{ rec.vin }}</a>
+            {% else %}—{% endif %}
+            {% if rec.plate %}<div class="mg-sub mg-mono">{{ rec.plate }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            {{ rec.series_name or '—' }}
+            {% if rec.model %}<div class="mg-sub">{{ rec.model }}</div>{% endif %}
+          </td>
+          <td class="mg-mono mg-nowrap">{{ rec.delivery_date or '—' }}</td>
+          <td class="mg-wrap">
+            {% if rec.owner_id %}
+              <div><a class="mg-entity-link" data-ds-link="off" href="/owners/{{ rec.owner_id|urlencode }}">{{ rec.customer_name or rec.owner_id }}</a></div>
+              <div class="mg-sub mg-mono">{{ rec.owner_id }}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if rec.store_code and rec.store_name %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ rec.store_code|urlencode }}"><strong>{{ rec.store_name | nobreak_tail }}</strong></a>
+              <div class="mg-sub">{{ rec.region or '未分大区' }} · {{ rec.store_code }}</div>
+            {% elif rec.store_name %}
+              <strong>{{ rec.store_name | nobreak_tail }}</strong>
+              <div class="mg-sub">{{ rec.region or '未分大区' }}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">未归店</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if rec.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ rec.vip_level }}</span>{% endif %}
+              {% if rec.in_group %}<span class="ant-tag ant-tag-green">企微在群</span>{% endif %}
+              {% if rec.is_test_drive %}<span class="ant-tag ant-tag-orange">试驾车</span>{% endif %}
+              {% if rec.owner_type %}<span class="ant-tag ant-tag-blue">{{ owner_type_label.get(rec.owner_type, rec.owner_type) }}</span>{% endif %}
+              {% if not rec.vip_level and not rec.in_group and not rec.is_test_drive and not rec.owner_type %}<span class="mg-sub mg-sub-flat">—</span>{% endif %}
+            </div>
+          </td>
+          <td class="mg-wrap">
+            {% set cf_items = rec.custom_fields.items()|list %}
+            {% if cf_items %}
+              <div class="mg-kv-list">
+                {% for k, v in cf_items[:4] %}
+                <span class="mg-kv-pill"><span>{{ k }}</span><strong>{{ v }}</strong></span>
+                {% endfor %}
+                {% if cf_items|length > 4 %}<span class="mg-kv-pill">+{{ cf_items|length - 4 }} 项</span>{% endif %}
+              </div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="mg-empty-cell">当前用户分群暂无匹配记录{% if can_edit and (selected_cohort.cohort_mode == 'upload' or selected_cohort.is_default) %}，可点击右上角「导入更新」上传数据{% endif %}。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% if total_pages > 1 %}
+  <div class="mg-pager">
+    <span>共 {{ rec_data.total }} {{ '家' if is_store_sel else '条' }} · 第 {{ page }} / {{ total_pages }} 页</span>
+    <div class="mg-pager-btns">
+      {% if page > 1 %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/cohorts?{{ qs_base }}{{ '&' if qs_base }}page={{ page - 1 }}#cohort-records"><svg class="ai" aria-hidden="true"><use href="#i-left"/></svg>上一页</a>
+      {% endif %}
+      {% if page < total_pages %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/cohorts?{{ qs_base }}{{ '&' if qs_base }}page={{ page + 1 }}#cohort-records">下一页<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if can_edit %}
+<!-- 新建弹窗 0：手动勾选门店建群 -->
+<div id="modal-create-manual-store-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-manual-store-create">
+    <div class="mg-modal-head">
+      <h3 id="title-manual-store-create" class="mg-modal-title">手动勾选门店建群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/cohorts/create-manual-store">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="mg-form-grid-2">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="ms-name">分群名称</label>
+            <input id="ms-name" type="text" name="name" class="ant-input" required maxlength="60" placeholder="例如：重点考核门店">
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="ms-color">标签色</label>
+            <select id="ms-color" name="color" class="ant-select">
+              {% for ck, cl in segment_colors %}
+              <option value="{{ ck }}">{{ cl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="ms-desc">分群说明</label>
+          <input id="ms-desc" type="text" name="description" class="ant-input" maxlength="200" placeholder="简述该门店分群的业务用途（可选）">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="ant-form-item-label">选择门店（共 {{ active_stores|length }} 家）</label>
+          <div class="mg-picker-toolbar">
+            <input type="search" class="ant-input" placeholder="搜索门店名称、编码或城市…" oninput="mgFilterPicker(this)">
+            <span class="mg-picker-count" data-picker-count>已选 0 家</span>
+          </div>
+          <div class="mg-store-picker">
+            {% for reg, reg_stores in stores_by_region.items() %}
+            {% if reg_stores %}
+            <div class="mg-region-group">
+              <div class="mg-region-hd">
+                <span>{{ reg }}（{{ reg_stores|length }}）</span>
+                <button type="button" class="ant-btn ant-btn-sm" onclick="mgToggleRegion(this)">全选/取消</button>
+              </div>
+              <div class="mg-store-checks">
+                {% for st in reg_stores %}
+                <label class="mg-store-check" data-search="{{ (st.code ~ ' ' ~ st.name ~ ' ' ~ st.city ~ ' ' ~ reg)|lower }}">
+                  <input type="checkbox" name="store_codes" value="{{ st.code }}" onchange="mgUpdatePickerCount(this)">
+                  <span>{{ st.name }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">创建门店分群</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 编辑手动勾选门店分群弹窗 -->
+<div id="modal-edit-manual-store-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-manual-store-edit">
+    <div class="mg-modal-head">
+      <h3 id="title-manual-store-edit" class="mg-modal-title">编辑门店分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-edit-manual-store" method="post" action="/cohorts/_/update-manual-store">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="mg-form-grid-2">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="ems-name">分群名称</label>
+            <input id="ems-name" type="text" name="name" class="ant-input" required maxlength="60">
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="ems-color">标签色</label>
+            <select id="ems-color" name="color" class="ant-select">
+              {% for ck, cl in segment_colors %}
+              <option value="{{ ck }}">{{ cl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="ems-desc">分群说明</label>
+          <input id="ems-desc" type="text" name="description" class="ant-input" maxlength="200">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="ant-form-item-label">选择门店（共 {{ active_stores|length }} 家）</label>
+          <div class="mg-picker-toolbar">
+            <input type="search" class="ant-input" placeholder="搜索门店名称、编码或城市…" oninput="mgFilterPicker(this)">
+            <span class="mg-picker-count" data-picker-count>已选 0 家</span>
+          </div>
+          <div class="mg-store-picker">
+            {% for reg, reg_stores in stores_by_region.items() %}
+            {% if reg_stores %}
+            <div class="mg-region-group">
+              <div class="mg-region-hd">
+                <span>{{ reg }}（{{ reg_stores|length }}）</span>
+                <button type="button" class="ant-btn ant-btn-sm" onclick="mgToggleRegion(this)">全选/取消</button>
+              </div>
+              <div class="mg-store-checks">
+                {% for st in reg_stores %}
+                <label class="mg-store-check" data-search="{{ (st.code ~ ' ' ~ st.name ~ ' ' ~ st.city ~ ' ' ~ reg)|lower }}">
+                  <input type="checkbox" name="store_codes" value="{{ st.code }}" onchange="mgUpdatePickerCount(this)">
+                  <span>{{ st.name }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新建弹窗 1：按实体条件筛选建群 -->
+<div id="modal-create-filter-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="title-filter-cohort">
+    <div class="mg-modal-head">
+      <h3 id="title-filter-cohort" class="mg-modal-title">按实体条件筛选建群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-create-filter-cohort" method="post" action="/cohorts/create-from-base">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="mg-form-grid-2">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="fc-entity">所属实体</label>
+            <select id="fc-entity" name="entity_type" class="ant-select">
+              <option value="person" {{ 'selected' if entity_type == 'person' }}>人 · 车主实体（主键：客户编号）</option>
+              <option value="vehicle" {{ 'selected' if entity_type == 'vehicle' }}>车 · 车辆实体（主键：VIN）</option>
+              <option value="store" {{ 'selected' if entity_type == 'store' }}>店 · 门店实体（主键：门店编码）</option>
+            </select>
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="fc-name">分群名称</label>
+            <input id="fc-name" type="text" name="name" class="ant-input" required maxlength="80" placeholder="例如：华中区 S 级 VIP 在群车主 / 华东直营大店">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="fc-desc">分群说明</label>
+          <input id="fc-desc" type="text" name="description" class="ant-input" maxlength="240" placeholder="简述该分群的业务用途（可选）">
+        </div>
+
+        <div class="mg-form-grid-2">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="fc-region">售后区域</label>
+            <select id="fc-region" name="region" class="ant-select">
+              {% if is_admin_role %}<option value="">全部区域</option>{% endif %}
+              {% for r in editable_regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-store">归属门店</label>
+            <select id="fc-store" name="store_code" class="ant-select">
+              <option value="">{{ '全部门店' if is_admin_role else '本区域全部门店' }}</option>
+              {% for st in active_stores %}<option value="{{ st.code }}">{{ st.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-series">售后车系</label>
+            <select id="fc-series" name="series" class="ant-select">
+              <option value="">全部车系</option>
+              {% for ser in series_options %}<option value="{{ ser }}">{{ ser }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-vip">VIP 等级</label>
+            <select id="fc-vip" name="vip_level" class="ant-select">
+              <option value="">全部</option>
+              <option value="any">全部 VIP</option>
+              <option value="S">S 级</option>
+              <option value="A">A 级</option>
+              <option value="B">B 级</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-ingroup">企微入群状态</label>
+            <select id="fc-ingroup" name="in_group" class="ant-select">
+              <option value="">全部</option>
+              <option value="1">已入服务群</option>
+              <option value="0">未入服务群</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="person">
+            <label class="ant-form-item-label" for="fc-ctype">客户性质</label>
+            <select id="fc-ctype" name="customer_type" class="ant-select">
+              <option value="">全部性质</option>
+              <option value="个人">个人</option>
+              <option value="企业">企业</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="person">
+            <label class="ant-form-item-label" for="fc-otype">车主类型</label>
+            <select id="fc-otype" name="owner_type" class="ant-select">
+              <option value="">全部类型</option>
+              {% for k, lbl in owner_type_label.items() %}<option value="{{ k }}">{{ lbl }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="person">
+            <label class="ant-form-item-label" for="fc-role">关系角色</label>
+            <select id="fc-role" name="role" class="ant-select">
+              <option value="">全部角色</option>
+              {% for rk, rlbl in owner_role_label.items() %}<option value="{{ rk }}">{{ rlbl }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="vehicle" hidden>
+            <label class="ant-form-item-label" for="fc-dtype">车辆性质</label>
+            <select id="fc-dtype" name="data_type" class="ant-select">
+              <option value="">全部性质</option>
+              {% for dt in data_type_options %}<option value="{{ dt }}">{{ dt }}</option>{% endfor %}
+              <option value="non_customer">试驾/非客户车</option>
+              <option value="unassigned">待交车（无登记人）</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="vehicle" hidden>
+            <label class="ant-form-item-label" for="fc-deliv">交付状态</label>
+            <select id="fc-deliv" name="delivered" class="ant-select">
+              <option value="">全部</option>
+              <option value="1">已交付</option>
+              <option value="0">未交付</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="vehicle" hidden>
+            <label class="ant-form-item-label" for="fc-model">车型名称</label>
+            <input id="fc-model" type="text" name="model" class="ant-input" placeholder="精确车型名称（可选）">
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-dfrom">交付起始日期</label>
+            <input id="fc-dfrom" type="date" name="date_from" class="ant-input">
+          </div>
+          <div class="ant-form-item" data-fc-not="store">
+            <label class="ant-form-item-label" for="fc-dto">交付截止日期</label>
+            <input id="fc-dto" type="date" name="date_to" class="ant-input">
+          </div>
+
+          <!-- 门店实体专属筛选条件 -->
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-stype">门店类型</label>
+            <select id="fc-stype" name="store_type" class="ant-select">
+              <option value="">全部类型</option>
+              {% for st in (store_stats.store_types or ['直营店', '代理店']) %}<option value="{{ st }}">{{ st }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-sfunc">门店功能</label>
+            <select id="fc-sfunc" name="store_func" class="ant-select">
+              <option value="">全部功能</option>
+              {% for fn in store_stats.store_funcs %}<option value="{{ fn }}">{{ fn }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-sstatus">营业状态</label>
+            <select id="fc-sstatus" name="status" class="ant-select">
+              <option value="active">在网门店</option>
+              <option value="retired">已退网</option>
+              <option value="all">全部门店</option>
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-ssup">服务督导</label>
+            <select id="fc-ssup" name="supervisor_name" class="ant-select">
+              <option value="">全部督导</option>
+              {% for sup in store_stats.supervisors %}<option value="{{ sup }}">{{ sup }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-sprov">省份</label>
+            <input id="fc-sprov" type="text" name="province" class="ant-input" placeholder="如：湖北省（可选）">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-scity">城市</label>
+            <input id="fc-scity" type="text" name="city" class="ant-input" placeholder="如：武汉市（可选）">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-stdir">技术大区</label>
+            <input id="fc-stdir" type="text" name="tech_director" class="ant-input" placeholder="技术大区名称（可选）">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-streg">技术援助区域</label>
+            <select id="fc-streg" name="tech_region" class="ant-select">
+              <option value="">全部</option>
+              {% for tr in store_stats.tech_regions %}<option value="{{ tr }}">{{ tr }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-jfrom">入网起始日期</label>
+            <input id="fc-jfrom" type="date" name="joined_from" class="ant-input">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-jto">入网截止日期</label>
+            <input id="fc-jto" type="date" name="joined_to" class="ant-input">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-minv">归属车辆下限</label>
+            <input id="fc-minv" type="number" min="0" name="min_vehicles" class="ant-input" placeholder="如：100">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-maxv">归属车辆上限</label>
+            <input id="fc-maxv" type="number" min="0" name="max_vehicles" class="ant-input" placeholder="可选">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-mino">归属车主下限</label>
+            <input id="fc-mino" type="number" min="0" name="min_owners" class="ant-input" placeholder="可选">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-minvip">VIP 车主下限</label>
+            <input id="fc-minvip" type="number" min="0" name="min_vip_owners" class="ant-input" placeholder="可选">
+          </div>
+          <div class="ant-form-item" data-fc-only="store" hidden>
+            <label class="ant-form-item-label" for="fc-ming">企微群数下限</label>
+            <input id="fc-ming" type="number" min="0" name="min_groups" class="ant-input" placeholder="可选">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="fc-q">关键词</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="fc-q" type="text" name="q" class="ant-input" style="flex:1 1 240px" placeholder="姓名、编号、VIN、车牌、车型或门店关键词（可选）">
+            <button type="button" id="btn-preview-filter" class="ant-btn"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>实时预览命中</button>
+          </div>
+        </div>
+
+        <div id="fc-preview-box" class="mg-inspect-box" style="margin-bottom:0" hidden>
+          <div id="fc-preview-summary" style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);margin-bottom:8px"></div>
+          <div id="fc-preview-tags" class="mg-tags"></div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">保存条件筛选分群</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新建弹窗 2：上传数据集交叉分析建群 -->
+<div id="modal-create-upload-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="title-upload-cohort">
+    <div class="mg-modal-head">
+      <h3 id="title-upload-cohort" class="mg-modal-title">上传数据集交叉分析</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-create-cohort" method="post" action="/cohorts/create" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="mg-form-grid-2">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="nc-entity">交叉实体类型</label>
+            <select id="nc-entity" name="entity_type" class="ant-select">
+              <option value="person" {{ 'selected' if entity_type == 'person' }}>人 · 车主实体（按客户编号或手机号匹配）</option>
+              <option value="vehicle" {{ 'selected' if entity_type == 'vehicle' }}>车 · 车辆实体（按 VIN 匹配）</option>
+              <option value="store" {{ 'selected' if entity_type == 'store' }}>门店 · 门店实体（按门店编码或门店名称匹配）</option>
+            </select>
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label" for="nc-name">分群名称</label>
+            <input id="nc-name" type="text" name="name" class="ant-input" required maxlength="80" placeholder="例如：2026 年春季专项回访名单 / 重点巡检门店名单">
+          </div>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="nc-desc">分群说明</label>
+          <input id="nc-desc" type="text" name="description" class="ant-input" maxlength="240" placeholder="简述该分群的业务用途（可选）">
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="nc-file">上传数据集（.xlsx 或 .csv）</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="nc-file" type="file" name="custom_file" accept=".xlsx,.csv" class="ant-input" style="flex:1 1 240px" required>
+            <button type="button" id="btn-inspect-cohort" class="ant-btn"><svg class="ai" aria-hidden="true"><use href="#i-bar-chart"/></svg>解析并预览交叉分析</button>
+          </div>
+        </div>
+        <div id="nc-inspect-box" class="mg-inspect-box" hidden>
+          <div id="nc-inspect-summary" style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);margin-bottom:10px"></div>
+          <div id="nc-cross-tags" class="mg-tags" style="margin-bottom:12px"></div>
+          <div class="mg-form-grid-2">
+            <div class="ant-form-item" style="margin-bottom:0">
+              <label class="ant-form-item-label" for="nc-sheet">工作表</label>
+              <select id="nc-sheet" name="sheet_name" class="ant-select"></select>
+            </div>
+            <div class="ant-form-item" style="margin-bottom:0">
+              <label class="ant-form-item-label" id="nc-id-label" for="nc-id-col">主键关联列</label>
+              <select id="nc-id-col" name="id_column" class="ant-select"></select>
+            </div>
+            <div class="ant-form-item" style="margin-bottom:0">
+              <label class="ant-form-item-label" for="nc-date">主日期列</label>
+              <select id="nc-date" name="default_date_column" class="ant-select"></select>
+            </div>
+            <div class="ant-form-item" style="margin-bottom:0">
+              <label class="ant-form-item-label" for="nc-dedupe">记录去重方式</label>
+              <select id="nc-dedupe" name="dedupe_mode" class="ant-select">
+                <option value="vin">按实体主键去重（一人/一车/一店一条）</option>
+                <option value="multi">保留同主键多条记录</option>
+              </select>
+            </div>
+          </div>
+          <div id="nc-inspect-cols" class="mg-tags" style="margin-top:10px"></div>
+        </div>
+        <div id="nc-rel-wrap" class="ant-form-item" style="margin-bottom:0" {{ 'hidden' if entity_type != 'vehicle' }}>
+          <label class="ant-form-item-label" for="nc-rel">客户车辆关系表（.xlsx，可选）</label>
+          <input id="nc-rel" type="file" name="relation_file" accept=".xlsx" class="ant-input">
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">创建并导入</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 导入更新分群弹窗 -->
+<div id="modal-import-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-import-cohort">
+    <div class="mg-modal-head">
+      <h3 id="title-import-cohort" class="mg-modal-title">导入更新分群：<span id="import-cohort-name"></span></h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-import-cohort" method="post" action="/cohorts/default-delivery/import" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="ic-file">上传最新名单文件（.xlsx 或 .csv）</label>
+          <input id="ic-file" type="file" name="custom_file" accept=".xlsx,.csv" class="ant-input" required>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="ic-rel">客户车辆关系表（.xlsx，可选）</label>
+          <input id="ic-rel" type="file" name="relation_file" accept=".xlsx" class="ant-input">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="mg-check-inline">
+            <input type="checkbox" name="expand_template" value="1">
+            <span>自动追加文件中新增的业务列</span>
+          </label>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">上传并覆盖更新</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 编辑自定义分群名称弹窗 -->
+<div id="modal-edit-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="title-edit-cohort">
+    <div class="mg-modal-head">
+      <h3 id="title-edit-cohort" class="mg-modal-title">编辑分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-edit-cohort" method="post" action="/cohorts/_/update">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label" for="ec-name">分群名称</label>
+          <input id="ec-name" type="text" name="name" class="ant-input" required maxlength="80">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="ant-form-item-label" for="ec-desc">分群说明</label>
+          <input id="ec-desc" type="text" name="description" class="ant-input" maxlength="240">
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 删除自定义分群确认弹窗 -->
+<div id="modal-delete-cohort" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="title-delete-cohort">
+    <div class="mg-modal-head">
+      <h3 id="title-delete-cohort" class="mg-modal-title">确认删除分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-delete-cohort" method="post" action="/cohorts/_/delete">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-alert ant-alert-warning">
+          <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+          <div class="ant-alert-content">确认删除分群「<strong id="delete-cohort-name"></strong>」？删除后该分群及其规则记录将被清除，不可恢复。</div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-danger">确认删除</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if has_nss_source %}
+<!-- 导入历史分群确认弹窗 -->
+<div id="modal-migrate-nss" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="title-migrate-nss">
+    <div class="mg-modal-head">
+      <h3 id="title-migrate-nss" class="mg-modal-title">导入历史用户分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/cohorts/migrate-nss">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-alert ant-alert-info ant-mb-4">
+          <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-info-circle"/></svg></span>
+          <div class="ant-alert-content">将自动把历史交付车辆名单与自定义用户分群导入当前分群库，默认跳过已存在的分群。</div>
+        </div>
+        <label class="mg-check-inline">
+          <input type="checkbox" name="overwrite" value="1">
+          <span>覆盖更新已存在的同名分群数据</span>
+        </label>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">开始导入</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block tail %}
+{% if can_edit %}
+<script>
+function mgUpdatePickerCount(el) {
+  var item = el && el.closest ? el.closest('.ant-form-item') : null;
+  if (!item) return;
+  var cnt = item.querySelectorAll('input[name="store_codes"]:checked').length;
+  var badge = item.querySelector('[data-picker-count]');
+  if (badge) badge.textContent = '已选 ' + cnt + ' 家';
+}
+function mgToggleRegion(btn) {
+  var grp = btn && btn.closest ? btn.closest('.mg-region-group') : null;
+  if (!grp) return;
+  var boxes = Array.from(grp.querySelectorAll('.mg-store-check:not([hidden]) input[type="checkbox"]'));
+  var allChecked = boxes.length > 0 && boxes.every(function (b) { return b.checked; });
+  boxes.forEach(function (b) { b.checked = !allChecked; });
+  mgUpdatePickerCount(btn);
+}
+function mgFilterPicker(input) {
+  var item = input && input.closest ? input.closest('.ant-form-item') : null;
+  if (!item) return;
+  var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  item.querySelectorAll('.mg-region-group').forEach(function (grp) {
+    var visible = 0;
+    grp.querySelectorAll('.mg-store-check').forEach(function (lbl) {
+      var hay = lbl.getAttribute('data-search') || '';
+      var ok = !tokens.length || tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      lbl.hidden = !ok;
+      if (ok) visible++;
+    });
+    grp.hidden = visible === 0;
+  });
+}
+
+(function () {
+  function openModal(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    window.mgOpenModal(el);
+  }
+  function appBase() {
+    var brand = document.querySelector('a.brand');
+    var href = (brand && brand.getAttribute('href')) || '/';
+    return href.replace(/\/+$/, '');
+  }
+  function addTag(container, text, tone) {
+    var tag = document.createElement('span');
+    tag.className = 'ant-tag ' + (tone || 'ant-tag-default');
+    tag.textContent = text;
+    container.appendChild(tag);
+  }
+
+  document.addEventListener('click', function (e) {
+    var imp = e.target.closest('[data-cohort-import-id]');
+    if (imp) {
+      var cid = imp.getAttribute('data-cohort-import-id') || '';
+      var cname = imp.getAttribute('data-cohort-import-name') || '';
+      var form = document.getElementById('form-import-cohort');
+      var titleEl = document.getElementById('import-cohort-name');
+      if (form && titleEl) {
+        form.action = appBase() + '/cohorts/' + encodeURIComponent(cid) + '/import';
+        titleEl.textContent = cname;
+        openModal('modal-import-cohort');
+      }
+      return;
+    }
+    var msEdt = e.target.closest('[data-manual-store-edit-id]');
+    if (msEdt) {
+      var mid = msEdt.getAttribute('data-manual-store-edit-id') || '';
+      var formM = document.getElementById('form-edit-manual-store');
+      var mnEl = document.getElementById('ems-name');
+      var mdEl = document.getElementById('ems-desc');
+      var mcEl = document.getElementById('ems-color');
+      var selectedCodes = [];
+      try {
+        selectedCodes = JSON.parse(msEdt.getAttribute('data-manual-store-edit-codes') || '[]');
+      } catch (_err) {
+        selectedCodes = [];
+      }
+      var codeSet = new Set(selectedCodes);
+      if (formM && mnEl && mdEl) {
+        formM.action = appBase() + '/cohorts/' + encodeURIComponent(mid) + '/update-manual-store';
+        mnEl.value = msEdt.getAttribute('data-manual-store-edit-name') || '';
+        mdEl.value = msEdt.getAttribute('data-manual-store-edit-desc') || '';
+        if (mcEl) mcEl.value = msEdt.getAttribute('data-manual-store-edit-color') || 'blue';
+        var firstBox = null;
+        formM.querySelectorAll('input[name="store_codes"]').forEach(function (box) {
+          box.checked = codeSet.has(box.value);
+          if (!firstBox) firstBox = box;
+        });
+        if (firstBox) mgUpdatePickerCount(firstBox);
+        openModal('modal-edit-manual-store-cohort');
+      }
+      return;
+    }
+    var edt = e.target.closest('[data-cohort-edit-id]');
+    if (edt) {
+      var eid = edt.getAttribute('data-cohort-edit-id') || '';
+      var formE = document.getElementById('form-edit-cohort');
+      var nEl = document.getElementById('ec-name');
+      var dEl = document.getElementById('ec-desc');
+      if (formE && nEl && dEl) {
+        formE.action = appBase() + '/cohorts/' + encodeURIComponent(eid) + '/update';
+        nEl.value = edt.getAttribute('data-cohort-edit-name') || '';
+        dEl.value = edt.getAttribute('data-cohort-edit-desc') || '';
+        openModal('modal-edit-cohort');
+      }
+      return;
+    }
+    var del = e.target.closest('[data-cohort-delete-id]');
+    if (del) {
+      var did = del.getAttribute('data-cohort-delete-id') || '';
+      var dname = del.getAttribute('data-cohort-delete-name') || '';
+      var formD = document.getElementById('form-delete-cohort');
+      var dnEl = document.getElementById('delete-cohort-name');
+      if (formD && dnEl) {
+        formD.action = appBase() + '/cohorts/' + encodeURIComponent(did) + '/delete';
+        dnEl.textContent = dname;
+        openModal('modal-delete-cohort');
+      }
+      return;
+    }
+  });
+
+  /* 按实体条件筛选建群：按三实体切换筛选项 + 实时预览命中与交叉摘要 */
+  var fcEntity = document.getElementById('fc-entity');
+  var fcForm = document.getElementById('form-create-filter-cohort');
+  var fcPreviewBtn = document.getElementById('btn-preview-filter');
+  var fcPreviewBox = document.getElementById('fc-preview-box');
+  var fcPreviewSummary = document.getElementById('fc-preview-summary');
+  var fcPreviewTags = document.getElementById('fc-preview-tags');
+
+  function syncFilterEntityFields() {
+    if (!fcEntity || !fcForm) return;
+    var et = fcEntity.value || 'person';
+    fcForm.querySelectorAll('[data-fc-only]').forEach(function (el) {
+      el.hidden = (el.getAttribute('data-fc-only') !== et);
+    });
+    fcForm.querySelectorAll('[data-fc-not]').forEach(function (el) {
+      el.hidden = (el.getAttribute('data-fc-not') === et);
+    });
+  }
+  if (fcEntity) {
+    syncFilterEntityFields();
+    fcEntity.addEventListener('change', function () {
+      syncFilterEntityFields();
+      if (fcPreviewBox) fcPreviewBox.hidden = true;
+    });
+  }
+
+  function runFilterPreview() {
+    if (!fcForm || !fcEntity) return;
+    var et = fcEntity.value || 'person';
+    var fd = new FormData(fcForm);
+    var filters = {};
+    fd.forEach(function (val, key) {
+      if (key === '_csrf' || key === 'entity_type' || key === 'name' || key === 'description') return;
+      var s = String(val || '').trim();
+      if (s) filters[key] = s;
+    });
+    fcPreviewBtn.disabled = true;
+    fetch('/api/v1/user-cohorts/preview-filter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entity_type: et, filters: filters })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        fcPreviewBox.hidden = false;
+        fcPreviewTags.innerHTML = '';
+        if (!res.ok || !res.data || !res.data.ok) {
+          fcPreviewSummary.textContent = (res.data && res.data.error) || '预览失败，请检查筛选条件';
+          return;
+        }
+        var p = res.data.preview;
+        var ca = p.cross_analysis || {};
+        if (et === 'store') {
+          fcPreviewSummary.textContent = '实时命中 ' + p.record_count + ' 家门店（覆盖车主 ' + (ca.total_owners || 0) + ' 人、车辆 ' + (ca.total_vehicles || 0) + ' 台、企微群 ' + (ca.total_groups || 0) + ' 个）';
+          (ca.by_region || []).slice(0, 4).forEach(function (item) {
+            addTag(fcPreviewTags, item.name + ' ' + item.count, 'ant-tag-blue');
+          });
+          (ca.by_store_type || []).slice(0, 3).forEach(function (item) {
+            addTag(fcPreviewTags, item.name + ' ' + item.count, 'ant-tag-purple');
+          });
+          return;
+        }
+        var unit = et === 'person' ? '位车主' : '台车辆';
+        fcPreviewSummary.textContent = '实时命中 ' + p.record_count + ' ' + unit + '（企微在群 ' + (ca.in_group_count || 0) + '，占比 ' + (ca.in_group_rate || 0) + '%）';
+        (ca.by_region || []).slice(0, 4).forEach(function (item) {
+          addTag(fcPreviewTags, item.name + ' ' + item.count, 'ant-tag-blue');
+        });
+        (ca.by_vip || []).slice(0, 3).forEach(function (item) {
+          addTag(fcPreviewTags, item.name + ' ' + item.count, 'ant-tag-red');
+        });
+        if (et === 'person' && ca.linked_vehicles_total != null) {
+          addTag(fcPreviewTags, '关联车辆 ' + ca.linked_vehicles_total + ' 台', 'ant-tag-green');
+        } else if (et === 'vehicle' && ca.linked_owners_count != null) {
+          addTag(fcPreviewTags, '关联车主 ' + ca.linked_owners_count + ' 人', 'ant-tag-green');
+        }
+      })
+      .catch(function () {
+        fcPreviewBox.hidden = false;
+        fcPreviewSummary.textContent = '预览请求失败，可直接保存筛选分群';
+      })
+      .finally(function () {
+        fcPreviewBtn.disabled = false;
+      });
+  }
+  if (fcPreviewBtn) {
+    fcPreviewBtn.addEventListener('click', runFilterPreview);
+  }
+
+  /* 上传数据集交叉分析：按人/车/门店三实体解析并预览命中率与分布 */
+  var ncEntity = document.getElementById('nc-entity');
+  var ncRelWrap = document.getElementById('nc-rel-wrap');
+  var ncIdLabel = document.getElementById('nc-id-label');
+  var inspectBtn = document.getElementById('btn-inspect-cohort');
+  var fileInput = document.getElementById('nc-file');
+  var relInput = document.getElementById('nc-rel');
+  var box = document.getElementById('nc-inspect-box');
+  var summaryEl = document.getElementById('nc-inspect-summary');
+  var crossTagsEl = document.getElementById('nc-cross-tags');
+  var sheetSel = document.getElementById('nc-sheet');
+  var idSel = document.getElementById('nc-id-col');
+  var dateSel = document.getElementById('nc-date');
+  var colsEl = document.getElementById('nc-inspect-cols');
+
+  function syncUploadEntityUI() {
+    if (!ncEntity) return;
+    var et = ncEntity.value || 'vehicle';
+    if (ncRelWrap) ncRelWrap.hidden = (et !== 'vehicle');
+    if (ncIdLabel) {
+      ncIdLabel.textContent = et === 'person'
+        ? '客户编号 / 联系电话列'
+        : (et === 'store' ? '门店编码 / 门店名称列' : 'VIN 关联列');
+    }
+  }
+  if (ncEntity) {
+    syncUploadEntityUI();
+    ncEntity.addEventListener('change', function () {
+      syncUploadEntityUI();
+      if (fileInput && fileInput.files && fileInput.files.length) {
+        runInspect('');
+      }
+    });
+  }
+
+  function fillSelect(sel, items, selectedVal, allowEmptyLabel) {
+    if (!sel) return;
+    sel.innerHTML = '';
+    if (allowEmptyLabel) {
+      var emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = allowEmptyLabel;
+      sel.appendChild(emptyOpt);
+    }
+    (items || []).forEach(function (val) {
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      if (val === selectedVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function runInspect(sheetOverride) {
+    if (!fileInput || !fileInput.files || !fileInput.files.length) {
+      if (summaryEl && box) {
+        box.hidden = false;
+        summaryEl.textContent = '请先选择要上传的 Excel 或 CSV 文件。';
+      }
+      return;
+    }
+    var et = (ncEntity && ncEntity.value) || 'vehicle';
+    var fd = new FormData();
+    fd.append('entity_type', et);
+    fd.append('custom_file', fileInput.files[0]);
+    if (et === 'vehicle' && relInput && relInput.files && relInput.files.length) {
+      fd.append('relation_file', relInput.files[0]);
+    }
+    if (sheetOverride) fd.append('sheet_name', sheetOverride);
+    inspectBtn.disabled = true;
+    fetch('/api/v1/user-cohorts/inspect', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        box.hidden = false;
+        crossTagsEl.innerHTML = '';
+        if (!res.ok || !res.data || !res.data.ok) {
+          summaryEl.textContent = (res.data && res.data.error) || '文件解析失败，请核对表头格式';
+          return;
+        }
+        var info = res.data.inspect;
+        var ca = info.cross_analysis || {};
+        var unit = et === 'person' ? '位客户' : (et === 'store' ? '家门店' : '台车辆');
+        summaryEl.textContent = '识别 ' + info.total_rows + ' 行、去重 ' + info.unique_id_count + ' ' + unit
+          + '：命中实体 ' + info.matched_base_count + '（命中率 ' + (info.match_rate || 0) + '%），未命中 ' + info.unmatched_base_count;
+        if (et === 'store') {
+          addTag(crossTagsEl, '覆盖车主 ' + (ca.total_owners || 0) + ' 人', 'ant-tag-green');
+          addTag(crossTagsEl, '覆盖车辆 ' + (ca.total_vehicles || 0) + ' 台', 'ant-tag-blue');
+          (ca.by_store_type || []).slice(0, 3).forEach(function (item) {
+            addTag(crossTagsEl, item.name + ' ' + item.count, 'ant-tag-purple');
+          });
+        } else {
+          addTag(crossTagsEl, '企微在群 ' + (ca.in_group_count || 0) + '（' + (ca.in_group_rate || 0) + '%）', 'ant-tag-green');
+          (ca.by_region || []).slice(0, 4).forEach(function (item) {
+            addTag(crossTagsEl, item.name + ' ' + item.count, 'ant-tag-blue');
+          });
+          (ca.by_vip || []).slice(0, 3).forEach(function (item) {
+            addTag(crossTagsEl, item.name + ' ' + item.count, 'ant-tag-red');
+          });
+        }
+        fillSelect(sheetSel, info.sheet_names, info.selected_sheet);
+        var autoLabel = et === 'person' ? '自动识别客户编号/手机号列' : (et === 'store' ? '自动识别门店编码/门店名称列' : '自动识别 VIN 列');
+        fillSelect(idSel, info.all_headers, info.selected_id_column, autoLabel);
+        fillSelect(dateSel, info.date_columns && info.date_columns.length ? info.date_columns : info.columns, info.selected_date_column, '不指定主日期列');
+        colsEl.innerHTML = '';
+        (info.columns || []).slice(0, 12).forEach(function (c) {
+          addTag(colsEl, c, 'ant-tag-default');
+        });
+        if ((info.columns || []).length > 12) {
+          addTag(colsEl, '等共 ' + info.columns.length + ' 列', 'ant-tag-processing');
+        }
+      })
+      .catch(function () {
+        box.hidden = false;
+        summaryEl.textContent = '解析请求失败，可直接点击「创建并导入」自动识别';
+      })
+      .finally(function () {
+        inspectBtn.disabled = false;
+      });
+  }
+
+  if (inspectBtn) {
+    inspectBtn.addEventListener('click', function () { runInspect(''); });
+  }
+  if (sheetSel) {
+    sheetSel.addEventListener('change', function () { runInspect(sheetSel.value); });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

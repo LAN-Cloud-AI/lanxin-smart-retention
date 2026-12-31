@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}实体管理 · 车辆实体 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>实体管理 · 车辆档案</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" data-ds-link="off" href="/vehicles/export.csv{{ '?' ~ qs_base if qs_base }}"><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>导出明细</a>
+  </div>
+</header>
+
+{{ entity_switcher('vehicle', entity_overview, can_view_details) }}
+
+{% if is_store_role and not scope_store_codes %}
+<div class="ant-alert ant-alert-warning ant-mb-4">
+  <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+  <div class="ant-alert-content">当前账号暂未绑定所属门店，请联系管理员在权限管理中心为您分配门店。</div>
+</div>
+{% endif %}
+
+<div class="mg-kpi-grid">
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">车辆总数</span>
+    <span class="mg-kpi-val">{{ stats.total }}</span>
+    <span class="mg-kpi-sub">已交付 {{ stats.delivered }} 台 · 试驾/非客户 {{ stats.test_drive }} 台 · 待交车 {{ stats.unassigned }} 台</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">已交付车辆</span>
+    <span class="mg-kpi-val is-ok">{{ stats.delivered }}</span>
+    <span class="mg-kpi-sub">占比 {{ '%.1f'|format(stats.delivered * 100.0 / stats.total) if stats.total else '0.0' }}%{% if stats.abnormal %} · 异常标签 {{ stats.abnormal }} 台{% endif %}</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">已归属门店</span>
+    <span class="mg-kpi-val">{{ stats.with_store }}</span>
+    <span class="mg-kpi-sub">占比 {{ '%.1f'|format(stats.with_store * 100.0 / stats.total) if stats.total else '0.0' }}%</span>
+  </div>
+  <div class="mg-kpi-card">
+    <span class="mg-kpi-label">VIP 车辆</span>
+    <span class="mg-kpi-val">{{ stats.vip_total }}</span>
+    <span class="mg-kpi-sub">S {{ stats.by_vip.get('S', 0) }} / A {{ stats.by_vip.get('A', 0) }} / B {{ stats.by_vip.get('B', 0) }} · 已入群 {{ stats.in_group }} 台</span>
+  </div>
+</div>
+
+<div class="mg-dist-grid">
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按售后车系分布（台）</h2></div>
+    <div class="ant-card-body">
+      {% for ser, cnt in stats.by_aftersales_series.items() %}
+      <div class="mg-bar-row">
+        <a href="/vehicles?series={{ ser|urlencode }}">{{ ser }}</a>
+        <strong class="mg-num">{{ cnt }}</strong>
+      </div>
+      {% else %}
+      <div class="mg-sub mg-sub-flat">尚未导入车辆档案数据</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按车辆性质分布（台）</h2></div>
+    <div class="ant-card-body">
+      {% for dt, cnt in stats.by_data_type.items() %}
+      <div class="mg-bar-row">
+        {% if dt == '未标注' %}
+        <span>{{ dt }}</span>
+        {% else %}
+        <a href="/vehicles?data_type={{ dt|urlencode }}">{{ dt }}</a>
+        {% endif %}
+        <strong class="mg-num">{{ cnt }}</strong>
+      </div>
+      {% else %}
+      <div class="mg-sub mg-sub-flat">暂无分布数据</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ant-card">
+    <div class="ant-card-head"><h2 class="ant-card-title">按售后区域分布（台）</h2></div>
+    <div class="ant-card-body">
+      {% for reg in standard_regions %}
+      {% set rcnt = stats.by_region.get(reg, 0) %}
+      <div class="mg-bar-row">
+        <a href="/vehicles?region={{ reg|urlencode }}">{{ reg }}</a>
+        <strong class="mg-num">{{ rcnt }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mg-filter-card">
+  <form method="get" action="/vehicles" class="mg-filter-row">
+    <div class="mg-field mg-field-sel">
+      <label for="v-region">售后区域</label>
+      <select id="v-region" name="region" class="ant-select">
+        <option value="">全部区域</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel-wide">
+      <label for="v-store">归属门店</label>
+      <select id="v-store" name="store_code" class="ant-select">
+        <option value="">全部门店</option>
+        {% for st in active_stores %}
+        <option value="{{ st.code }}" {{ 'selected' if store_code == st.code }}>{{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="v-series">售后车系</label>
+      <select id="v-series" name="series" class="ant-select">
+        <option value="">全部车系</option>
+        {% for ser in series_options %}
+        <option value="{{ ser }}" {{ 'selected' if series == ser }}>{{ ser }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="v-dtype">车辆性质</label>
+      <select id="v-dtype" name="data_type" class="ant-select">
+        <option value="">全部性质</option>
+        {% for dt in data_type_options %}
+        <option value="{{ dt }}" {{ 'selected' if data_type == dt }}>{{ dt }}</option>
+        {% endfor %}
+        <option value="non_customer" {{ 'selected' if data_type == 'non_customer' }}>试驾/非客户车</option>
+        <option value="unassigned" {{ 'selected' if data_type == 'unassigned' }}>待交车（无登记人）</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="v-vip">VIP 等级</label>
+      <select id="v-vip" name="vip_level" class="ant-select">
+        <option value="">全部</option>
+        <option value="any" {{ 'selected' if vip_level == 'any' }}>全部 VIP（{{ stats.vip_total }}）</option>
+        <option value="S" {{ 'selected' if vip_level == 'S' }}>S 级（{{ stats.by_vip.get('S', 0) }}）</option>
+        <option value="A" {{ 'selected' if vip_level == 'A' }}>A 级（{{ stats.by_vip.get('A', 0) }}）</option>
+        <option value="B" {{ 'selected' if vip_level == 'B' }}>B 级（{{ stats.by_vip.get('B', 0) }}）</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="v-deliv">交付状态</label>
+      <select id="v-deliv" name="delivered" class="ant-select">
+        <option value="">全部</option>
+        <option value="1" {{ 'selected' if delivered == '1' }}>已交付</option>
+        <option value="0" {{ 'selected' if delivered == '0' }}>未交付</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="v-grp">企微入群</label>
+      <select id="v-grp" name="in_group" class="ant-select">
+        <option value="all" {{ 'selected' if in_group == 'all' }}>全部</option>
+        <option value="1" {{ 'selected' if in_group == '1' }}>已入服务群</option>
+        <option value="0" {{ 'selected' if in_group == '0' }}>未入服务群</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="v-q">搜索</label>
+      <input id="v-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="VIN、车牌号、车型、车主姓名、用车人姓名、客户编号或联系电话">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/vehicles" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">车辆档案明细（共 {{ data.total }} 台）</h2>
+    </div>
+    {% if stats.last_dms_sync_at %}
+    <div class="ant-card-head-actions">
+      <span class="mg-sub mg-sub-flat">最近更新 {{ stats.last_dms_sync_at[:16] }}</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>VIN / 车牌号</th>
+          <th>车系 / 车型</th>
+          <th>车辆性质 / VIP</th>
+          <th>交付 / 生产日期</th>
+          <th>登记车主</th>
+          <th>登记用车人</th>
+          <th>归属门店</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in data.rows %}
+        <tr>
+          <td class="mg-wrap">
+            <div><a class="mg-entity-link mg-mono" data-ds-link="off" href="/vehicles/{{ v.vin|urlencode }}">{{ v.vin }}</a></div>
+            {% if v.plate %}<div class="mg-sub mg-mono">{{ v.plate }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div>{{ v.aftersales_series or v.series or '—' }}</div>
+            {% if v.model or v.sale_model %}<div class="mg-sub">{{ v.model or v.sale_model }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if v.data_type %}<span class="ant-tag {{ 'ant-tag-warning' if v.is_non_customer else 'ant-tag-default' }}">{{ v.data_type }}</span>{% else %}<span class="ant-tag ant-tag-default">待交车</span>{% endif %}
+              {% if v.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ v.vip_level }}</span>{% endif %}
+              {% if v.in_group %}<span class="ant-tag ant-tag-green">已入群</span>{% endif %}
+              {% if v.abnormal_tag %}<span class="ant-tag ant-tag-orange">{{ v.abnormal_tag }}</span>{% endif %}
+            </div>
+          </td>
+          <td class="mg-mono mg-nowrap">
+            <div>{{ v.delivery_date or '未交付' }}</div>
+            {% if v.production_date %}<div class="mg-sub mg-mono">产 {{ v.production_date }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if v.owner_id %}
+              <div><a class="mg-entity-link" data-ds-link="off" href="/owners/{{ v.owner_id|urlencode }}">{{ v.owner_name or v.owner_id }}</a></div>
+              {% if v.owner_phone %}<div class="mg-sub mg-mono">{{ v.owner_phone }}</div>{% endif %}
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if v.user_id %}
+              {% if v.user_id == v.owner_id %}
+              <span class="mg-sub mg-sub-flat">同登记车主</span>
+              {% else %}
+              <div><a class="mg-entity-link" data-ds-link="off" href="/owners/{{ v.user_id|urlencode }}">{{ v.user_name or v.user_id }}</a></div>
+              {% if v.user_phone %}<div class="mg-sub mg-mono">{{ v.user_phone }}</div>{% endif %}
+              {% endif %}
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% set st_name = v.target_name or v.own_store_name %}
+            {% if v.target_code and st_name %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ v.target_code|urlencode }}"><strong>{{ st_name | nobreak_tail }}</strong></a>
+              {% if v.target_region %}<div class="mg-sub">{{ v.target_region }}</div>{% endif %}
+            {% elif st_name %}
+              <strong>{{ st_name | nobreak_tail }}</strong>
+              {% if v.target_region %}<div class="mg-sub">{{ v.target_region }}</div>{% endif %}
+            {% else %}
+              <span class="mg-sub mg-sub-flat">未归店</span>
+            {% endif %}
+          </td>
+          <td class="mg-nowrap">
+            <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/vehicles/{{ v.vin|urlencode }}"><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>专属档案</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="mg-empty-cell">暂无匹配的车辆档案记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_pages > 1 %}
+  <div class="mg-pager">
+    <span>共 {{ data.total }} 台 · 第 {{ data.page }} / {{ total_pages }} 页</span>
+    <div class="mg-pager-btns">
+      {% if data.page > 1 %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/vehicles?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page - 1 }}"><svg class="ai" aria-hidden="true"><use href="#i-left"/></svg>上一页</a>
+      {% endif %}
+      {% if data.page < total_pages %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/vehicles?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page + 1 }}">下一页<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

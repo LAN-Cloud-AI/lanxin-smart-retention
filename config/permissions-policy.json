@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "role_templates": {
+    "admin": {
+      "apps": ["district", "contacts", "groups", "lanclaw", "cleaner", "report", "nss", "accident", "vip"]
+    },
+    "readonly_admin": {
+      "apps": ["district", "contacts", "groups", "lanclaw", "cleaner", "report", "nss", "accident", "vip"]
+    },
+    "supervisor": {
+      "apps": ["contacts", "groups", "cleaner", "report", "nss", "accident", "vip"]
+    },
+    "store": {
+      "apps": ["contacts", "cleaner", "report", "nss", "accident", "vip"]
+    },
+    "user": {
+      "apps": ["contacts", "cleaner", "report", "nss", "accident", "vip"]
+    }
+  },
+  "accounts": {
+    "linzhiyuan": {
+      "global_role": "admin",
+      "display_name": "林致远",
+      "regions": [],
+      "store_codes": [],
+      "use_template_apps": true,
+      "custom_apps": [],
+      "readonly_apps": []
+    },
+    "suqinghe": {
+      "global_role": "readonly_admin",
+      "display_name": "苏清河",
+      "regions": [],
+      "store_codes": [],
+      "use_template_apps": true,
+      "custom_apps": [],
+      "readonly_apps": []
+    },
+    "zhoumingzhe": {
+      "global_role": "supervisor",
+      "display_name": "周明哲",
+      "regions": ["华东区"],
+      "store_codes": [],
+      "use_template_apps": true,
+      "custom_apps": [],
+      "readonly_apps": []
+    },
+    "chensiyuan": {
+      "global_role": "store",
+      "display_name": "陈思远",
+      "regions": ["华东区"],
+      "store_codes": ["YC-SH01"],
+      "use_template_apps": true,
+      "custom_apps": [],
+      "readonly_apps": []
+    },
+    "zhaoyutong": {
+      "global_role": "user",
+      "display_name": "赵语桐",
+      "regions": [],
+      "store_codes": [],
+      "use_template_apps": true,
+      "custom_apps": [],
+      "readonly_apps": []
+    }
+  }
+}

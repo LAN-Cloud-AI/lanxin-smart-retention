@@ -1,0 +1,12 @@
+{
+  "accident": "https://YOUR_PUBLIC_HOST_FOR_ACCIDENT",
+  "vip": "https://YOUR_PUBLIC_HOST_FOR_VIP",
+  "district": "https://YOUR_PUBLIC_HOST_FOR_DISTRICT",
+  "cleaner": "https://YOUR_PUBLIC_HOST_FOR_CLEANER",
+  "nss": "https://YOUR_PUBLIC_HOST_FOR_NSS",
+  "contacts": "https://YOUR_PUBLIC_HOST_FOR_CONTACTS",
+  "groups": "https://YOUR_PUBLIC_HOST_FOR_GROUPS",
+  "lanclaw": "https://YOUR_PUBLIC_HOST_FOR_LANCLAW",
+  "store_map": "http://127.0.0.1:9018",
+  "heatmap": "http://127.0.0.1:9019"
+}

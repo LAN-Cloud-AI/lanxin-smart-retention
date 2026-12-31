@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>{% block title %}事故车提醒系统{% endblock %}</title>
+  <link rel="icon" href="/static/brand/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/brand/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
+  <meta name="theme-color" content="#ffffff">
+  <style>{{ ds_css()|safe }}</style>
+  <style>
+    :root {
+      --orange: var(--color-status-yellow-text);
+      --yellow: var(--color-chart-8);
+      --turquoise: var(--color-state-success-text);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .stat { padding: 16px; }
+    .stat .num { font: var(--type-title-1); font-variant-numeric: tabular-nums; }
+    .stat .label { font: var(--type-body-2); }
+    th, td { padding: 8px 12px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    .acc-modal-mask {
+      position: fixed; inset: 0; z-index: 1200;
+      background: var(--color-overlay, rgba(15, 23, 42, .45));
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .acc-modal-mask.is-open { display: flex; }
+    .acc-modal-dialog {
+      width: min(560px, 100%); max-height: calc(100vh - 48px);
+      background: var(--color-background-primary-default, #fff);
+      border: 1px solid var(--color-separator-border, #ebebeb);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, .18);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .acc-modal-dialog.is-sm { width: min(460px, 100%); }
+    .acc-modal-head {
+      padding: 18px 24px; border-bottom: 1px solid var(--color-separator-border, #ebebeb);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+    }
+    .acc-modal-head h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--color-text-primary, #0a0a0a); }
+    .acc-modal-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .acc-modal-body {
+      padding: 24px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .acc-modal-foot {
+      padding: 16px 24px; border-top: 1px solid var(--color-separator-border, #ebebeb);
+      background: var(--color-background-secondary-default, #fafafa);
+      display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0;
+    }
+    .badge-yellow { background: var(--color-notification-warning-background); color: var(--color-status-yellow-text); }
+    .badge-orange { background: var(--color-status-yellow-background); color: var(--color-status-yellow-text); }
+    .badge-red { background: var(--color-status-rose-background); color: var(--color-status-rose-text); }
+    .badge-blue { background: var(--color-status-blue-background); color: var(--color-status-blue-text); }
+    .badge-green { background: var(--color-status-lime-background); color: var(--color-status-lime-text); }
+    .form-group { margin-bottom: 16px; min-width: 0; }
+    .form-group > label:not(.checkbox) { display: block; font: var(--type-body-medium); margin-bottom: 4px; }
+    .form-group input:not([type=checkbox]):not([type=radio]), .form-group textarea {
+      width: 100%; padding: 7px 12px; height: 36px; border: 1px solid var(--color-border-button-default); border-radius: var(--radius-2lg);
+      font-family: var(--font-sans); font-size: var(--text-body); line-height: 20px; color: var(--color-text-primary); background: var(--color-background-primary-default);
+    }
+    .form-group select { width: 100%; }
+    .form-group textarea { resize: vertical; min-height: 80px; height: auto; padding: 8px 12px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 16px; }
+    .form-row:last-child { margin-bottom: 0; }
+    .form-row .form-group { flex: 1 1 200px; margin-bottom: 0; }
+    .checkbox, .form-group label.checkbox { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; line-height: 1.4; margin-bottom: 0; font-weight: 400; cursor: pointer; vertical-align: middle; }
+    .checkbox.clear-item { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: default; }
+    .checkbox.clear-item label { margin: 0; line-height: 1.45; cursor: pointer; }
+    .checkbox input[type=checkbox], .checkbox input[type=radio] { width: 16px; height: 16px; margin: 0; flex: none; vertical-align: middle; accent-color: var(--color-accent-600); cursor: pointer; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; }
+    .log-box {
+      background: var(--color-background-secondary-default); color: var(--color-text-primary);
+      padding: 16px; border: 1px solid var(--color-separator-border); border-radius: var(--radius-xl);
+      font: var(--text-body-2)/1.5 var(--font-mono); max-height: 400px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .log-wrap { --boardui-scroll-surface: var(--color-background-secondary-default); }
+    .mode-indicator { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 10px; border-radius: var(--radius-full); font: var(--type-caption-1-semibold); line-height: 1; }
+    .mode-idle { background: var(--bg); color: var(--gray); }
+    .mode-test { background: var(--color-notification-warning-background); color: var(--color-status-yellow-text); }
+    .mode-prod { background: var(--color-notification-success-background); color: var(--turquoise); }
+    .alert-yellow { background: var(--color-notification-warning-background); border-color: var(--color-status-yellow-background); }
+    .alert-orange { background: var(--color-notification-warning-background); border-color: var(--color-status-yellow-background); }
+    .alert-red { background: var(--color-notification-error-background); border-color: var(--color-status-rose-background); }
+    footer { text-align: center; padding: 16px var(--ds-page-pad, 24px) 24px; color: var(--gray); font-size: 13px; }
+    .running { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+    .antd-btn-host { display: inline-flex; align-items: center; vertical-align: middle; }
+    .antd-inline-spin { display: inline-flex; align-items: center; vertical-align: middle; min-width: 14px; min-height: 14px; }
+    #antd-feedback-holder { position: absolute; width: 0; height: 0; overflow: visible; }
+    .table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-scroll th, .table-scroll td { white-space: nowrap; }
+    .entity-link { color: var(--color-button-ghost-foreground, #1677ff); text-decoration: none; font-weight: 500; white-space: nowrap; }
+    .entity-link:hover { text-decoration: underline; }
+    .entity-link-vin { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+    .data-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .stat { min-width: 0; padding: 12px 8px; }
+      .stat .num { font-size: 20px; overflow-wrap: anywhere; }
+      .card { min-width: 0; padding: 16px; }
+      .btn { min-height: 44px; }
+      .antd-btn-host .ant-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  {{ ds_sprite()|safe }}
+  <header class="ant-header"><div class="in">
+    <a class="brand" href="/"><img class="brand-logo" src="/static/brand/logo-blue.png" srcset="/static/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28">事故车提醒系统</a>
+    <nav class="ds-nav" aria-label="主导航">
+      <a href="/" class="{{ 'cur' if request.path == '/' }}" {% if request.path == '/' %}aria-current="page"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-dashboard"/></svg>仪表盘</a>
+      {% if nav_perms.show_notifications %}
+      <a href="/notifications" class="{{ 'cur' if request.path.startswith('/notifications') or request.path.startswith('/rules') }}" {% if request.path.startswith('/notifications') or request.path.startswith('/rules') %}aria-current="page"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-bell"/></svg>通知管理</a>
+      {% endif %}
+      {% if nav_perms.show_data %}
+      <a href="/data" class="{{ 'cur' if request.path.startswith('/data') }}" {% if request.path.startswith('/data') %}aria-current="page"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-table"/></svg>数据查看</a>
+      {% endif %}
+      {% if nav_perms.show_reports %}
+      <a href="/reports" class="{{ 'cur' if request.path.startswith('/reports') }}" {% if request.path.startswith('/reports') %}aria-current="page"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>{{ '本店报表' if nav_perms.is_store else '报表下载' }}</a>
+      {% endif %}
+      {% if nav_perms.show_contacts %}
+      <a href="/contacts" class="{{ 'cur' if request.path.startswith('/contacts') }}" {% if request.path.startswith('/contacts') %}aria-current="page"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-team"/></svg>门店联系人</a>
+      {% endif %}
+    </nav>
+  </div></header>
+  <div class="container"{% if request.path != '/' %} data-ds-back="/" data-ds-back-label="首页"{% endif %}>
+    {% block content %}{% endblock %}
+  </div>
+  <footer>兰芯智能保客 · 兰芯云朵 · 交付服务部 · 云朵企微管家开发</footer>
+  <script>{{ ds_feedback()|safe }}</script>
+  <script src="/static/vendor/react.production.min.js"></script>
+  <script src="/static/vendor/react-dom.production.min.js"></script>
+  <script src="/static/vendor/dayjs.min.js"></script>
+  <script src="/static/vendor/antd.min.js"></script>
+  <script src="/static/antd-feedback.js"></script>
+  {% block scripts %}{% endblock %}
+  <script>{{ ds_cards()|safe }}</script>
+</body>
+</html>

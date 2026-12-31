@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}门店分群管理 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>门店分群管理</h1>
+  </div>
+  {% if can_edit %}
+  <div class="ant-page-header-actions">
+    <button type="button" class="ant-btn ant-btn-primary" data-mg-modal-open="#modal-create-seg"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg>新建门店分群</button>
+  </div>
+  {% endif %}
+</header>
+
+{% if all_active_seg %}
+<div class="mg-overview-strip">
+  <div>
+    <div class="mg-overview-title-row">
+      <strong class="mg-overview-name">{{ all_active_seg.name }}</strong>
+      <span class="ant-tag ant-tag-blue">{{ all_active_seg.store_count }} 家</span>
+    </div>
+  </div>
+  <div class="ant-card-head-actions">
+    <a class="ant-btn ant-btn-sm" href="/?segment={{ all_active_seg.slug }}">查看全部门店</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="mg-section-head">
+  <h2 class="mg-section-title">业务标签分群</h2>
+</div>
+
+<div class="mg-seg-grid">
+  {% for seg in custom_segments %}
+  <div class="ant-card">
+    <div class="ant-card-head">
+      <div class="ant-card-head-left">
+        <h3 class="ant-card-title">
+          <span>{{ seg.name }}</span>
+          <span class="ant-tag ant-tag-{{ seg.color or 'purple' }}">{{ seg.store_count }} 家</span>
+        </h3>
+      </div>
+      <div class="ant-card-head-actions">
+        <a class="ant-btn ant-btn-sm" href="/?segment={{ seg.slug }}">查看门店</a>
+        {% if can_edit %}
+        <button type="button" class="ant-btn ant-btn-sm" data-mg-modal-open="#modal-edit-{{ seg.slug }}">编辑</button>
+        <button type="button" class="ant-btn ant-btn-sm ant-btn-danger" data-seg-delete-slug="{{ seg.slug }}" data-seg-delete-name="{{ seg.name }}">删除</button>
+        {% endif %}
+      </div>
+    </div>
+    <div class="ant-card-body">
+      {% if seg.description %}<p class="mg-sub mg-seg-desc">{{ seg.description }}</p>{% endif %}
+      <div class="mg-tags">
+        {% for st in seg.stores[:16] %}
+        <span class="mg-store-chip">
+          {% if st.region %}<span class="mg-store-chip-region">{{ st.region }}</span>{% endif %}
+          <span>{{ st.name }}</span>
+        </span>
+        {% endfor %}
+        {% if seg.stores|length > 16 %}
+        <span class="ant-tag ant-tag-processing">等共 {{ seg.stores|length }} 家</span>
+        {% elif seg.stores|length == 0 %}
+        <span class="mg-sub mg-sub-flat">尚未勾选门店</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if can_edit %}
+  <div id="modal-edit-{{ seg.slug }}" class="mg-modal-backdrop" hidden>
+    <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-edit-{{ seg.slug }}">
+      <div class="mg-modal-head">
+        <h3 id="title-edit-{{ seg.slug }}" class="mg-modal-title">编辑分群：{{ seg.name }}</h3>
+        <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form method="post" action="/segments/{{ seg.slug }}/update">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="mg-modal-body">
+          <div class="ant-form-item">
+            <label class="ant-form-item-label">分群名称</label>
+            <input type="text" name="name" class="ant-input" value="{{ seg.name }}" required maxlength="60">
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label">标签色</label>
+            <select name="color" class="ant-select">
+              {% for ck, cl in segment_colors %}
+              <option value="{{ ck }}" {{ 'selected' if seg.color == ck }}>{{ cl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ant-form-item">
+            <label class="ant-form-item-label">说明</label>
+            <input type="text" name="description" class="ant-input" value="{{ seg.description }}" maxlength="200">
+          </div>
+          <div class="ant-form-item" style="margin-bottom:0">
+            <label class="ant-form-item-label">选择门店（共 {{ active_stores|length }} 家）</label>
+            <div class="mg-picker-toolbar">
+              <input type="search" class="ant-input" placeholder="搜索门店名称、编码或城市…" oninput="mgFilterPicker(this)">
+              <span class="mg-picker-count" data-picker-count>已选 {{ seg.store_count }} 家</span>
+            </div>
+            <div class="mg-store-picker">
+              {% for reg, reg_stores in stores_by_region.items() %}
+              {% if reg_stores %}
+              <div class="mg-region-group">
+                <div class="mg-region-hd">
+                  <span>{{ reg }}（{{ reg_stores|length }}）</span>
+                  <button type="button" class="ant-btn ant-btn-sm" onclick="mgToggleRegion(this)">全选/取消</button>
+                </div>
+                <div class="mg-store-checks">
+                  {% for st in reg_stores %}
+                  <label class="mg-store-check" data-search="{{ (st.code ~ ' ' ~ st.name ~ ' ' ~ st.city ~ ' ' ~ reg)|lower }}">
+                    <input type="checkbox" name="store_codes" value="{{ st.code }}" {{ 'checked' if st.code in seg.store_codes }} onchange="mgUpdatePickerCount(this)">
+                    <span>{{ st.name }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="mg-modal-foot">
+          <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+          <button type="submit" class="ant-btn ant-btn-primary">保存分群</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="ant-card" style="grid-column:1 / -1;margin-bottom:0">
+    <div class="ant-card-body" style="text-align:center;color:var(--color-text-secondary)">暂无自定义业务分群{% if can_edit %}，点击右上角「新建门店分群」创建{% endif %}。</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="mg-section-head">
+  <h2 class="mg-section-title">售后大区分群</h2>
+</div>
+
+<div class="mg-seg-grid">
+  {% for seg in region_segments %}
+  <div class="ant-card">
+    <div class="ant-card-head">
+      <div class="ant-card-head-left">
+        <h3 class="ant-card-title">
+          <span>{{ seg.name }}</span>
+          <span class="ant-tag ant-tag-{{ seg.color or 'geekblue' }}">{{ seg.store_count }} 家</span>
+        </h3>
+      </div>
+      <div class="ant-card-head-actions">
+        <a class="ant-btn ant-btn-sm" href="/?segment={{ seg.slug }}">查看门店</a>
+      </div>
+    </div>
+    <div class="ant-card-body">
+      {% if seg.description %}<p class="mg-sub mg-seg-desc">{{ seg.description }}</p>{% endif %}
+      <div class="mg-tags">
+        {% for st in seg.stores[:12] %}
+        <span class="mg-store-chip">
+          <span>{{ st.name }}</span>
+          {% if st.code in direct_store_codes %}<span class="mg-store-chip-direct">直营</span>{% endif %}
+        </span>
+        {% endfor %}
+        {% if seg.stores|length > 12 %}
+        <a href="/?segment={{ seg.slug }}" class="ant-tag ant-tag-processing">查看全部 {{ seg.stores|length }} 家</a>
+        {% elif seg.stores|length == 0 %}
+        <span class="mg-sub mg-sub-flat">暂无在网门店</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if can_edit %}
+<div id="modal-create-seg" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="title-create-seg">
+    <div class="mg-modal-head">
+      <h3 id="title-create-seg" class="mg-modal-title">新建门店分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form method="post" action="/segments/create">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-form-item">
+          <label class="ant-form-item-label">分群名称</label>
+          <input type="text" name="name" class="ant-input" required maxlength="60" placeholder="例如：重点考核门店">
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label">标签色</label>
+          <select name="color" class="ant-select">
+            {% for ck, cl in segment_colors %}
+            <option value="{{ ck }}">{{ cl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ant-form-item">
+          <label class="ant-form-item-label">说明</label>
+          <input type="text" name="description" class="ant-input" maxlength="200" placeholder="简述该分群的业务用途">
+        </div>
+        <div class="ant-form-item" style="margin-bottom:0">
+          <label class="ant-form-item-label">选择门店（共 {{ active_stores|length }} 家）</label>
+          <div class="mg-picker-toolbar">
+            <input type="search" class="ant-input" placeholder="搜索门店名称、编码或城市…" oninput="mgFilterPicker(this)">
+            <span class="mg-picker-count" data-picker-count>已选 0 家</span>
+          </div>
+          <div class="mg-store-picker">
+            {% for reg, reg_stores in stores_by_region.items() %}
+            {% if reg_stores %}
+            <div class="mg-region-group">
+              <div class="mg-region-hd">
+                <span>{{ reg }}（{{ reg_stores|length }}）</span>
+                <button type="button" class="ant-btn ant-btn-sm" onclick="mgToggleRegion(this)">全选/取消</button>
+              </div>
+              <div class="mg-store-checks">
+                {% for st in reg_stores %}
+                <label class="mg-store-check" data-search="{{ (st.code ~ ' ' ~ st.name ~ ' ' ~ st.city ~ ' ' ~ reg)|lower }}">
+                  <input type="checkbox" name="store_codes" value="{{ st.code }}" onchange="mgUpdatePickerCount(this)">
+                  <span>{{ st.name }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-primary">创建分群</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-delete-seg" class="mg-modal-backdrop" hidden>
+  <div class="mg-modal-dialog mg-modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="title-delete-seg">
+    <div class="mg-modal-head">
+      <h3 id="title-delete-seg" class="mg-modal-title">确认删除门店分群</h3>
+      <button type="button" class="ds-close" data-mg-modal-close aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="form-delete-seg" method="post" action="/segments/_/delete">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mg-modal-body">
+        <div class="ant-alert ant-alert-warning">
+          <span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg></span>
+          <div class="ant-alert-content">确认删除门店分群「<strong id="delete-seg-name"></strong>」？删除后将无法恢复。</div>
+        </div>
+      </div>
+      <div class="mg-modal-foot">
+        <button type="button" class="ant-btn" data-mg-modal-close>取消</button>
+        <button type="submit" class="ant-btn ant-btn-danger">确认删除</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block tail %}
+<script>
+function mgUpdatePickerCount(el) {
+  var item = el.closest('.ant-form-item');
+  if (!item) return;
+  var cnt = item.querySelectorAll('input[name="store_codes"]:checked').length;
+  var badge = item.querySelector('[data-picker-count]');
+  if (badge) badge.textContent = '已选 ' + cnt + ' 家';
+}
+function mgToggleRegion(btn) {
+  var grp = btn.closest('.mg-region-group');
+  if (!grp) return;
+  var boxes = Array.from(grp.querySelectorAll('.mg-store-check:not([hidden]) input[type="checkbox"]'));
+  var allChecked = boxes.length > 0 && boxes.every(function (b) { return b.checked; });
+  boxes.forEach(function (b) { b.checked = !allChecked; });
+  mgUpdatePickerCount(btn);
+}
+function mgFilterPicker(input) {
+  var item = input.closest('.ant-form-item');
+  if (!item) return;
+  var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  item.querySelectorAll('.mg-region-group').forEach(function (grp) {
+    var visible = 0;
+    grp.querySelectorAll('.mg-store-check').forEach(function (lbl) {
+      var hay = lbl.getAttribute('data-search') || '';
+      var ok = !tokens.length || tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      lbl.hidden = !ok;
+      if (ok) visible++;
+    });
+    grp.hidden = visible === 0;
+  });
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-seg-delete-slug]');
+  if (!btn) return;
+  var slug = btn.getAttribute('data-seg-delete-slug') || '';
+  var name = btn.getAttribute('data-seg-delete-name') || '';
+  var form = document.getElementById('form-delete-seg');
+  var nameEl = document.getElementById('delete-seg-name');
+  var modal = document.getElementById('modal-delete-seg');
+  var brand = document.querySelector('a.brand');
+  var base = ((brand && brand.getAttribute('href')) || '/').replace(/\/+$/, '');
+  if (form && nameEl && modal) {
+    form.action = base + '/segments/' + encodeURIComponent(slug) + '/delete';
+    nameEl.textContent = name;
+    window.mgOpenModal(modal);
+  }
+});
+</script>
+{% endblock %}

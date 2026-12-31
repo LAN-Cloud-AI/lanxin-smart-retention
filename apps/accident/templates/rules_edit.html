@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}编辑规则 {{ rule_id }} — 事故车提醒系统{% endblock %}
+{% block content %}
+<h2 style="font-size:20px; margin-bottom:16px;">编辑规则 {{ rule_id }}</h2>
+
+<form method="post" action="/rules/edit/{{ rule_id }}" data-antd-loading="正在保存规则…">
+<div class="card">
+  <div class="form-group">
+    <label>规则名称</label>
+    <input type="text" name="name" value="{{ rule.name }}">
+  </div>
+  <div class="form-group">
+    <label>描述</label>
+    <textarea name="description">{{ rule.description }}</textarea>
+  </div>
+  <div class="form-group">
+    <label>启用</label>
+    <select name="enabled" class="ant-select">
+      <option value="true" {% if rule.get('enabled', true) %}selected{% endif %}>启用</option>
+      <option value="false" {% if not rule.get('enabled', true) %}selected{% endif %}>禁用</option>
+    </select>
+  </div>
+
+  {% if rule.levels %}
+  <div class="form-group">
+    <label>分级阈值（天数）</label>
+    {% for lv in rule.levels %}
+    <div class="form-row" style="margin-bottom:8px; align-items:center;">
+      <div style="min-width:110px;">
+        <span class="badge badge-{{ lv.color }}"><svg class="ai" aria-hidden="true"><use href="#i-warning"/></svg>{{ lv.label }}</span>
+      </div>
+      <div style="display:inline-flex; align-items:center; gap:6px;">
+        <input type="number" name="level_{{ loop.index0 }}_threshold" value="{{ lv.threshold }}" min="1" max="60" style="width:84px;">
+        <span>天</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if 'trigger_time' in rule %}
+  <div class="form-group">
+    <label>触发时间</label>
+    <input type="text" name="trigger_time" value="{{ rule.trigger_time }}" placeholder="如 17:00">
+  </div>
+  {% endif %}
+
+  {% if 'trigger_times' in rule %}
+  <div class="form-group">
+    <label>触发时间（逗号分隔）</label>
+    <input type="text" name="trigger_times" value="{{ rule.trigger_times | join(', ') }}" placeholder="如 10:00, 17:00">
+  </div>
+  {% endif %}
+
+  <div class="form-group">
+    <label>收件人角色</label>
+    {% set cur_recips = rule.recipients or [] %}
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+      <label class="checkbox" style="margin-bottom:0; font-weight:400;">
+        <input type="checkbox" name="recipients" value="store_service_manager" {% if 'store_service_manager' in cur_recips or 'remind_all' in cur_recips %}checked{% endif %}>
+        门店售后负责人
+      </label>
+      <label class="checkbox" style="margin-bottom:0; font-weight:400;">
+        <input type="checkbox" name="recipients" value="supervisor" {% if 'supervisor' in cur_recips %}checked{% endif %}>
+        区域督导
+      </label>
+      <label class="checkbox" style="margin-bottom:0; font-weight:400;">
+        <input type="checkbox" name="recipients" value="national" {% if 'national' in cur_recips %}checked{% endif %}>
+        全国收件人
+      </label>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px;">
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="/rules" class="btn btn-outline">取消</a>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lanxin-brand"
+version = "1.0.0"
+description = "OEM white-label brand configuration loader for Lanxin Smart Retention (兰芯智能保客)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["lanxin_brand*"]

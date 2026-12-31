@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+{% from "_feedback_boot.html" import boot_head, boot_spin %}
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>{% block title %}区域报表{% endblock %}</title>
+  <link rel="icon" href="/ds/brand/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/ds/brand/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/ds/brand/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/ds/brand/icon-180.png">
+  <meta name="theme-color" content="#ffffff">
+  {# BoardUI 浅色令牌与组件样式（内联，沿用原模板钩子）。 #}
+  <style>{{ ds_css|safe }}</style>
+  {{ boot_head() }}
+  {# reportdb 站点专属样式（仅此处；通用样式一律进 design-system/antd-lite.css）：
+     ① 首页/门店「Excel 式」大表 table.xl（原 _home_css.html 迁入并 token 化）
+     ② 备件矩阵 cell0/cell1 语义色  ③ 数据质量折叠 details.qa（外观对齐 ant-collapse） #}
+  <style>
+    /* ---- ① table.xl 大表：表头/首二列粘性、合计行、名次角标、相对高低 ---- */
+    .sheet {
+      background: var(--ant-color-bg-container);
+      border: 1px solid var(--color-border-table);
+      border-radius: var(--ant-radius-lg);
+      box-shadow: var(--ant-shadow-card);
+      overflow: auto;
+      max-height: 80vh;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.xl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--ant-font-size-table); }
+    table.xl th, table.xl td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--color-border-table); white-space: nowrap; }
+    table.xl thead th { position:sticky; top: 0; z-index: 3; background: var(--ant-table-header-bg); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-table); cursor: default; vertical-align: bottom; }
+    table.xl thead th small { display: block; font-weight: 400; font-size: var(--ant-font-size-sm); color: var(--ant-color-text-secondary); }
+    table.xl th:nth-child(2), table.xl td:nth-child(2) { position:sticky; left: 48px; z-index: 2; text-align: left; background: var(--ant-color-bg-container); font-weight: 600; min-width: 84px; border-right: 1px solid var(--ant-color-split); }
+    table.xl th:first-child, table.xl td:first-child { position:sticky; left: 0; z-index: 2; background: var(--ant-color-bg-container); }
+    table.xl thead th:first-child, table.xl thead th:nth-child(2) { z-index: 4; background: var(--ant-table-header-bg); }
+    table.xl tbody tr:nth-child(even) td { background: var(--ant-table-stripe-bg); }
+    table.xl tbody tr:hover td { background: var(--ant-table-row-hover); }
+    table.xl tr.tot td { background: var(--ant-primary-bg) !important; font-weight: 600; }
+    table.xl td .v { font: var(--type-body-medium); font-variant-numeric: tabular-nums; display: inline-block; }
+    table.xl td .s { display: block; font-size: var(--ant-font-size-sm); color: var(--ant-color-text-secondary); font-variant-numeric: tabular-nums; }
+    table.xl td .rk { font-size: var(--ant-font-size-sm); color: var(--ant-color-text-tertiary); margin-left: 4px; }
+    table.xl td.hi .v { color: var(--ant-success-text); }
+    table.xl td.lo .v { color: var(--ant-warning-text); }
+    table.xl tbody tr td.hi, table.xl tbody tr:nth-child(even) td.hi { background: var(--ant-success-bg); }
+    table.xl tbody tr td.lo, table.xl tbody tr:nth-child(even) td.lo { background: var(--ant-warning-bg); }
+    table.xl th.sortable a { color: inherit; display: flex; align-items: baseline; gap: 2px; }
+    table.xl th.sortable a:hover { color: var(--ant-primary); text-decoration: none; }
+    table.xl th.sortable a small { flex: none; }
+    table.xl th.act { background: var(--ant-primary-bg); color: var(--ant-primary-active); }
+    table.xl td.pos, table.xl th.pos { text-align: center; width: 48px; color: var(--ant-color-text-secondary); font-weight: 600; padding-left: 10px; padding-right: 10px; }
+    /* 门店详情的紧凑变体：短表，取消粘性列，数值右对齐 */
+    #dt th:nth-child(2), #dt td:nth-child(2), #dt th:first-child, #dt td:first-child { position: static; }
+    #dt th:nth-child(2), #dt td:nth-child(2) { text-align: right; font-weight: 400; min-width: 0; border-right: 0; background: inherit; }
+    #dt td:first-child { text-align: left; }
+    /* 图例（折叠面板内的口径说明） */
+    .legend { margin: var(--ant-space-2) 0 0; font-size: var(--ant-font-size-sm); color: var(--ant-color-text-secondary); }
+    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 10px; }
+    /* 筛选卡合并后的行内标题（修正结果 / 剔除申请页的「筛选车辆」） */
+    .filter-title { font-size: var(--ant-font-size-table); font-weight: 600; color: var(--ant-color-text); white-space: nowrap; }
+    .sheet-hint { display: none; }
+
+    /* ---- ② 备件矩阵单元格（未备=辅助灰、已备=success 弱底） ---- */
+    .cell0 { color: var(--ant-color-text-tertiary); }
+    .cell1 { color: var(--ant-color-text); background: var(--ant-success-bg); }
+
+    /* ---- ③ 数据质量折叠 details.qa：外观对齐 ant-collapse（class 名为测试与既有锚点保留） ---- */
+    details.qa {
+      background: var(--ant-color-bg-container);
+      border: 1px solid var(--ant-color-split);
+      border-radius: var(--ant-radius-lg);
+      margin-bottom: var(--ant-space-4);
+    }
+    details.qa > summary {
+      display: flex;
+      align-items: center;
+      gap: var(--ant-space-2);
+      padding: var(--ant-space-3) var(--ant-space-4);
+      min-height: 46px;
+      cursor: pointer;
+      font-size: var(--ant-font-size-table);
+      font-weight: 600;
+      color: var(--ant-color-text);
+      list-style: none;
+    }
+    details.qa > summary::-webkit-details-marker { display: none; }
+    details.qa > summary::after {
+      content: '';
+      margin-left: auto;
+      width: 22px;
+      height: 22px;
+      flex: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Crect x='0.5' y='0.5' width='21' height='21' rx='6' fill='%23f5f5f5' stroke='%23e8e8e8'/%3E%3Cpath d='M7.25 9.5 11 13.25 14.75 9.5' fill='none' stroke='%23525252' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 22px 22px;
+      transition: transform .2s var(--ds-motion-ease);
+    }
+    details.qa[open] > summary { border-bottom: 1px solid var(--ant-color-split); }
+    details.qa[open] > summary::after { transform: rotate(180deg); }
+    details.qa .inner { padding: var(--ant-space-2) var(--ant-space-4) var(--ant-space-3); font-size: var(--ant-font-size-table); }
+    details.qa h3.sec { font-size: var(--ant-font-size-base); margin: var(--ant-space-3) 0 6px; color: var(--ant-color-text); }
+
+    @media (max-width: 640px) {
+      table.xl th, table.xl td { padding: 6px 9px; }
+      .sheet { max-height: none; }
+    }
+    /* 手机（<=768px）：只保留第 2 列（门店/区域名）粘性在左缘（left:0），
+       首列（#/名次）不再粘性、随内容横滑；门店表的 # 列直接隐藏省出宽度。
+       粘性列限宽 + 裁省略号，避免长店名把可横滑区挤没；背景保持不透明。 */
+    @media (max-width: 768px) {
+      .reportdb .ant-form-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .reportdb input[type="file"].ant-input { width: 100%; min-width: 0; min-height: 44px; }
+      .reportdb .ant-form-item :is(.ant-input, .ant-select) { min-width: 0; max-width: 100%; width: 100%; }
+      .reportdb .ant-alert-content { min-width: 0; overflow-wrap: anywhere; }
+      .sheet-hint { display: block; margin: 0 0 6px; color: var(--ant-color-text-secondary); font-size: var(--ant-font-size-sm); }
+      table.xl th:first-child, table.xl td:first-child { position: static; }
+      table.xl th:nth-child(2), table.xl td:nth-child(2) {
+        left: 0; min-width: 0; max-width: 46vw;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      #storetbl th:first-child, #storetbl td:first-child { display: none; }
+    }
+    @media print {
+      .sheet { max-height: none; overflow: visible; box-shadow: none; border: 0; }
+      table.xl th, table.xl td { padding: 4px 10px; }
+      table.xl th:first-child, table.xl td:first-child,
+      table.xl th:nth-child(2), table.xl td:nth-child(2) { position: static; }
+      table.xl thead th { position: static; }
+    }
+    /* ---- ④b 顶栏用户角色与作用域胶囊（与全站 #lanxin-userbar 视觉统一） ---- */
+    .ub-role {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      background: var(--color-badge-neutral-background, #ebebeb);
+      color: var(--color-text-primary, #0a0a0a);
+      flex: none;
+    }
+    .ub-role.is-admin {
+      background: var(--color-notification-information-background, #dbeafe);
+      color: var(--color-button-ghost-foreground, #1447e6);
+    }
+    .ub-scope {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      background: var(--color-background-secondary-default, #f7f7f7);
+      border: 1px solid var(--color-border-button-default, #ebebeb);
+      color: var(--color-text-secondary, #595959);
+      max-width: 124px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: none;
+    }
+    /* ---- ④ 车辆/车主专属档案直链 ---- */
+    .entity-link {
+      color: var(--ant-primary, #1447e6);
+      text-decoration: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: color .15s ease;
+    }
+    .entity-link:hover {
+      color: var(--ant-primary-hover, #1d4ed8);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .entity-link:focus-visible {
+      outline: 2px solid var(--ant-primary, #1447e6);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .entity-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .entity-owner-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ant-primary, #1447e6);
+      background: var(--ant-primary-bg, #eff6ff);
+      border: 1px solid rgba(20, 71, 230, .16);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .entity-owner-chip:hover {
+      background: rgba(20, 71, 230, .12);
+      border-color: rgba(20, 71, 230, .35);
+      text-decoration: none;
+    }
+    .entity-owner-chip:focus-visible {
+      outline: 2px solid var(--ant-primary, #1447e6);
+      outline-offset: 2px;
+    }
+    /* ---- ⑤ 单店 7 系统跨系统切换栏 ---- */
+    .store-cross-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 var(--ant-space-4, 16px);
+      padding: 6px;
+      background: var(--ant-color-bg-container, #ffffff);
+      border: 1px solid var(--ant-color-split, #e8e8e8);
+      border-radius: var(--ant-radius-lg, 10px);
+    }
+    .store-cross-item {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ant-color-text-secondary, #525252);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .store-cross-item:hover {
+      background: var(--color-background-secondary-default, #f5f5f5);
+      color: var(--ant-color-text, #0a0a0a);
+      text-decoration: none;
+    }
+    .store-cross-item.is-active {
+      background: var(--ant-primary, #1447e6);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: default;
+    }
+    .store-cross-item:focus-visible {
+      outline: 2px solid var(--ant-primary, #1447e6);
+      outline-offset: 2px;
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="reportdb">
+  {{ boot_spin("正在加载报表…") }}
+  {# 本地图标 sprite（阿里 Ant Design Icons，MIT）：<svg class="ai"><use href="#i-xxx"/></svg> #}
+  {{ ds_sprite|safe }}
+  {% set P = request.url.path %}
+  {% macro item(href, label) %}<a href="{{ href }}{% if date and '?' not in href %}?date={{ date }}{% endif %}" class="{{ 'cur' if P == href }}" {% if P == href %}aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+  {# 顶栏：ant-header / ant-menu 规格（历史 hook .topbar/.menu/.mi/.dd 由 antd-lite.css 与 ant-* 共享规则承接） #}
+  <header class="topbar" id="topbar" data-no-auto-burger><div class="in">
+    <a class="brand" href="/{% if date %}?date={{ date }}{% endif %}"><img class="brand-logo" src="/ds/brand/logo-blue.png" srcset="/ds/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28">区域报表</a>
+    <button class="burger" id="burger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mainmenu"><svg class="ai burger-ico burger-ico-menu" aria-hidden="true"><use href="#i-menu"/></svg><svg class="ai burger-ico burger-ico-close" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <nav class="menu ant-menu" id="mainmenu" aria-label="主导航">
+      <div class="mi {{ 'on' if P == '/' }}"><a href="/{% if date %}?date={{ date }}{% endif %}">首页</a></div>
+      <div class="mi {{ 'on' if P.startswith('/tables') or P.startswith('/reports') or P.startswith('/stores') }}"><button type="button" aria-haspopup="true" aria-expanded="false"><svg class="ai dd-caret" aria-hidden="true"><use href="#i-caret-down"/></svg>报表</button>
+        <div class="dd ant-dropdown" role="menu">
+          {% for slug, t in table_titles.items() %}{{ item('/tables/' ~ slug, t[0]) }}{% endfor %}
+          <a href="/stores{% if date %}?date={{ date }}{% endif %}" class="{{ 'cur' if P.startswith('/stores') }}">门店指标</a>
+          <hr>{{ item('/reports/daily', '日报下载') }}
+          <a href="/reports/weekly" class="{{ 'cur' if P.startswith('/reports/weekly') }}">云驰周报</a></div></div>
+      {% if not summary_only %}<div class="mi {{ 'on' if P.startswith('/data') }}"><button type="button" aria-haspopup="true" aria-expanded="false"><svg class="ai dd-caret" aria-hidden="true"><use href="#i-caret-down"/></svg>明细数据</button>
+        <div class="dd ant-dropdown" role="menu">{% for d in datasets %}{{ item('/data/' ~ d.key, d.title.split('（')[0]) }}{% endfor %}</div></div>{% endif %}
+      {% if can_request_nav %}<div class="mi {{ 'on' if P.startswith('/exemptions') or P.startswith('/exclusions') }}"><button type="button" aria-haspopup="true" aria-expanded="false"><svg class="ai dd-caret" aria-hidden="true"><use href="#i-caret-down"/></svg>督导申请</button>
+        <div class="dd ant-dropdown" role="menu"><a href="/exemptions/new" class="{{ 'cur' if P=='/exemptions/new' }}">申请修正结果</a><a href="/exclusions/new" class="{{ 'cur' if P=='/exclusions/new' }}">申请剔除</a><a href="/exemptions/mine" class="{{ 'cur' if P=='/exemptions/mine' }}">我的申请</a></div></div>{% elif is_store %}<div class="mi {{ 'on' if P.startswith('/exemptions') }}"><a href="/exemptions/mine">本店申请</a></div>{% endif %}
+      {% if can_view_admin %}<div class="mi {{ 'on' if P.startswith('/admin') or P.startswith('/settings') }}"><button type="button" aria-haspopup="true" aria-expanded="false"><svg class="ai dd-caret" aria-hidden="true"><use href="#i-caret-down"/></svg>管理{% if pending_exemptions %}<span class="badge-n">{{ pending_exemptions }}</span>{% endif %}</button>
+        <div class="dd ant-dropdown" role="menu">
+          <a href="/admin/exemptions" class="{{ 'cur' if P.startswith('/admin/exemptions') or P.startswith('/admin/exclusions') }}">修正结果 / 剔除审批{% if pending_exemptions %}<span class="badge-n">{{ pending_exemptions }}</span>{% endif %}</a>
+          {% if is_global_admin %}<a href="{{ hub_accounts_url }}" id="hub-accounts-link">权限管理中心</a>{% endif %}<hr>
+          <a href="/settings/spare-parts" class="{{ 'cur' if P.startswith('/settings/spare') }}">备件名单设置</a>
+          <a href="/settings/exclusion-rules" class="{{ 'cur' if P.startswith('/settings/excl') }}">剔除规则</a></div></div>{% endif %}
+      {% if can_view_config %}<div class="mi {{ 'on' if P.startswith('/notifications') }}"><a href="/notifications">通知管理</a></div>{% endif %}
+      <span class="sp"></span>
+      {% if user %}<div class="mi right {{ 'on' if P.startswith('/account') }}" id="lanxin-userbar"><button type="button" aria-haspopup="true" aria-expanded="false"><svg class="ai" aria-hidden="true"><use href="#i-user"/></svg><span>{{ person_name(user.display_name, user.username) }}</span><span class="ub-role{{ ' is-admin' if is_global_admin }}">{{ role_label }}</span>{% if scope_badge_short %}<span class="ub-scope" title="{{ scope_badge_title }}">{{ scope_badge_short }}</span>{% endif %}<svg class="ai dd-caret" aria-hidden="true"><use href="#i-caret-down"/></svg></button>
+        <div class="dd ant-dropdown" role="menu"><div class="who">{{ role_label }}{% if scope_badge_title %} · {{ scope_badge_title }}{% endif %}</div>
+          <a href="/_auth/demo-switch?role=admin&next={{ P }}">林致远 · 超级管理员</a>
+          <a href="/_auth/demo-switch?role=readonly_admin&next={{ P }}">苏清河 · 只读管理员</a>
+          <a href="/_auth/demo-switch?role=supervisor&next={{ P }}">周明哲 · 华东区督导</a>
+          <a href="/_auth/demo-switch?role=store&next={{ P }}">陈思远 · 上海浦东旗舰中心</a>
+          <a href="/_auth/demo-switch?role=user&next={{ P }}">赵语桐 · 售后运营专员</a>
+          <hr>
+          <a href="http://127.0.0.1:9004">返回运营门户</a></div></div>{% endif %}
+    </nav></div></header>
+  <button type="button" class="nav-backdrop" id="nav-backdrop" tabindex="-1" aria-hidden="true" aria-label="关闭菜单"></button>
+  <script>
+  (function(){
+    var bar=document.getElementById('topbar'), burger=document.getElementById('burger'), menu=document.getElementById('mainmenu'), backdrop=document.getElementById('nav-backdrop');
+    var items=[].slice.call(document.querySelectorAll('.mi'));
+    var mobileMq=window.matchMedia('(max-width:860px)');
+    function closeAll(except){items.forEach(function(m){if(m!==except){m.classList.remove('open');var b=m.querySelector('button');if(b)b.setAttribute('aria-expanded','false');}});}
+    function setDrawer(open){
+      if(!mobileMq.matches) open=false;
+      var wasOpen=bar.classList.contains('open');
+      bar.classList.toggle('open', !!open);
+      document.body.classList.toggle('nav-open', !!open);
+      burger.setAttribute('aria-expanded', open?'true':'false');
+      burger.setAttribute('aria-label', open?'关闭菜单':'打开菜单');
+      if(menu){
+        var hide=mobileMq.matches && !open;
+        menu.setAttribute('aria-hidden', hide?'true':'false');
+        if(hide) menu.setAttribute('inert',''); else menu.removeAttribute('inert');
+      }
+      if(backdrop) backdrop.setAttribute('aria-hidden', open?'false':'true');
+      if(!open){
+        closeAll();
+        if(wasOpen && mobileMq.matches) burger.focus();
+      }
+    }
+    items.forEach(function(m){var b=m.querySelector(':scope > button'); if(!b) return;
+      b.addEventListener('click',function(e){e.stopPropagation();var o=!m.classList.contains('open');closeAll(m);m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);});
+      b.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();m.classList.add('open');b.setAttribute('aria-expanded','true');var a=m.querySelector('.dd a,.dd button');if(a)a.focus();}});
+      m.querySelector('.dd').addEventListener('keydown',function(e){var l=[].slice.call(m.querySelectorAll('.dd a,.dd button.lnk')),i=l.indexOf(document.activeElement);
+        if(e.key==='ArrowDown'){e.preventDefault();l[(i+1)%l.length].focus();}else if(e.key==='ArrowUp'){e.preventDefault();l[(i-1+l.length)%l.length].focus();}
+        else if(e.key==='Escape'){e.stopPropagation();m.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus();}});});
+    // 鼠标悬停自动展开（仅桌面鼠标）；离开后延迟 220ms 才收起，鼠标从菜单项移到子菜单时不闪烁；点击/键盘/触屏仍可用
+    var mq=window.matchMedia('(hover:hover) and (min-width:861px)');
+    items.forEach(function(m){var b=m.querySelector(':scope > button'); if(!b) return; var t=null;
+      m.addEventListener('mouseenter',function(){if(!mq.matches) return; clearTimeout(t); closeAll(m); m.classList.add('open'); b.setAttribute('aria-expanded','true');});
+      m.addEventListener('mouseleave',function(){if(!mq.matches) return; clearTimeout(t); t=setTimeout(function(){m.classList.remove('open'); b.setAttribute('aria-expanded','false');},220);});
+      b.addEventListener('click',function(e){if(mq.matches&&e.detail>0){e.stopImmediatePropagation(); closeAll(m); m.classList.add('open'); b.setAttribute('aria-expanded','true');}},true);
+    });
+    document.addEventListener('click',function(){closeAll();});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape') setDrawer(false);});
+    burger.addEventListener('click',function(e){e.stopPropagation();setDrawer(!bar.classList.contains('open'));});
+    if(backdrop) backdrop.addEventListener('click',function(){setDrawer(false);});
+    if(menu) menu.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a'); if(a&&mobileMq.matches) setDrawer(false);});
+    function onBp(){ if(!mobileMq.matches) setDrawer(false); else if(menu && !bar.classList.contains('open')){ menu.setAttribute('aria-hidden','true'); menu.setAttribute('inert',''); } }
+    if(mobileMq.addEventListener) mobileMq.addEventListener('change', onBp); else if(mobileMq.addListener) mobileMq.addListener(onBp);
+    onBp();
+  })();
+  </script>
+  {% if user and user.preview_admin %}<div id="preview-banner">
+    <span><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>只读预览：你（{{ person_name(user.preview_admin) }}）正在以督导「{{ person_name(user.display_name, user.username) }}」的身份查看，所有提交已禁用。</span>
+    <form method="post" action="/admin/preview/exit"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm" id="preview-exit">退出预览</button></form></div>{% endif %}
+  {% set parent_url = '/admin/exemptions' if (P.startswith('/admin/exemptions/') or P.startswith('/admin/exclusions/')) else '/settings/spare-parts' if P.startswith('/settings/spare-parts/') else '/stores' if P.startswith('/stores/') else '/' %}
+  {% set parent_label = '审批列表' if (P.startswith('/admin/exemptions/') or P.startswith('/admin/exclusions/')) else '备件名单设置' if P.startswith('/settings/spare-parts/') else '门店指标' if P.startswith('/stores/') else '首页' %}
+  <div class="{% block container_class %}container{% endblock %}"{% if P not in ['/', '/login'] %} data-ds-back="{{ parent_url }}{% if date %}?date={{ date }}{% endif %}" data-ds-back-label="{{ parent_label }}"{% endif %}>
+    {% if user and user.role == 'readonly_admin' and (P.startswith('/admin') or P.startswith('/settings')) %}<div class="ant-alert ant-alert-info" id="readonly-banner"><span class="ant-alert-icon"><svg class="ai" aria-hidden="true"><use href="#i-info-circle"/></svg></span><div class="ant-alert-content">你是只读管理员：可以查看全部管理页和导出，不能审批、修改设置或管理账号。</div></div>{% endif %}
+    {% block body %}{% endblock %}
+    <footer class="ant-page-footer">
+      <div>
+        {% if date %}快照 {{ date }}{% endif %}{% if snap.ingested_at %} · 数据更新 {{ snap.ingested_at }}{% endif %}{% if stores_synced_at %} · 门店同步 {{ stores_synced_at }}{% endif %}{% if mode!='store' %} · 诊断模式{% endif %}
+      </div>
+      <div style="text-align:center;margin-top:12px">兰芯智能保客 · 兰芯云朵（LAN Cloud AI）开源出品</div>
+    </footer>
+  </div>
+<script>
+// 点击表头排序（客户端）；tfoot 合计行不参与
+document.querySelectorAll('table.sortable').forEach(function(t){
+  var ths=t.querySelectorAll('thead th');
+  ths.forEach(function(th,i){
+    if(th.classList.contains('nosort')) return;
+    th.addEventListener('click',function(){
+      var asc = th.dataset.dir !== 'asc'; ths.forEach(function(x){x.dataset.dir='';var a=x.querySelector('.arr'); if(a)a.remove();});
+      th.dataset.dir = asc ? 'asc':'desc'; th.insertAdjacentHTML('beforeend',' <span class="arr"><svg class="ai" aria-hidden="true"><use href="#i-caret-'+(asc?'up':'down')+'"/></svg></span>');
+      var tb=t.tBodies[0]; var rows=Array.prototype.slice.call(tb.rows);
+      rows.sort(function(a,b){
+        var x=a.cells[i].dataset.v, y=b.cells[i].dataset.v;
+        var nx=parseFloat(x), ny=parseFloat(y), r;
+        if(x===''||x===undefined) return 1; if(y===''||y===undefined) return -1;
+        if(!isNaN(nx)&&!isNaN(ny)) r=nx-ny; else r=String(x).localeCompare(String(y),'zh');
+        return asc? r : -r;
+      });
+      rows.forEach(function(r){tb.appendChild(r);});
+    });
+  });
+});
+</script>
+{# 移动端表格卡片化（<=768px，桌面端零影响）：自动补 data-label/data-card-title/data-cards-full #}
+<script>{{ ds_cards|safe }}</script>
+{# 交互反馈：Button loading / 页面 Spin / 上传进度 / message 轻提示 #}
+<script id="antd-feedback">{{ ds_feedback|safe }}</script>
+<script>
+document.addEventListener('click', function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest('button[data-confirm-msg]') : null;
+  if (!btn || btn.disabled) return;
+  if (btn.getAttribute('data-confirmed') === '1') {
+    btn.removeAttribute('data-confirmed');
+    return;
+  }
+  var form = btn.form || (btn.closest ? btn.closest('form') : null);
+  if (form && typeof form.reportValidity === 'function' && !form.reportValidity()) {
+    e.preventDefault();
+    return;
+  }
+  if (!window.LanxinFeedback || typeof window.LanxinFeedback.confirm !== 'function') return;
+  e.preventDefault();
+  window.LanxinFeedback.confirm({
+    title: btn.getAttribute('data-confirm-title') || '确认操作',
+    content: btn.getAttribute('data-confirm-msg') || '',
+    type: btn.getAttribute('data-confirm-danger') === '1' ? 'warning' : 'info',
+    danger: btn.getAttribute('data-confirm-danger') === '1',
+    okText: '确认',
+    cancelText: '取消'
+  }).then(function (ok) {
+    if (!ok) return;
+    btn.setAttribute('data-confirmed', '1');
+    btn.click();
+  });
+});
+</script>
+{% if user and user.role == 'readonly_admin' %}<script>
+document.querySelectorAll('form[method="post"]').forEach(function (f) {
+  var a = f.getAttribute('action') || '';
+  if (/^\/(logout|account\/password|admin\/preview)/.test(a)) return;
+  f.querySelectorAll('button,input[type=submit]').forEach(function (b) { b.disabled = true; b.title = '只读管理员不能修改'; });
+});
+</script>{% endif %}
+</body>
+</html>

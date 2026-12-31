@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}{{ (owner.customer_name or owner.owner_id) if found_in_base else (owner.owner_id or '车主档案') }} · 车主专属档案{% endblock %}
+{% block content %}
+<nav class="mg-breadcrumb" aria-label="位置导航">
+  <a href="/entities" data-ds-link="off">实体管理</a>
+  <span class="mg-breadcrumb-sep"><svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></span>
+  <a href="/owners" data-ds-link="off">人 · 车主实体</a>
+  <span class="mg-breadcrumb-sep"><svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></span>
+  <span>{{ (owner.customer_name or owner.owner_id) if found_in_base else (owner.owner_id or '未收录客户') }}</span>
+</nav>
+
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>{{ (owner.customer_name or '未登记客户') if found_in_base else '车主专属档案' }}</h1>
+    {% if found_in_base %}
+    <div class="mg-tags" style="margin-top:8px">
+      <span class="ant-tag ant-tag-default mg-mono">{{ owner.owner_id }}</span>
+      <span class="ant-tag {{ 'ant-tag-purple' if owner.customer_type == '企业' else 'ant-tag-blue' }}">{{ owner.customer_type or '个人' }}</span>
+      {% if owner.owner_type_label %}<span class="ant-tag ant-tag-blue">{{ owner.owner_type_label }}</span>{% endif %}
+      {% if owner.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ owner.vip_level }}</span>{% endif %}
+      {% if owner.ewid_linked %}<span class="ant-tag ant-tag-green">已关联企微</span>{% endif %}
+      {% for tag in owner.abnormal_tags or [] %}<span class="ant-tag ant-tag-orange">{{ tag }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn" data-ds-link="off" href="/owners"><svg class="ai" aria-hidden="true"><use href="#i-arrow-left"/></svg>返回车主档案</a>
+    <a class="ant-btn" data-ds-link="off" href="/vehicles"><svg class="ai" aria-hidden="true"><use href="#i-car"/></svg>车辆档案</a>
+  </div>
+</header>
+
+{% if not found_in_base %}
+<div class="ant-card">
+  <div class="mg-shell-box">
+    <span class="mg-shell-icon"><svg class="ai" aria-hidden="true"><use href="#i-user"/></svg></span>
+    <div class="mg-mono" style="font-size:16px;font-weight:600;color:var(--color-text-primary)">{{ owner.owner_id or '—' }}</div>
+    <div style="color:var(--color-text-secondary);font-size:14px">当前客户暂未收录至车主实体档案，请确认客户编号或返回实体管理检索。</div>
+    <div class="mg-tags" style="margin-top:4px">
+      <a class="ant-btn ant-btn-primary" data-ds-link="off" href="/owners">浏览车主实体</a>
+      <a class="ant-btn" data-ds-link="off" href="/vehicles">浏览车辆实体</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="ant-card ant-mb-4">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title"><svg class="ai" aria-hidden="true"><use href="#i-user"/></svg>客户基础信息</h2>
+    {% if owner.updated_at %}
+    <div class="ant-card-head-actions"><span class="mg-sub mg-sub-flat">更新于 {{ owner.updated_at[:16] }}</span></div>
+    {% endif %}
+  </div>
+  <div class="ant-card-body">
+    <div class="mg-detail-grid">
+      <div class="mg-detail-item"><span class="mg-detail-label">客户编号</span><span class="mg-detail-val mg-mono">{{ owner.owner_id }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">客户姓名</span><span class="mg-detail-val">{{ owner.customer_name or '未登记' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">联系电话</span><span class="mg-detail-val mg-mono">{{ owner.phone or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">客户性质</span><span class="mg-detail-val">{{ owner.customer_type or '个人' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">性别</span><span class="mg-detail-val">{{ owner.gender or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">客户属性</span><span class="mg-detail-val">{{ owner.customer_attr or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">证件类型</span><span class="mg-detail-val">{{ owner.id_type or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">车主类型</span><span class="mg-detail-val">{{ owner.owner_type_label or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">关系角色</span><span class="mg-detail-val">{{ owner.role_labels|join('、') if owner.role_labels else '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">VIP 等级与属性</span><span class="mg-detail-val">{% if owner.vip_level %}VIP {{ owner.vip_level }}{% if owner.vip_attr %} · {{ owner.vip_attr }}{% endif %}{% else %}{{ owner.vip_attr or '普通客户' }}{% endif %}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">归属售后区域</span><span class="mg-detail-val">{{ owner.primary_region or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">归属售后门店</span><span class="mg-detail-val">{% if owner.primary_store_code and owner.primary_store_name %}<a class="mg-entity-link" data-ds-link="off" href="/stores/{{ owner.primary_store_code|urlencode }}">{{ owner.primary_store_name }}</a>{% else %}{{ owner.primary_store_name or '未归店' }}{% endif %}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">首车交付日期</span><span class="mg-detail-val mg-mono">{{ owner.first_delivery_date or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">最近交付日期</span><span class="mg-detail-val mg-mono">{{ owner.latest_delivery_date or '—' }}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">企微关联状态</span><span class="mg-detail-val">{{ '已关联企微' if owner.ewid_linked else '未关联' }}{% if owner.linked_group_count %}（{{ owner.linked_group_count }} 个服务群）{% endif %}</span></div>
+      <div class="mg-detail-item"><span class="mg-detail-label">所在省市</span><span class="mg-detail-val">{{ owner.city_region or '—' }}</span></div>
+      <div class="mg-detail-item mg-detail-item-wide"><span class="mg-detail-label">客户地址</span><span class="mg-detail-val">{{ owner.address or owner.city_region or '—' }}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ant-card ant-card-table ant-mb-4">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title"><svg class="ai" aria-hidden="true"><use href="#i-car"/></svg>名下与关联车辆<span class="ant-tag ant-tag-blue">{{ owner.vehicles|length }} 台</span></h2>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>VIN / 车牌号</th>
+          <th>关系角色</th>
+          <th>车系 / 车型</th>
+          <th>车辆性质 / VIP</th>
+          <th>交付日期</th>
+          <th>归属门店</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in owner.vehicles %}
+        <tr>
+          <td class="mg-wrap">
+            <div><a class="mg-entity-link mg-mono" data-ds-link="off" href="/vehicles/{{ v.vin|urlencode }}">{{ v.vin }}</a></div>
+            {% if v.plate %}<div class="mg-sub mg-mono">{{ v.plate }}</div>{% endif %}
+          </td>
+          <td class="mg-nowrap">
+            <span class="ant-tag ant-tag-blue">{{ v.role_label or '车主' }}</span>
+          </td>
+          <td class="mg-wrap">
+            <div>{{ v.aftersales_series or v.series or '—' }}</div>
+            {% if v.model or v.sale_model %}<div class="mg-sub">{{ v.model or v.sale_model }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            <div class="mg-tags">
+              {% if v.data_type %}<span class="ant-tag {{ 'ant-tag-warning' if v.is_non_customer else 'ant-tag-default' }}">{{ v.data_type }}</span>{% endif %}
+              {% if v.vip_level %}<span class="ant-tag ant-tag-red">VIP {{ v.vip_level }}</span>{% endif %}
+              {% if v.vip_attr %}<span class="mg-sub mg-sub-flat">{{ v.vip_attr }}</span>{% endif %}
+              {% if v.abnormal_tag %}<span class="ant-tag ant-tag-orange">{{ v.abnormal_tag }}</span>{% endif %}
+            </div>
+          </td>
+          <td class="mg-mono mg-nowrap">{{ v.delivery_date or '—' }}</td>
+          <td class="mg-wrap">
+            {% set st_name = v.target_name or v.own_store_name %}
+            {% if v.target_code and st_name %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ v.target_code|urlencode }}"><strong>{{ st_name | nobreak_tail }}</strong></a>
+              {% if v.target_region %}<div class="mg-sub">{{ v.target_region }}</div>{% endif %}
+            {% elif st_name %}
+              <strong>{{ st_name | nobreak_tail }}</strong>
+              {% if v.target_region %}<div class="mg-sub">{{ v.target_region }}</div>{% endif %}
+            {% else %}
+              <span class="mg-sub mg-sub-flat">未归店</span>
+            {% endif %}
+          </td>
+          <td class="mg-nowrap">
+            <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/vehicles/{{ v.vin|urlencode }}"><svg class="ai" aria-hidden="true"><use href="#i-eye"/></svg>车辆档案</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="mg-empty-cell">当前客户暂未关联车辆档案。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="ant-card ant-mb-4">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title"><svg class="ai" aria-hidden="true"><use href="#i-message"/></svg>关联企微服务群<span class="ant-tag ant-tag-blue">{{ owner.linked_groups|length }} 群</span></h2>
+  </div>
+  <div class="ant-card-body">
+    {% if owner.linked_groups %}
+    <div class="mg-group-list">
+      {% for g in owner.linked_groups %}
+      <div class="mg-group-item">
+        <div>
+          <strong>{{ g.group_name }}</strong>
+          <div class="mg-sub">
+            {% if g.target_name %}归属门店：{% if g.target_code %}<a class="mg-entity-link" data-ds-link="off" href="/stores/{{ g.target_code|urlencode }}">{{ g.target_name }}</a>{% else %}{{ g.target_name }}{% endif %}{% endif %}
+            {% if g.owner_name %}{% if g.target_name %} · {% endif %}群主：{{ g.owner_name }}{% endif %}
+          </div>
+        </div>
+        <div class="mg-tags">
+          {% if g.in_robot %}<span class="ant-tag ant-tag-green">机器人已入群</span>{% endif %}
+          {% if g.group_url %}
+          <a class="ant-btn ant-btn-sm" href="{{ g.group_url }}" target="_blank" rel="noopener" data-ds-link="off"><svg class="ai" aria-hidden="true"><use href="#i-export"/></svg>查看群详情</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="mg-sub mg-sub-flat">暂未关联企微服务群</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="ant-card">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title"><svg class="ai" aria-hidden="true"><use href="#i-team"/></svg>所属用户分群<span class="ant-tag ant-tag-blue">{{ cohort_memberships|length }} 个</span></h2>
+  </div>
+  <div class="ant-card-body">
+    {% if cohort_memberships %}
+    <div class="mg-cohort-tags">
+      {% for m in cohort_memberships %}
+      <a class="mg-cohort-pill" data-ds-link="off" href="{{ m.url }}">
+        <span class="ant-tag {{ 'ant-tag-blue' if m.entity_type == 'person' else 'ant-tag-purple' }}">{{ m.entity_label }}</span>
+        <span>{{ m.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="mg-sub mg-sub-flat">暂未命中用户分群</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

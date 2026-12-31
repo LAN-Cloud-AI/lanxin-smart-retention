@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}门店关联 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>门店关联</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn {{ 'ant-btn-primary' if status == 'pending' }}" href="/mappings?status=pending">仅看待分配（{{ summary.raw_stores_pending }}）</a>
+    <a class="ant-btn" href="/mappings">查看全部（{{ summary.raw_stores_total }}）</a>
+  </div>
+</header>
+
+<div class="mg-filter-card">
+  <form method="get" action="/mappings" class="mg-filter-row">
+    <div class="mg-field mg-field-sel">
+      <label for="m-status">映射状态</label>
+      <select id="m-status" name="status" class="ant-select">
+        <option value="">全部状态</option>
+        <option value="pending" {{ 'selected' if status == 'pending' }}>待人工分配（{{ summary.raw_stores_pending }}）</option>
+        <option value="mapped" {{ 'selected' if status == 'mapped' }}>已映射（{{ summary.raw_stores_mapped }}）</option>
+        <option value="non_store" {{ 'selected' if status == 'non_store' }}>非门店（{{ summary.raw_stores_non_store }}）</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="m-region">目标售后区域</label>
+      <select id="m-region" name="region" class="ant-select">
+        <option value="">全部区域</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="m-q">关键词</label>
+      <input id="m-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="原始门店名称、编码或目标门店">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/mappings" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">门店关联清单（{{ rows|length }} 条）</h2>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>原门店名称</th>
+          <th class="mg-num">关联群数</th>
+          <th>状态</th>
+          <th>目标门店</th>
+          {% if can_edit %}<th>人工调整</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        {% set cands = row.evidence.get('candidates') or row.evidence.get('vin_votes') or [] %}
+        {% set cand_items = [] %}{% for c in cands[:4] %}{% if c.code %}{% set _ = cand_items.append({'code': c.code}) %}{% endif %}{% endfor %}
+        <tr>
+          <td class="mg-wrap">
+            <strong>{{ row.raw_name | nobreak_tail }}</strong>
+            {% if row.raw_code %}<div class="mg-sub mg-mono">{{ row.raw_code }}</div>{% endif %}
+          </td>
+          <td class="mg-num">
+            <a href="/groups?raw_store={{ row.raw_name|urlencode }}">{{ row.group_count }}</a>
+            {% if row.robot_group_count %}<div class="mg-sub">机器人 {{ row.robot_group_count }}</div>{% endif %}
+          </td>
+          <td class="mg-nowrap">
+            {% if row.status == 'mapped' %}
+              <span class="ant-tag ant-tag-success">已映射</span>
+            {% elif row.status == 'non_store' %}
+              <span class="ant-tag ant-tag-default">非门店</span>
+            {% else %}
+              <span class="ant-tag ant-tag-warning">待人工分配</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if row.target_code %}
+              <a class="mg-entity-link" data-ds-link="off" href="/stores/{{ row.target_code|urlencode }}"><strong>{{ row.target_name | nobreak_tail }}</strong></a>
+              <div class="mg-sub"><span class="mg-mono">{{ row.target_code }}</span> · {{ row.target_region }}</div>
+            {% else %}
+              <span class="mg-sub mg-sub-flat">—</span>
+            {% endif %}
+          </td>
+          {% if can_edit %}
+          <td data-cards-full>
+            {% if row.can_edit_row %}
+            {% set cur_label = (row.target_region ~ ' · ' ~ row.target_name) if row.target_code else ('非门店' if row.status == 'non_store' else '') %}
+            {% set cur_val = row.target_code if row.target_code else ('__non_store__' if row.status == 'non_store' else '') %}
+            <form method="post" action="/mappings/update" class="mg-inline-assign">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="raw_name" value="{{ row.raw_name }}">
+              <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+              <div class="mg-combo" data-mg-combo data-mapped-status="mapped" data-pending-label="保持待分配" data-non-store-label="非门店" data-candidates='{{ cand_items|tojson }}'>
+                <input type="hidden" name="target_code" value="{{ cur_val }}">
+                <input type="hidden" name="status" value="{{ row.status }}">
+                <input type="text" class="ant-input mg-combo-input" value="{{ cur_label }}" placeholder="搜索目标门店 / 编码 / 城市…" autocomplete="off" aria-label="选择目标门店">
+                <span class="mg-combo-tools">
+                  <button type="button" class="mg-combo-clear" aria-label="清空选择" tabindex="-1"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+                  <span class="mg-combo-arrow" aria-hidden="true"><svg class="ai" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
+                </span>
+              </div>
+              <button type="submit" class="ant-btn ant-btn-primary">保存</button>
+            </form>
+            {% else %}
+            <span class="ant-tag ant-tag-default">非本区只读</span>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ 5 if can_edit else 4 }}" class="mg-empty-cell">暂无匹配记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_edit %}
+<script id="mg-active-stores-json" type="application/json">{{ active_stores|tojson }}</script>
+{% endif %}
+{% endblock %}

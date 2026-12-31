@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>超时明细{% if detail and detail.name %} · {{ detail.name }}{% endif %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='brand/icon-16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/icon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/icon-180.png') }}">
+    <meta name="theme-color" content="#ffffff">
+    <style>{{ ds_css()|safe }}</style>
+    {% include '_range_assets.html' %}
+    {% from '_range_picker.html' import picker with context %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stc-detail.css') }}?v=7">
+    <style>
+        .msg-cell { max-width: 420px; white-space: pre-wrap; word-break: break-word; }
+        .score-note { margin: 0 0 12px; color: var(--color-text-secondary); font: var(--type-body-2); line-height: 1.6; }
+    </style>
+</head>
+<body>
+    {{ ds_sprite()|safe }}
+    <header class="ant-header"><div class="in">
+        <a class="brand" href="/"><img class="brand-logo" src="{{ url_for('static', filename='brand/logo-blue.png') }}" srcset="{{ url_for('static', filename='brand/logo-blue@2x.png') }} 2x" alt="兰芯云朵" height="28">企业微信管理</a>
+        {% set nav_active = 'score' %}
+        {% include '_nav.html' %}
+        <span class="cl-meta">{{ start }} ~ {{ end }}</span>
+    </div></header>
+    <div class="container">
+        <header class="ant-page-header" data-ds-back="/score?start={{ start|urlencode }}&amp;end={{ end|urlencode }}{% if request.args.get('theater') %}&amp;theater={{ request.args.get('theater')|urlencode }}{% endif %}{% if request.args.get('q') %}&amp;q={{ request.args.get('q')|urlencode }}{% endif %}" data-ds-back-label="超时评分">
+            <div class="ant-page-header-heading">
+                <h1>{{ detail.name if detail else '超时明细' }}</h1>
+                <div class="detail-meta">
+{% if detail and detail.store %}
+                        {{ detail.store.tier or '—' }} · {{ '%.2f'|format(detail.store.score) }} 分
+                        · 原始 {{ detail.store.raw }} / 有效 {{ detail.store.valid }}
+                    {% endif %}
+                    {% if detail and detail.name %}
+                        {% if detail.store %}· {% endif %}<a class="store-link" href="{{ store_href(detail.name, code=detail.store.code if detail.store else '', start=start, end=end) }}">门店详情<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <form class="month-selector timeout-filters list-filters" method="get" action="/score/store">
+            {% for key, value in request.args.items() %}{% if key not in ['start', 'end'] %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+            {{ picker(start, end) }}
+            <button type="submit" class="filter-btn">查询</button>
+        </form>
+        {% if detail and detail.store %}
+        {% if not detail.llm_available %}
+        <p class="score-note" id="llm-status" data-auto="0">复核未启用</p>
+        {% elif detail.llm_cached < detail.llm_pending %}
+        <p class="score-note" id="llm-status" data-auto="{{ '1' if detail.llm_job.status == 'running' else '0' }}" data-start="{{ start }}" data-end="{{ end }}" data-state="{{ detail.llm_job.status }}" data-since="{{ detail.llm_job.updated_at }}">{% if detail.llm_job.status == 'running' %}复核进行中，完成后将自动更新得分。{% else %}复核结果已计入{% endif %}</p>
+        {% else %}
+        <p class="score-note" id="llm-status" data-auto="0">复核结果已计入</p>
+        {% endif %}
+        {% endif %}
+
+        {% if not detail or not detail.store %}
+        <div class="no-data">
+            <div class="ant-empty-title">没有这家店的评分</div>
+            <div class="ant-empty-desc">请从评分列表点进门店。当前区间 {{ start }} ~ {{ end }}。</div>
+        </div>
+        {% else %}
+        {% if detail.store.remark %}<p class="score-note">{{ detail.store.remark }}</p>{% endif %}
+
+        <div class="month-selector timeout-filters list-filters" data-ds-filter-live>
+            <div class="selector-group">
+                <label for="detail-q">搜索</label>
+                <input id="detail-q" type="search" placeholder="会话、规则或消息" autocomplete="off" value="{{ request.args.get('dq') or '' }}">
+            </div>
+        </div>
+
+        <div class="stat-block store-block">
+            <div class="store-table-wrapper ds-collapse" data-ds-title="计入的超时">
+                <table class="store-table">
+                    <thead>
+                        <tr><th data-card-title>触发时间</th><th>所在会话</th><th>规则</th><th class="col-nowrap">来源</th><th>超时消息</th><th>操作</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in detail.counted %}
+                        <tr>
+                            <td>{{ ev.created_at }}</td>
+                            <td>{% if ev.room_id %}<a class="sd-link" href="/group/{{ ev.room_id|urlencode }}?start={{ start|urlencode }}&amp;end={{ end|urlencode }}&amp;event={{ ev.msg_id|urlencode }}">{{ ev.room_name }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ ev.room_name }}{% endif %}</td>
+                            <td>{{ ev.rule_name or '—' }}</td>
+                            <td class="col-nowrap">{% if ev.shared %}同城零售中心{% else %}本店{% endif %}</td>
+                            <td class="msg-cell">{{ ev.message or '—' }}</td>
+                            <td>{% if ev.room_id %}<button type="button" class="sd-btn" data-sd-events="{{ {'room_id': ev.room_id, 'msg_id': ev.msg_id, 'rule_id': ev.rule_id, 'start': ev.created_at[:10], 'end': ev.created_at[:10], 'status': 'all'}|tojson|forceescape }}" data-sd-title="{{ ev.room_name }} · {{ ev.created_at[:10] }}">上下文 / 成员</button>{% endif %}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center" class="cl-muted">这个时间范围内没有计入的超时</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stat-block store-block">
+            <div class="store-table-wrapper ds-collapse" data-ds-title="剔除的超时">
+                <table class="store-table">
+                    <thead>
+                        <tr><th data-card-title>触发时间</th><th>所在会话</th><th>规则</th><th>剔除原因</th><th class="col-nowrap">来源</th><th>超时消息</th><th>操作</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in detail.excluded %}
+                        <tr>
+                            <td>{{ ev.created_at }}</td>
+                            <td>{% if ev.room_id %}<a class="sd-link" href="/group/{{ ev.room_id|urlencode }}?start={{ start|urlencode }}&amp;end={{ end|urlencode }}&amp;event={{ ev.msg_id|urlencode }}">{{ ev.room_name }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ ev.room_name }}{% endif %}</td>
+                            <td>{{ ev.rule_name or '—' }}</td>
+                            <td>{{ ev.reason|display_reason }}</td>
+                            <td class="col-nowrap">{% if ev.shared %}同城零售中心{% else %}本店{% endif %}</td>
+                            <td class="msg-cell">{{ ev.message or '—' }}</td>
+                            <td>{% if ev.room_id %}<button type="button" class="sd-btn" data-sd-events="{{ {'room_id': ev.room_id, 'msg_id': ev.msg_id, 'rule_id': ev.rule_id, 'start': ev.created_at[:10], 'end': ev.created_at[:10], 'status': 'all'}|tojson|forceescape }}" data-sd-title="{{ ev.room_name }} · {{ ev.created_at[:10] }}">上下文 / 成员</button>{% endif %}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" style="text-align:center" class="cl-muted">没有被剔除的超时</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% include '_footer.html' %}
+    <script>{{ ds_cards()|safe }}</script>
+    <script src="{{ url_for('static', filename='js/stc-detail.js') }}?v=9"></script>
+    <script src="{{ url_for('static', filename='js/score.js') }}?v=6"></script>
+</body>
+</html>

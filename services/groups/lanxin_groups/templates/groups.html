@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}客户群归属 · 门店与用户分群{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>客户群归属</h1>
+  </div>
+  <div class="ant-page-header-actions">
+    <a class="ant-btn {{ 'ant-btn-primary' if status == 'pending' }}" href="/groups?status=pending">待人工分配（{{ summary.groups_pending }}）</a>
+    <a class="ant-btn" href="/groups">查看全部（{{ summary.groups_total }}）</a>
+  </div>
+</header>
+
+<div class="mg-filter-card">
+  <form method="get" action="/groups" class="mg-filter-row">
+    <div class="mg-field mg-field-sel">
+      <label for="g-status">归属状态</label>
+      <select id="g-status" name="status" class="ant-select">
+        <option value="">全部状态</option>
+        <option value="pending" {{ 'selected' if status == 'pending' }}>待人工分配</option>
+        <option value="assigned" {{ 'selected' if status == 'assigned' }}>已归属</option>
+        <option value="non_store" {{ 'selected' if status == 'non_store' }}>非门店</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="g-region">售后区域</label>
+      <select id="g-region" name="region" class="ant-select">
+        <option value="">全部区域</option>
+        {% for r in standard_regions %}
+        <option value="{{ r }}" {{ 'selected' if region == r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mg-field mg-field-sel">
+      <label for="g-robot">机器人状态</label>
+      <select id="g-robot" name="robot" class="ant-select">
+        <option value="all" {{ 'selected' if robot == 'all' }}>全部群</option>
+        <option value="1" {{ 'selected' if robot == '1' }}>仅机器人群</option>
+        <option value="0" {{ 'selected' if robot == '0' }}>未入机器人</option>
+      </select>
+    </div>
+    <div class="mg-field mg-field-grow">
+      <label for="g-q">搜索</label>
+      <input id="g-q" type="text" name="q" class="ant-input" value="{{ q }}" placeholder="群名、VIN 或门店名称">
+    </div>
+    <div class="mg-filter-actions">
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+      <a href="/groups" class="ant-btn">重置</a>
+    </div>
+  </form>
+</div>
+
+{% if can_edit %}
+<form id="batch-form" method="post" action="/groups/batch-assign">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+  <div id="batch-bar" class="mg-batch-bar" hidden>
+    <strong>已选 <span id="batch-count">0</span> 个客户群</strong>
+    <div class="mg-combo mg-combo-batch" data-mg-combo data-mapped-status="assigned" data-pending-label="置回待分配" data-non-store-label="非门店">
+      <input type="hidden" name="target_code" value="">
+      <input type="hidden" id="batch-status" name="status" value="assigned">
+      <input type="text" class="ant-input mg-combo-input" value="" placeholder="搜索目标门店 / 编码 / 城市…" autocomplete="off" aria-label="批量选择目标门店">
+      <span class="mg-combo-tools">
+        <button type="button" class="mg-combo-clear" aria-label="清空选择" tabindex="-1"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <span class="mg-combo-arrow" aria-hidden="true"><svg class="ai" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
+      </span>
+    </div>
+    <input type="text" name="note" class="ant-input mg-batch-note" placeholder="备注（可选）">
+    <button type="submit" class="ant-btn ant-btn-primary">确认批量指派</button>
+  </div>
+</form>
+{% endif %}
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <div class="ant-card-head-left">
+      <h2 class="ant-card-title">客户群归属明细（共 {{ data.total }} 个，第 {{ data.page }} / {{ total_pages }} 页）</h2>
+    </div>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          {% if can_edit %}<th class="mg-col-chk"><label class="ant-check-hit"><input type="checkbox" id="chk-all" aria-label="全选当前页"></label></th>{% endif %}
+          <th data-card-title>客户群名称</th>
+          <th>原登记门店</th>
+          <th>关联车辆</th>
+          <th>最终归属门店</th>
+          {% if can_edit %}<th>单条调整</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in data.rows %}
+        {% set cands = g.evidence.get('candidates') or [] %}
+        {% set cand_items = [] %}{% for c in cands[:4] %}{% if c.code %}{% set _ = cand_items.append({'code': c.code}) %}{% endif %}{% endfor %}
+        <tr>
+          {% if can_edit %}
+          <td class="mg-col-chk"><label class="ant-check-hit"><input type="checkbox" class="grp-chk" name="room_ids" form="batch-form" value="{{ g.room_id }}" aria-label="选择 {{ g.group_name or '未命名客户群' }}"></label></td>
+          {% endif %}
+          <td class="mg-wrap">
+            <strong>{{ g.group_name or '未命名客户群' }}</strong>
+            <div class="mg-sub">
+              {% if g.in_robot %}<span class="ant-tag ant-tag-processing">机器人</span>{% endif %}
+              {% if g.owner_name %}群主：{{ g.owner_name }}{% endif %}
+              {% if g.member_count %} · {{ g.member_count }}人{% endif %}
+            </div>
+          </td>
+          <td class="mg-wrap">
+            {{ g.raw_store or '（空）' }}
+            {% if g.owner_dept %}<div class="mg-sub">{{ g.owner_dept }}</div>{% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if g.linked_vins %}
+              <div class="mg-mono">{{ g.linked_vins[0].vin[:6] }}…{{ g.linked_vins[0].vin[-4:] }}{% if g.linked_vins|length > 1 %} (+{{ g.linked_vins|length - 1 }}){% endif %}</div>
+              {% if g.series %}<div class="mg-sub">{{ g.series|join(' / ') }}</div>{% endif %}
+            {% else %}
+              <span class="mg-sub mg-sub-flat">无车辆关联</span>
+            {% endif %}
+          </td>
+          <td class="mg-wrap">
+            {% if g.target_code %}
+              <strong>{{ g.target_name | nobreak_tail }}</strong>
+              <div class="mg-sub"><span class="ant-tag ant-tag-geekblue">{{ g.target_region }}</span> <span class="mg-mono">{{ g.target_code }}</span></div>
+            {% elif g.status == 'non_store' %}
+              <span class="ant-tag ant-tag-default">非门店</span>
+            {% else %}
+              <span class="ant-tag ant-tag-warning">待人工分配</span>
+            {% endif %}
+          </td>
+          {% if can_edit %}
+          <td data-cards-full>
+            {% set cur_label = (g.target_region ~ ' · ' ~ g.target_name) if g.target_code else ('非门店' if g.status == 'non_store' else '') %}
+            {% set cur_val = g.target_code if g.target_code else ('__non_store__' if g.status == 'non_store' else '') %}
+            <form method="post" action="/groups/assign" class="mg-inline-assign">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="room_id" value="{{ g.room_id }}">
+              <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+              <div class="mg-combo" data-mg-combo data-mapped-status="assigned" data-pending-label="保持待分配" data-non-store-label="非门店" data-candidates='{{ cand_items|tojson }}'>
+                <input type="hidden" name="target_code" value="{{ cur_val }}">
+                <input type="hidden" name="status" value="{{ g.status }}">
+                <input type="text" class="ant-input mg-combo-input" value="{{ cur_label }}" placeholder="搜索目标门店 / 编码 / 城市…" autocomplete="off" aria-label="指派客户群门店">
+                <span class="mg-combo-tools">
+                  <button type="button" class="mg-combo-clear" aria-label="清空选择" tabindex="-1"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button>
+                  <span class="mg-combo-arrow" aria-hidden="true"><svg class="ai" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
+                </span>
+              </div>
+              <button type="submit" class="ant-btn ant-btn-primary">保存</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ 6 if can_edit else 4 }}" class="mg-empty-cell">暂无匹配客户群</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_pages > 1 %}
+  <div class="mg-pager">
+    <span>共 {{ data.total }} 条 · 第 {{ data.page }} / {{ total_pages }} 页</span>
+    <div class="mg-pager-btns">
+      {% if data.page > 1 %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/groups?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page - 1 }}"><svg class="ai" aria-hidden="true"><use href="#i-left"/></svg>上一页</a>
+      {% endif %}
+      {% if data.page < total_pages %}
+      <a class="ant-btn ant-btn-sm" data-ds-link="off" href="/groups?{{ qs_base }}{{ '&' if qs_base }}page={{ data.page + 1 }}">下一页<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if can_edit %}
+<script id="mg-active-stores-json" type="application/json">{{ active_stores|tojson }}</script>
+{% endif %}
+{% endblock %}
+{% block tail %}
+<script>
+(function () {
+  var allChk = document.getElementById('chk-all');
+  var bar = document.getElementById('batch-bar');
+  var cntEl = document.getElementById('batch-count');
+  if (!allChk || !bar) return;
+  function refresh() {
+    var checked = document.querySelectorAll('.grp-chk:checked').length;
+    cntEl.textContent = checked;
+    bar.hidden = checked === 0;
+  }
+  allChk.addEventListener('change', function () {
+    document.querySelectorAll('.grp-chk').forEach(function (c) { c.checked = allChk.checked; });
+    refresh();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.classList && e.target.classList.contains('grp-chk')) refresh();
+  });
+})();
+</script>
+{% endblock %}

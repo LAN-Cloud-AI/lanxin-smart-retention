@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>统计判定规则 · 企业微信管理</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/icon-180.png') }}">
+    <meta name="theme-color" content="#ffffff">
+    <style>{{ ds_css()|safe }}</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/antd-feedback.css') }}?v=4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-rules.css') }}?v=10">
+</head>
+<body>
+    {{ ds_sprite()|safe }}
+    <header class="ant-header"><div class="in">
+        <a class="brand" href="/"><img class="brand-logo" src="{{ url_for('static', filename='brand/logo-blue.png') }}" srcset="{{ url_for('static', filename='brand/logo-blue@2x.png') }} 2x" alt="兰芯云朵" height="28">企业微信管理</a>
+        {% include '_nav.html' %}
+        <span class="cl-meta">统计口径管理</span>
+    </div></header>
+    <div class="container">
+        <header class="ant-page-header" data-ds-back="/timeout" data-ds-back-label="超时提醒">
+            <div class="ant-page-header-heading">
+                <h1>统计判定规则</h1>
+            </div>
+            {% if can_edit_rules is not defined or can_edit_rules %}
+            <div class="ant-page-header-actions rules-actions">
+                <button type="button" class="ant-btn ant-btn-primary" id="btn-new"><svg class="ai" aria-hidden="true"><use href="#i-plus"/></svg><span data-btn-label>新建规则</span></button>
+            </div>
+            {% endif %}
+        </header>
+
+        <div class="stat-block job-block" id="job-block" hidden>
+            <div class="job-head"><span id="job-phase">计算中</span><span class="cl-muted" id="job-count"></span></div>
+            <div class="ant-progress ant-progress-line ant-progress-status-active ant-progress-show-info" id="job-bar">
+                <div class="ant-progress-outer"><div class="ant-progress-inner"><div class="ant-progress-bg" id="job-bg" style="width:0%"></div></div></div>
+                <span class="ant-progress-text" id="job-text">0%</span>
+            </div>
+        </div>
+
+        <div class="stat-block">
+            <div class="table-head"><h2>统计判定规则列表</h2><span class="cl-muted" id="archive-info"></span></div>
+            <div class="store-table-wrapper">
+                <table class="store-table rules-table" id="rules-table" data-ds-primary data-can-edit="{{ '1' if (can_edit_rules is not defined or can_edit_rules) else '0' }}">
+                    <thead><tr><th data-card-title>规则名称</th><th>超时</th><th>生效星期</th><th>时段</th><th>生效日期</th><th>状态</th><th>KPI</th><th>操作</th></tr></thead>
+                    <tbody><tr><td colspan="8" class="cl-muted" style="text-align:center">加载中</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stat-block" id="last-run-block" hidden>
+            <div class="table-head"><h2>最近一次计算</h2></div>
+            <div class="summary-cards" id="last-run"></div>
+        </div>
+    </div>
+
+    {% if can_edit_rules is not defined or can_edit_rules %}
+    <div class="rule-mask" id="rule-mask" hidden></div>
+    <div class="rule-modal" id="rule-modal" role="dialog" aria-modal="true" aria-labelledby="rule-title" hidden>
+        <div class="rule-modal-head"><h2 id="rule-title">新建规则</h2><button type="button" class="rule-x ds-close" id="rule-x" aria-label="关闭"><svg class="ai" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <form id="rule-form" class="rule-form" novalidate>
+            <div class="rule-form-body">
+                <label>规则名称<input name="name" maxlength="60" required placeholder="如 30 分钟未回复预警"></label>
+                <label>超时分钟<input name="minutes" type="number" min="1" max="240" required></label>
+                <fieldset><legend>生效星期</legend><div class="day-pills" id="day-pills">
+                    {% for d, t in [(1,'一'),(2,'二'),(3,'三'),(4,'四'),(5,'五'),(6,'六'),(7,'日')] %}<label class="day-pill"><input type="checkbox" name="days" value="{{ d }}"><span>周{{ t }}</span></label>{% endfor %}
+                </div></fieldset>
+                <div class="rule-row2">
+                    <label>开始时间<input name="start" type="time" required></label>
+                    <label>结束时间<input name="end" type="time" required></label>
+                </div>
+                <label>生效日期<input name="effective_from" type="date" required></label>
+                <label class="ant-checkbox rule-check"><input type="checkbox" name="enabled" checked><span>启用</span></label>
+                <label class="ant-checkbox rule-check"><input type="checkbox" name="counts_for_kpi" checked><span>计入 KPI / 评分</span></label>
+                <label>备注<input name="note" maxlength="200" placeholder="可选"></label>
+                <p class="error-msg" id="rule-error" hidden></p>
+            </div>
+            <div class="rule-modal-foot">
+                <button type="button" class="ant-btn" id="rule-cancel">取消</button>
+                <button type="submit" class="ant-btn ant-btn-primary" id="rule-save"><span data-btn-label>保存并重算</span></button>
+            </div>
+        </form>
+    </div>
+    <div class="ant-modal-mask kpi-confirm-mask" id="kpi-confirm-mask" hidden></div>
+    <div class="ant-modal ant-modal-confirm kpi-confirm" id="kpi-confirm" role="dialog" aria-modal="true" aria-labelledby="kpi-confirm-title" hidden>
+        <div class="ant-modal-content">
+            <div class="ant-modal-body">
+                <div class="ant-modal-confirm-title" id="kpi-confirm-title">确认计入 KPI / 评分？</div>
+                <div class="ant-modal-confirm-content">KPI 只统计 30 分钟规则，勾选后此规则将计入评分。</div>
+            </div>
+            <div class="ant-modal-confirm-btns">
+                <button type="button" class="ant-btn" id="kpi-confirm-cancel">取消</button>
+                <button type="button" class="ant-btn ant-btn-primary" id="kpi-confirm-ok">确定</button>
+            </div>
+        </div>
+    </div>
+    <div class="ant-modal-mask delete-confirm-mask" id="delete-confirm-mask" hidden></div>
+    <div class="ant-modal ant-modal-confirm delete-confirm" id="delete-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title" hidden>
+        <div class="ant-modal-content">
+            <div class="ant-modal-body">
+                <div class="ant-modal-confirm-title" id="delete-confirm-title">确认删除规则？</div>
+                <div class="ant-modal-confirm-content" id="delete-confirm-content">删除后将移除该规则及其历史版本，并自动重算统计数据。</div>
+            </div>
+            <div class="ant-modal-confirm-btns">
+                <button type="button" class="ant-btn" id="delete-confirm-cancel">取消</button>
+                <button type="button" class="ant-btn ant-btn-danger-filled" id="delete-confirm-ok"><span data-btn-label>确认删除</span></button>
+            </div>
+        </div>
+    </div>
+    <div class="ant-modal-mask delete-confirm-mask" id="toggle-confirm-mask" hidden></div>
+    <div class="ant-modal ant-modal-confirm delete-confirm" id="toggle-confirm" role="dialog" aria-modal="true" aria-labelledby="toggle-confirm-title" hidden>
+        <div class="ant-modal-content">
+            <div class="ant-modal-body">
+                <div class="ant-modal-confirm-title" id="toggle-confirm-title">确认停用规则？</div>
+                <div class="ant-modal-confirm-content" id="toggle-confirm-content">停用后自今日起该规则不再计入新超时，并自动重算受影响日期的统计数据。</div>
+            </div>
+            <div class="ant-modal-confirm-btns">
+                <button type="button" class="ant-btn" id="toggle-confirm-cancel">取消</button>
+                <button type="button" class="ant-btn ant-btn-danger-filled" id="toggle-confirm-ok"><span data-btn-label>确认停用</span></button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% include '_footer.html' %}
+    <script src="{{ url_for('static', filename='js/antd-feedback.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='js/admin-rules.js') }}?v=14"></script>
+    <script>{{ ds_cards()|safe }}</script>
+</body>
+</html>

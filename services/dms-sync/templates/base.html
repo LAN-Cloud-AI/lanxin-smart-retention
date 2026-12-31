@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>{% block title %}DMS 数据同步控制台{% endblock %}</title>
+  <link rel="icon" href="/static/brand/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/brand/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
+  <meta name="theme-color" content="#ffffff">
+  <style>{{ ds_css()|safe }}</style>
+  <style>
+    :root {
+      --orange: var(--color-status-yellow-text);
+      --turquoise: var(--color-state-success-text);
+      --card-bg: var(--color-background-primary-default);
+    }
+    .nav { position: sticky; top: 0; z-index: var(--ant-z-topbar); border-bottom-color: var(--color-separator-border); background: var(--color-background-primary-default); }
+    .nav h1 { font: var(--type-headline); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; margin: 0; }
+    .nav .brand-logo { height: 28px; width: auto; display: block; }
+    @media (max-width: 860px) {
+      .nav h1 { font-size: 16px; gap: 6px; min-width: 0; }
+      .nav .brand-logo { height: 22px; }
+      .nav h1 .nav-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .nav .menu a {
+        width: 100%;
+        min-height: 44px;
+        height: auto;
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+      body:has(.nav.open) { overflow: hidden; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .stat { padding: 16px; }
+    .stat .num { font: var(--type-title-1); }
+    .stat .label { font: var(--type-body-2); }
+    .field { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .field label { font-size: 14px; min-width: 72px; color: var(--text); }
+    .field input[type="number"] {
+      padding: 7px 12px; height: 36px; line-height: 20px; border: 1px solid var(--color-border-button-default);
+      border-radius: var(--radius-2lg); font: var(--type-body); background: var(--card-bg);
+    }
+    .field input[type="file"], .actions input[type="file"] {
+      padding: 5px 10px; height: 36px; line-height: 1.4; border: 1px solid var(--color-border-button-default);
+      border-radius: var(--radius-2lg); font: var(--type-body); background: var(--card-bg);
+    }
+    .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; min-height: 36px; cursor: pointer; white-space: normal; }
+    .check input { width: 16px; height: 16px; margin: 0; vertical-align: middle; flex: none; accent-color: var(--color-accent-600); }
+    .muted { color: var(--gray); font-size: 13px; }
+    .badge-red { background: var(--color-status-rose-background); color: var(--color-status-rose-text); }
+    .badge-green { background: var(--color-status-lime-background); color: var(--color-status-lime-text); }
+    .badge-orange { background: var(--color-status-yellow-background); color: var(--color-status-yellow-text); }
+    th, td { padding: 8px 10px; vertical-align: middle; }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 12px; }
+    .actions:last-child { margin-bottom: 0; }
+    pre.log {
+      background: var(--color-background-secondary-default); color: var(--color-text-primary);
+      padding: 12px; border: 1px solid var(--color-separator-border); border-radius: var(--radius-xl);
+      overflow: auto; max-height: 360px; font: var(--text-caption-1)/1.5 var(--font-mono);
+    }
+    .log-wrap { --boardui-scroll-surface: var(--color-background-secondary-default); margin-top: 12px; }
+    code { font: var(--text-caption-1) var(--font-mono); background: var(--color-background-secondary-default); padding: 2px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    input, select { max-width: 100%; min-width: 0; }
+    .field .check { flex: 1 1 220px; min-width: 0; }
+    .check input { flex: none; }
+    @media (max-width: 768px) {
+      .btn, .field input:not([type="checkbox"]) { min-height: 44px; }
+      .actions > input[type="file"] { width: 100%; }
+    }
+    footer { text-align: center; padding: 16px; color: var(--gray); font-size: 13px; }
+    a.link { color: var(--color-button-ghost-foreground); text-decoration: none; font: var(--type-body-2); }
+    a.link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  {{ ds_sprite()|safe }}
+  <header class="nav topbar" id="topbar"><div class="in">
+    <h1><img class="brand-logo" src="/static/brand/logo-blue.png" srcset="/static/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28"><span class="nav-title-text">DMS 数据同步控制台</span></h1>
+    <nav class="menu ds-nav" id="mainmenu" aria-label="主导航">
+      <a href="/" class="{{ 'cur' if request.path == '/' }}" {% if request.path == '/' %}aria-current="page"{% endif %}>控制台</a>
+      <a href="/contacts" class="{{ 'cur' if request.path.startswith('/contacts') }}" {% if request.path.startswith('/contacts') %}aria-current="page"{% endif %}>联系人</a>
+      {% if can_view_config %}<a href="/notifications" class="{{ 'cur' if request.path.startswith('/notifications') }}" {% if request.path.startswith('/notifications') %}aria-current="page"{% endif %}>通知管理</a>{% endif %}
+    </nav>
+  </div></header>
+  <div class="container"{% if request.path != '/' %} data-ds-back="/" data-ds-back-label="首页"{% endif %}>
+    {% block content %}{% endblock %}
+  </div>
+  <footer>兰芯智能保客 · 兰芯云朵（LAN Cloud AI）开源出品</footer>
+  <script>{{ ds_cards()|safe }}</script>
+  <script>{{ ds_feedback()|safe }}</script>
+</body>
+</html>

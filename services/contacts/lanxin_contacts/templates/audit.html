@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}变更记录 — 兰芯联络人{% endblock %}
+{% block content %}
+<header class="ant-page-header" data-ds-back="/" data-ds-back-label="门店通讯录">
+  <div class="ant-page-header-heading">
+    <h1>变更记录</h1>
+  </div>
+</header>
+
+<div class="mc-filter-card">
+  <form method="get" action="/audit" class="ds-collapse ds-filter" data-ds-title="筛选日志">
+    <div class="mc-filter-row">
+      <div class="mc-filter-field mc-filter-grow">
+        <label for="a-code">店代码</label>
+        <input class="ant-input" id="a-code" name="store_code" value="{{ filters.store_code }}" placeholder="例如 YC-SH01">
+      </div>
+      <div class="mc-filter-field mc-filter-select" style="flex-basis:168px;">
+        <label for="a-action">动作类型</label>
+        <select class="ant-select" id="a-action" name="action">
+          <option value="">全部动作</option>
+          {% for k, label in ACTION_LABEL.items() %}
+          <option value="{{ k }}" {{ 'selected' if filters.action == k }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mc-filter-field mc-filter-grow">
+        <label for="a-actor">操作人</label>
+        <input class="ant-input" id="a-actor" name="actor" value="{{ filters.actor }}" placeholder="操作人姓名">
+      </div>
+      <div class="mc-filter-actions">
+        <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
+        <a class="ant-btn" href="/audit" data-ds-link="off">重置</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="ant-card ant-card-table">
+  <div class="ant-card-head"><h2 class="ant-card-head-title">最近变更 <span class="ant-card-head-sub">{{ logs | length }} 条</span></h2></div>
+  <div class="ant-card-body">
+    <div class="tw ant-table-wrap">
+      <table class="mc-table-compact" data-ds-primary>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>操作人</th>
+            <th>角色</th>
+            <th>动作</th>
+            <th>门店</th>
+            <th data-card-title>变更摘要</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lg in logs %}
+          <tr>
+            <td data-label="时间" class="mc-phone">{{ lg.ts }}</td>
+            <td data-label="操作人">{{ lg.actor | format_actor }}</td>
+            <td data-label="角色">{{ ROLE_LABEL.get(lg.actor_role, lg.actor_role or '—') }}</td>
+            <td data-label="动作"><span class="ant-tag ant-tag-{{ ACTION_TONE.get(lg.action, 'default') }}">{{ ACTION_LABEL.get(lg.action, lg.action) }}</span></td>
+            <td data-label="门店">
+              {% if lg.store_code %}
+              <a href="/stores/{{ lg.store_code }}">{{ lg.store_code }} {{ lg.store_name }}</a>
+              {% else %}—{% endif %}
+            </td>
+            <td data-label="变更摘要" class="mc-audit-summary">{{ lg.summary | format_audit_summary }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted" style="text-align:center; padding:24px 0;">暂无变更记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

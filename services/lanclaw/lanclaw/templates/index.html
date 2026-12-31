@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}统计总览 · LanClaw 云爪通知中心{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>全系统通知与待办统计总览</h1>
+  </div>
+  <div class="ant-page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="ant-btn" href="{{ export_url }}" download><svg class="ai" aria-hidden="true"><use href="#i-file-excel"/></svg>导出统计报表</a>
+    <a class="ant-btn ant-btn-primary" href="/logs"><svg class="ai" aria-hidden="true"><use href="#i-unordered-list"/></svg>检索通知日志</a>
+  </div>
+</header>
+
+<section class="hc-filter-card ds-filter" aria-label="统计筛选">
+  <form method="get" action="/" class="hc-filter-row">
+    <div class="hc-field hc-field-sel">
+      <label for="f-system">业务系统</label>
+      <select id="f-system" name="system" class="ant-select">
+        <option value="">全部业务系统</option>
+        {% for sys in systems_catalog %}
+        <option value="{{ sys.id }}" {% if system_filter == sys.id %}selected{% endif %}>{{ sys.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="hc-field hc-field-date">
+      <label for="f-from">开始日期</label>
+      <input id="f-from" type="date" name="date_from" class="ant-input" value="{{ stats.date_from }}">
+    </div>
+    <div class="hc-field hc-field-date">
+      <label for="f-to">结束日期</label>
+      <input id="f-to" type="date" name="date_to" class="ant-input" value="{{ stats.date_to }}">
+    </div>
+    <div class="hc-filter-actions">
+      <a class="ant-btn" href="/?range=today{% if system_filter %}&system={{ system_filter }}{% endif %}">今日</a>
+      <a class="ant-btn" href="/?range=7d{% if system_filter %}&system={{ system_filter }}{% endif %}">近 7 天</a>
+      <a class="ant-btn" href="/?range=30d{% if system_filter %}&system={{ system_filter }}{% endif %}">近 30 天</a>
+      <button type="submit" class="ant-btn ant-btn-primary"><svg class="ai" aria-hidden="true"><use href="#i-filter"/></svg>筛选</button>
+      <a class="ant-btn" href="/">重置</a>
+    </div>
+  </form>
+</section>
+
+<section class="hc-kpi-grid" aria-label="核心指标">
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">今日通知触达人数</div>
+    <div class="hc-kpi-val is-blue">{{ stats.today.notify_people }}</div>
+    <div class="hc-kpi-sub">今日共发送 {{ stats.today.notify_count }} 条通知</div>
+  </div>
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">今日待办下发人数</div>
+    <div class="hc-kpi-val is-amber">{{ stats.today.todo_people }}</div>
+    <div class="hc-kpi-sub">今日共下发 {{ stats.today.todo_count }} 条待办</div>
+  </div>
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">区间通知触达人数</div>
+    <div class="hc-kpi-val">{{ stats.range.notify_people }}</div>
+    <div class="hc-kpi-sub">累计 {{ stats.range.notify_count }} 条飞书通知</div>
+  </div>
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">区间待办下发人数</div>
+    <div class="hc-kpi-val">{{ stats.range.todo_people }}</div>
+    <div class="hc-kpi-sub">累计 {{ stats.range.todo_count }} 条飞书待办</div>
+  </div>
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">待办自动闭环数</div>
+    <div class="hc-kpi-val is-green">{{ stats.range.todo_completed }}</div>
+  </div>
+  <div class="hc-kpi-card">
+    <div class="hc-kpi-label">区间投递成功率</div>
+    <div class="hc-kpi-val is-green">{{ stats.range.success_rate }}</div>
+    <div class="hc-kpi-sub">失败 {{ stats.range.failed_total }} 条</div>
+  </div>
+</section>
+
+<section class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title">每日 × 各系统通知与待办统计明细<span class="hc-pill hc-pill-muted">{{ stats.daily_system_rows|length }} 项</span></h2>
+  </div>
+  {% if stats.daily_system_rows %}
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>日期</th>
+          <th>业务系统</th>
+          <th class="hc-num">通知人数（去重）</th>
+          <th class="hc-num">通知条数</th>
+          <th class="hc-num">待办人数（去重）</th>
+          <th class="hc-num">待办条数</th>
+          <th class="hc-num">待办闭环数</th>
+          <th class="hc-num">失败条数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stats.daily_system_rows %}
+        <tr>
+          <td data-label="日期">{{ row.log_date }}</td>
+          <td data-label="业务系统"><strong>{{ row.system_name }}</strong></td>
+          <td data-label="通知人数（去重）" class="hc-num"><span class="hc-pill hc-pill-notify">{{ row.notify_people }} 人</span></td>
+          <td data-label="通知条数" class="hc-num">{{ row.notify_count }}</td>
+          <td data-label="待办人数（去重）" class="hc-num"><span class="hc-pill hc-pill-todo">{{ row.todo_people }} 人</span></td>
+          <td data-label="待办条数" class="hc-num">{{ row.todo_count }}</td>
+          <td data-label="待办闭环数" class="hc-num">{{ row.todo_completed }}</td>
+          <td data-label="失败条数" class="hc-num">
+            {% if row.failed_count > 0 %}
+            <span class="hc-pill hc-pill-fail">{{ row.failed_count }}</span>
+            {% else %}0{% endif %}
+          </td>
+          <td data-label="操作">
+            <a class="ant-btn ant-btn-sm" href="/logs?system={{ row.system_id }}&date_from={{ row.log_date }}&date_to={{ row.log_date }}">查看当日日志</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="ant-card-body">
+    <div class="ant-empty">
+      <div class="ant-empty-title">所选时间范围内暂无记录</div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="ant-card ant-card-table">
+  <div class="ant-card-head">
+    <h2 class="ant-card-title">各业务系统累计统计与通知配置入口</h2>
+  </div>
+  <div class="ant-table-wrap">
+    <table class="ant-table" data-ds-primary>
+      <thead>
+        <tr>
+          <th data-card-title>业务系统</th>
+          <th class="hc-num">启用规则</th>
+          <th class="hc-num">通知人数（去重）</th>
+          <th class="hc-num">通知条数</th>
+          <th class="hc-num">待办人数（去重）</th>
+          <th class="hc-num">待办条数</th>
+          <th>最近发送时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sys in stats.system_totals %}
+        <tr>
+          <td data-label="业务系统"><strong>{{ sys.system_name }}</strong></td>
+          <td data-label="启用规则" class="hc-num">{{ sys.enabled_rules }} / {{ sys.total_rules }}</td>
+          <td data-label="通知人数（去重）" class="hc-num">{{ sys.notify_people }} 人</td>
+          <td data-label="通知条数" class="hc-num">{{ sys.notify_count }}</td>
+          <td data-label="待办人数（去重）" class="hc-num">{{ sys.todo_people }} 人</td>
+          <td data-label="待办条数" class="hc-num">{{ sys.todo_count }}</td>
+          <td data-label="最近发送时间">{{ sys.last_sent_at }}</td>
+          <td data-label="操作">
+            <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
+              <a class="ant-btn ant-btn-sm" href="/logs?system={{ sys.system_id }}">系统日志</a>
+              <a class="ant-btn ant-btn-sm" href="/systems/jump/{{ sys.system_id }}" target="_blank" rel="noopener">通知管理</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ant-card">
+  <div class="ant-card-body">
+    <div class="ds-collapse" data-ds-title="每日全系统汇总趋势">
+      {% if stats.daily_totals %}
+      <div class="ant-table-wrap">
+        <table class="ant-table">
+          <thead>
+            <tr>
+              <th data-card-title>日期</th>
+              <th class="hc-num">活跃系统数</th>
+              <th class="hc-num">全系统通知人数</th>
+              <th class="hc-num">通知总条数</th>
+              <th class="hc-num">全系统待办人数</th>
+              <th class="hc-num">待办总条数</th>
+              <th class="hc-num">失败条数</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in stats.daily_totals %}
+            <tr>
+              <td data-label="日期">{{ d.log_date }}</td>
+              <td data-label="活跃系统数" class="hc-num">{{ d.active_systems }}</td>
+              <td data-label="全系统通知人数" class="hc-num">{{ d.notify_people }} 人</td>
+              <td data-label="通知总条数" class="hc-num">{{ d.notify_count }}</td>
+              <td data-label="全系统待办人数" class="hc-num">{{ d.todo_people }} 人</td>
+              <td data-label="待办总条数" class="hc-num">{{ d.todo_count }}</td>
+              <td data-label="失败条数" class="hc-num">{{ d.failed_count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="ant-empty"><div class="ant-empty-desc">暂无按日汇总数据</div></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

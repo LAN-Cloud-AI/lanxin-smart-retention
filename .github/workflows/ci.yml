@@ -1,0 +1,25 @@
+name: CI · Desensitization Gate & Core Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flask fastapi uvicorn starlette httpx pydantic pyjwt cryptography openpyxl pandas requests python-dotenv pillow pytest mcp
+          pip install --no-deps -e packages/lanxin-brand -e packages/lanxin-auth -e services/mcp
+      - name: Run zero-leak & UI compliance gate
+        run: python scripts/verify_desensitization.py --strict
+      - name: Run core auth & MCP tests
+        run: pytest -q packages/lanxin-auth/tests/test_roles_phase1.py services/mcp/tests/test_policy.py services/mcp/tests/test_masking.py

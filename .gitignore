@@ -1,0 +1,41 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Local runtime & secrets
+.env
+.env.*
+!.env.example
+.runtime/
+logs/
+pids/
+*.lock
+*.local.json
+config/services.local.json
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+node_modules/
+
+# Temporary uploads & dynamic runtime scratch
+apps/nss/data/uploads/
+apps/wecom/input_file/
+services/dms-sync/download/
+apps/accident/output/
+apps/vip/download/
+apps/vip/recordings/
+
+# Large deterministic SQLite DBs (>10MB, rebuilt in <2s by scripts/seed_oem_demo.py --if-missing on ./start_demo.sh)
+services/groups/data/groups.sqlite3
+services/dms-sync/data/reportdb.sqlite3

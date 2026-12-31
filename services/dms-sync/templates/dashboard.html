@@ -1,0 +1,580 @@
+{% extends "base.html" %}
+{% block title %}控制台 — DMS 数据同步控制台{% endblock %}
+{% block content %}
+<header class="ant-page-header">
+  <div class="ant-page-header-heading">
+    <h1>DMS 数据同步总览</h1>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="stat">
+    <div class="num" id="browser-status" style="color:{{ 'var(--orange)' if keepalive_info.need_login else ('var(--turquoise)' if browser_ok else 'var(--red)') }};">
+      {{ '需重新登录' if keepalive_info.need_login else ('在线' if browser_ok else '离线') }}
+    </div>
+    <div class="label">DMS 登录会话</div>
+  </div>
+  <div class="stat">
+    <div class="num" id="keepalive-status" style="color:{{ 'var(--orange)' if keepalive_info.need_login else ('var(--turquoise)' if keepalive_info.running else 'var(--red)') }};">
+      {{ '需重新登录' if keepalive_info.need_login else ('已开启' if keepalive_info.running else '未开启') }}
+    </div>
+    <div class="label" id="keepalive-detail">
+      {% if keepalive_info.need_login %}请重新完成 DMS 登录{% elif keepalive_info.running and keepalive_info.next_refresh_at_epoch %}下次保活检测 {{ keepalive_info.seconds_left }} 秒{% else %}会话保活{% endif %}
+    </div>
+  </div>
+  <div class="stat">
+    <div class="num" id="pipeline-status">空闲</div>
+    <div class="label">同步任务</div>
+  </div>
+  <div class="stat">
+    <div class="num" id="notify-status" style="color:{{ 'var(--turquoise)' if notify_feishu else 'var(--gray)' }};">
+      {{ '开启' if notify_feishu else '关闭' }}
+    </div>
+    <div class="label" id="notify-detail">
+      {% if can_view_config %}<a class="link" href="/notifications">日报飞书推送{% if notify_feishu and notify_summary %} · {{ notify_summary.sync_completed_mode_label }}{% endif %}</a>{% else %}日报飞书推送{% if notify_feishu and notify_summary %} · {{ notify_summary.sync_completed_mode_label }}{% endif %}{% endif %}
+    </div>
+  </div>
+  <div class="stat">
+    <div class="num" id="period-status">{{ year }} Q{{ quarter }}</div>
+    <div class="label">服务报表周期</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>业务数据目录</h2>
+  <div class="actions">
+    {% if can_edit %}
+    <button class="btn btn-outline" id="btn-open-owner-import" type="button" onclick="openOwnerImportModal()"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>导入本地表格</button>
+    {% endif %}
+    <a class="btn btn-outline" id="link-stores-archive" href="{{ stores_archive_url }}" target="_blank" rel="noopener" data-ds-link="off">门店档案底表</a>
+  </div>
+  <div class="tw ant-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-card-title>业务数据集</th>
+          <th>自动同步周期</th>
+          <th>状态</th>
+          <th>最新自动同步时间</th>
+          <th>记录规模</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="catalog-tbody">
+        {% for item in catalog_items %}
+        <tr>
+          <td><strong>{{ item.label }}</strong></td>
+          <td><span class="muted">{{ item.schedule_hint or '每日' }}</span></td>
+          <td>
+            <span class="badge {{ 'badge-green' if item.ready else 'badge-orange' }}">
+              {{ '就绪' if item.ready else '待同步' }}
+            </span>
+          </td>
+          <td>{{ item.synced_at or '—' }}</td>
+          <td>
+            {% if item.record_count is not none %}{{ item.record_count }} 条{% elif item.size_bytes %}{{ (item.size_bytes / 1024)|round(1) }} KB{% else %}—{% endif %}
+          </td>
+          <td>
+            {% set _has_act = item.has_xlsx or (item.archive_links and item.archive_links|length > 0) %}
+            {% if item.has_xlsx %}
+            <a class="link" href="/api/v1/datasets/{{ item.id }}/xlsx" download>下载表格</a>
+            {% endif %}
+            {% for al in item.archive_links or [] %}
+            {% if item.has_xlsx or not loop.first %}　{% endif %}<a class="link" href="{{ al.url }}" target="_blank" rel="noopener" data-ds-link="off">{{ al.label }}</a>
+            {% endfor %}
+            {% if not _has_act %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_edit %}
+<div class="nr-modal-backdrop" id="owner-import-backdrop" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.45);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeOwnerImportModal()">
+  <div role="dialog" aria-modal="true" aria-labelledby="owner-import-title" style="background:#fff;border-radius:10px;width:100%;max-width:520px;box-shadow:0 20px 50px rgba(15,23,42,.22);overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #eef0f3;">
+      <strong id="owner-import-title" style="font-size:16px;">导入车主与车辆表格</strong>
+      <button type="button" onclick="closeOwnerImportModal()" style="border:none;background:none;font-size:20px;line-height:1;cursor:pointer;color:#64748b;" aria-label="关闭">&times;</button>
+    </div>
+    <div style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+      <div class="field" style="margin:0;">
+        <label for="imp-vehicle-files">车辆档案（.xlsx）</label>
+        <input class="ant-input" id="imp-vehicle-files" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      </div>
+      <div class="field" style="margin:0;">
+        <label for="imp-customer-info">客户信息（.xlsx）</label>
+        <input class="ant-input" id="imp-customer-info" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      </div>
+      <div class="field" style="margin:0;">
+        <label for="imp-customer-vehicles">客户车辆关系（.xlsx）</label>
+        <input class="ant-input" id="imp-customer-vehicles" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #eef0f3;background:#fafafa;">
+      <button type="button" class="btn btn-outline" onclick="closeOwnerImportModal()">取消</button>
+      <button type="button" class="btn btn-primary" id="btn-submit-owner-import" onclick="submitOwnerImport()">确认导入</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>区域日报配置</h2>
+  <div class="field">
+    <label for="year">年份</label>
+    <input class="ant-input" id="year" type="number" value="{{ year }}" min="2020" max="2100" {% if not can_edit %}disabled{% endif %} />
+  </div>
+  <div class="field">
+    <label for="quarter">季度</label>
+    <select id="quarter" class="ant-select" {% if not can_edit %}disabled{% endif %}>
+      {% for q in [1,2,3,4] %}
+      <option value="{{ q }}" {% if q == quarter %}selected{% endif %}>Q{{ q }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>推送规则</label>
+    <span class="muted" id="notifyFeishuText" style="flex:1 1 220px;">{% if notify_feishu %}已启用（遵循「通知管理」{{ notify_summary.sync_completed_mode_label if notify_summary else '规则' }}，全国收件人 {{ notify_summary.national_count if notify_summary else 0 }} 人）{% else %}日报推送已在「通知管理」中停用，如需推送请先在通知管理中启用{% endif %}</span>
+    {% if can_view_config %}<a class="link" href="/notifications">前往通知管理</a>{% endif %}
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+    <button class="btn btn-primary" id="btn-save" type="button" onclick="saveSettings()"><svg class="ai" aria-hidden="true"><use href="#i-save"/></svg>保存周期配置</button>
+    {% endif %}
+    <a class="btn btn-outline" href="/api/report/latest" download id="latestReportLink" {% if not latest_report %}style="display:none"{% endif %}><svg class="ai" aria-hidden="true"><use href="#i-download"/></svg>下载日报</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>DMS 登录会话管理</h2>
+  <div id="browser-detail" style="margin-bottom:12px;">
+    {% if browser %}
+    <p class="muted" style="margin:0;">
+      会话状态：<span class="badge {{ 'badge-orange' if keepalive_info.need_login else ('badge-green' if browser_ok else 'badge-red') }}" id="browser-badge">{{ browser_label }}</span>
+      {% if browser.startedAt %}　启动时间：{{ browser.startedAt }}{% endif %}
+    </p>
+    {% else %}
+    <p class="muted" style="margin:0;">尚未建立 DMS 登录会话，请选择登录方式并启动登录。</p>
+    {% endif %}
+  </div>
+  {% if can_edit %}
+  <div class="actions">
+    <label for="browser-select" style="font-size:14px;">登录方式</label>
+    <select id="browser-select" class="ant-select">
+      {% for b in available_browsers %}
+      {% if b.available %}
+      <option value="{{ b.name }}" {% if b.default %}selected{% endif %}>{{ b.label }}（可用）</option>
+      {% else %}
+      <option value="{{ b.name }}" disabled>{{ b.label }}（未安装）</option>
+      {% endif %}
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" id="btn-browser-launch" type="button" onclick="launchBrowser()"><svg class="ai" aria-hidden="true"><use href="#i-play-circle"/></svg>启动登录</button>
+    {% if browser %}
+    <button class="btn btn-outline" id="btn-browser-disconnect" type="button" onclick="disconnectBrowser()"><svg class="ai" aria-hidden="true"><use href="#i-logout"/></svg>断开连接</button>
+    {% endif %}
+  </div>
+  {% endif %}
+  <p class="muted" id="browser-hint">
+    {% if keepalive_info.need_login %}DMS 会话已失效，请在登录窗口重新完成登录。{% elif browser_ok %}登录会话在线，可正常执行数据同步。{% else %}点击「启动登录」后完成 DMS 登录。{% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <h2>DMS 登录状态记录</h2>
+  <p style="font-size:14px; margin-bottom:8px;">
+    当前：<strong id="session-monitor-status">—</strong>
+    　今日退出：<strong id="session-monitor-count">0</strong>
+    　最近变化：<span id="session-monitor-changed">—</span>
+  </p>
+  <div class="ds-collapse" data-ds-title="登录事件">
+  <div class="tw">
+  <table>
+    <thead><tr><th>时间</th><th>状态</th><th>来源</th><th>页面</th><th>备注</th></tr></thead>
+    <tbody id="session-monitor-events" data-ds-skeleton><tr><td colspan="5" class="muted">加载中…</td></tr></tbody>
+  </table>
+  </div>
+  </div>
+</div>
+
+{% if not engine_reportdb %}<div class="card">
+  <h2>标准模板</h2>
+  <div id="templateInfo" class="muted" data-ds-skeleton style="margin-bottom:12px;">加载中…</div>
+  <div class="actions">
+    {% if can_edit %}
+    <input class="ant-input" id="templateFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+    <button class="btn btn-primary" type="button" onclick="uploadTemplate()"><svg class="ai" aria-hidden="true"><use href="#i-upload"/></svg>上传并设为标准模板</button>
+    {% endif %}
+    <a class="link" href="/api/template/download" id="downloadTemplate">下载当前标准模板</a>
+  </div>
+</div>{% endif %}
+
+<div class="card">
+  <h2>运行状态</h2>
+  <div id="status" class="muted" data-ds-skeleton style="margin-bottom:12px;">加载中…</div>
+  <div class="ds-collapse" data-ds-title="最近执行摘要" data-ds-count="1">
+    <div class="boardui-scroll log-wrap">
+      <pre class="log boardui-scroll-viewport" id="log"></pre>
+      <div class="boardui-scroll-edge" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canEditConsole = {{ 'true' if can_edit else 'false' }};
+const canViewConfigConsole = {{ 'true' if can_view_config else 'false' }};
+let keepaliveNextRefreshEpoch = {{ keepalive_info.next_refresh_at_epoch or 0 }};
+let keepaliveRunning = {{ 'true' if keepalive_info.running else 'false' }};
+let keepaliveNeedLogin = {{ 'true' if keepalive_info.need_login else 'false' }};
+
+function formatBytes(n) {
+  if (!n && n !== 0) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderKeepaliveStatus() {
+  const statusEl = document.getElementById('keepalive-status');
+  const detailEl = document.getElementById('keepalive-detail');
+  if (!statusEl || !detailEl) return;
+  if (keepaliveNeedLogin) {
+    statusEl.textContent = '需重新登录';
+    statusEl.style.color = 'var(--orange)';
+    detailEl.textContent = '请重新完成 DMS 登录';
+    return;
+  }
+  if (!keepaliveRunning) {
+    statusEl.textContent = '未开启';
+    statusEl.style.color = 'var(--red)';
+    detailEl.textContent = '会话保活';
+    return;
+  }
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  const secondsLeft = keepaliveNextRefreshEpoch ? Math.max(keepaliveNextRefreshEpoch - nowEpoch, 0) : 0;
+  statusEl.textContent = '已开启';
+  statusEl.style.color = 'var(--turquoise)';
+  detailEl.textContent = keepaliveNextRefreshEpoch ? ('下次保活检测 ' + secondsLeft + ' 秒') : '初始化中';
+}
+
+function showToast(type, text) {
+  if (window.LanxinFeedback && typeof window.LanxinFeedback.toast === 'function') {
+    window.LanxinFeedback.toast(type, text);
+  } else if (window.AntFeedback && AntFeedback.message && AntFeedback.message[type]) {
+    AntFeedback.message[type](text);
+  }
+}
+
+function showNotice(type, title, description) {
+  if (window.LanxinFeedback && typeof window.LanxinFeedback.notification === 'function') {
+    window.LanxinFeedback.notification(type, { title, description });
+  } else if (window.AntFeedback && AntFeedback.notification && AntFeedback.notification[type]) {
+    AntFeedback.notification[type]({ title, description });
+  }
+}
+
+function currentPeriodPayload(extra) {
+  const payload = {
+    year: Number(document.getElementById('year').value),
+    quarter: Number(document.getElementById('quarter').value),
+  };
+  return Object.assign(payload, extra || {});
+}
+
+function renderTemplate(t) {
+  const el = document.getElementById('templateInfo');
+  const link = document.getElementById('downloadTemplate');
+  if (!el || !link) return;
+  if (!t || !t.exists) {
+    el.innerHTML = '<span class="bad">尚未找到标准模板，请先上传。</span>';
+    link.style.display = 'none';
+    return;
+  }
+  const tplName = t.uploaded_as || '标准模板.xlsx';
+  el.innerHTML =
+    `当前模板：<code>${escapeHtml(tplName)}</code><br>` +
+    `大小：${formatBytes(t.size)}　更新时间：${escapeHtml(t.mtime)}`;
+  link.style.display = '';
+}
+
+function renderCatalog(items) {
+  const tbody = document.getElementById('catalog-tbody');
+  if (!tbody || !Array.isArray(items)) return;
+  tbody.innerHTML = items.map((item) => {
+    const badgeCls = item.ready ? 'badge-green' : 'badge-orange';
+    const badgeTxt = item.ready ? '就绪' : '待同步';
+    const countTxt = (item.record_count !== null && item.record_count !== undefined)
+      ? (item.record_count + ' 条')
+      : (item.size_bytes ? formatBytes(item.size_bytes) : '—');
+    const actions = [];
+    if (item.has_xlsx) {
+      actions.push(`<a class="link" href="/api/v1/datasets/${encodeURIComponent(item.id)}/xlsx" download>下载表格</a>`);
+    }
+    if (Array.isArray(item.archive_links)) {
+      item.archive_links.forEach((al) => {
+        if (al && al.url && al.label) {
+          actions.push(`<a class="link" href="${escapeHtml(al.url)}" target="_blank" rel="noopener" data-ds-link="off">${escapeHtml(al.label)}</a>`);
+        }
+      });
+    }
+    const actionHtml = actions.length ? actions.join('　') : '<span class="muted">—</span>';
+    return `<tr>
+      <td><strong>${escapeHtml(item.label)}</strong></td>
+      <td><span class="muted">${escapeHtml(item.schedule_hint || '每日')}</span></td>
+      <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+      <td>${escapeHtml(item.synced_at || '—')}</td>
+      <td>${escapeHtml(countTxt)}</td>
+      <td>${actionHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openOwnerImportModal() {
+  const bd = document.getElementById('owner-import-backdrop');
+  if (!bd) return;
+  bd.style.display = 'flex';
+  bd.classList.add('is-open');
+  if (window.LanxinModalLock && typeof window.LanxinModalLock.sync === 'function') {
+    window.LanxinModalLock.sync();
+  }
+}
+
+function closeOwnerImportModal() {
+  const bd = document.getElementById('owner-import-backdrop');
+  if (!bd) return;
+  bd.style.display = 'none';
+  bd.classList.remove('is-open');
+  if (window.LanxinModalLock && typeof window.LanxinModalLock.sync === 'function') {
+    window.LanxinModalLock.sync();
+  }
+}
+
+async function submitOwnerImport() {
+  const f1 = document.getElementById('imp-vehicle-files');
+  const f2 = document.getElementById('imp-customer-info');
+  const f3 = document.getElementById('imp-customer-vehicles');
+  const fd = new FormData();
+  let count = 0;
+  if (f1 && f1.files && f1.files[0]) { fd.append('vehicle_files', f1.files[0]); count++; }
+  if (f2 && f2.files && f2.files[0]) { fd.append('customer_info', f2.files[0]); count++; }
+  if (f3 && f3.files && f3.files[0]) { fd.append('customer_vehicles', f3.files[0]); count++; }
+  if (!count) {
+    showToast('warning', '请至少选择一份 .xlsx 文件');
+    return;
+  }
+  const btn = document.getElementById('btn-submit-owner-import');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch('/api/v1/owners/import', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok || d.ok === false) {
+      showNotice('error', '导入失败', d.message || d.error || '请检查文件格式');
+      return;
+    }
+    showToast('success', d.message || '导入成功');
+    if (f1) f1.value = '';
+    if (f2) f2.value = '';
+    if (f3) f3.value = '';
+    closeOwnerImportModal();
+    refresh();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function refresh() {
+  const r = await fetch('/api/status');
+  const d = await r.json();
+  const browserOk = !!d.browser_ok;
+  const running = !!(d.pipeline && d.pipeline.running);
+  const settings = d.settings || {};
+
+  keepaliveRunning = !!(d.keepalive_info && d.keepalive_info.running);
+  keepaliveNextRefreshEpoch = d.keepalive_info ? (d.keepalive_info.next_refresh_at_epoch || 0) : 0;
+  keepaliveNeedLogin = !!(d.keepalive_info && d.keepalive_info.need_login);
+  renderKeepaliveStatus();
+
+  const bEl = document.getElementById('browser-status');
+  if (keepaliveNeedLogin) {
+    bEl.textContent = '需重新登录';
+    bEl.style.color = 'var(--orange)';
+  } else {
+    bEl.textContent = browserOk ? '在线' : '离线';
+    bEl.style.color = browserOk ? 'var(--turquoise)' : 'var(--red)';
+  }
+  const badge = document.getElementById('browser-badge');
+  if (badge) {
+    badge.textContent = keepaliveNeedLogin ? '需重新登录' : (browserOk ? '在线' : '离线');
+    badge.className = 'badge ' + (keepaliveNeedLogin ? 'badge-orange' : (browserOk ? 'badge-green' : 'badge-red'));
+  }
+  const hint = document.getElementById('browser-hint');
+  if (hint) {
+    hint.textContent = keepaliveNeedLogin
+      ? 'DMS 会话已失效，请在登录窗口重新完成登录。'
+      : (browserOk ? '登录会话在线，可正常执行数据同步。' : '点击「启动登录」后完成 DMS 登录。');
+  }
+
+  const pLabels = { idle: '空闲', running: '运行中', ok: '已完成', error: '异常' };
+  const rawStatus = (d.pipeline && d.pipeline.status) || 'idle';
+  const statusText = running ? '运行中' : (pLabels[rawStatus] || (rawStatus.startsWith('exit_') ? '执行失败' : rawStatus));
+  const pStatus = document.getElementById('pipeline-status');
+  pStatus.textContent = statusText;
+  pStatus.style.color = running ? 'var(--orange)' : 'var(--turquoise)';
+
+  const ns = d.notify_summary || {};
+  const notifyOn = ns.sync_completed_enabled !== undefined ? !!ns.sync_completed_enabled : !!settings.notify_feishu;
+  document.getElementById('notify-status').textContent = notifyOn ? '开启' : '关闭';
+  document.getElementById('notify-status').style.color = notifyOn ? 'var(--turquoise)' : 'var(--gray)';
+  const notifyDetail = document.getElementById('notify-detail');
+  if (notifyDetail) {
+    const modeSuffix = notifyOn && ns.sync_completed_mode_label ? (' · ' + ns.sync_completed_mode_label) : '';
+    {% if can_view_config %}
+    notifyDetail.innerHTML = `<a class="link" href="/notifications">日报飞书推送${escapeHtml(modeSuffix)}</a>`;
+    {% else %}
+    notifyDetail.textContent = `日报飞书推送${modeSuffix}`;
+    {% endif %}
+  }
+
+  const chkText = document.getElementById('notifyFeishuText');
+  if (chkText) {
+    const natCnt = ns.national_count != null ? ns.national_count : 0;
+    const modeLbl = ns.sync_completed_mode_label || '规则';
+    chkText.textContent = notifyOn
+      ? `已启用（遵循「通知管理」${modeLbl}，全国收件人 ${natCnt} 人）`
+      : '日报推送已在「通知管理」中停用，如需推送请先在通知管理中启用';
+  }
+  const active = document.activeElement && document.activeElement.id;
+  if (active !== 'year' && settings.year) document.getElementById('year').value = settings.year;
+  if (active !== 'quarter' && settings.quarter) document.getElementById('quarter').value = settings.quarter;
+  document.getElementById('period-status').textContent = `${settings.year || '—'} Q${settings.quarter || '—'}`;
+
+  const latest = d.latest_report || '';
+  const latestLink = document.getElementById('latestReportLink');
+  if (latestLink) latestLink.style.display = d.has_latest_report ? '' : 'none';
+
+  if (d.catalog && Array.isArray(d.catalog.items)) {
+    renderCatalog(d.catalog.items);
+  }
+
+  const curLabel = (d.pipeline && d.pipeline.label) ? `（${escapeHtml(d.pipeline.label)}）` : '';
+  document.getElementById('status').innerHTML =
+    `登录会话：<span class="${browserOk ? 'ok' : 'bad'}">${keepaliveNeedLogin ? '需重新登录' : (browserOk ? '在线' : '离线')}</span>　` +
+    `任务：<span class="${running ? 'bad' : 'ok'}">${running ? '运行中' : '空闲'}</span>${curLabel}　` +
+    `最近状态：${escapeHtml(statusText)}　` +
+    `飞书推送：${notifyOn ? '开启' : '关闭'}` +
+    (latest ? `　最新日报：<code>${escapeHtml(latest)}</code>` : '');
+
+  document.getElementById('log').textContent = d.latest_summary || '暂无执行记录';
+  if (document.getElementById('templateInfo')) renderTemplate(d.template);
+
+  (function renderSessionMonitor(m) {
+    const statusEl = document.getElementById('session-monitor-status');
+    const countEl = document.getElementById('session-monitor-count');
+    const changedEl = document.getElementById('session-monitor-changed');
+    const table = document.getElementById('session-monitor-events');
+    if (!statusEl || !m) return;
+    const labels = {logged_in:'已登录', logged_out:'退出登录', missing:'未打开页面', offline:'会话离线', other:'其他'};
+    const srcLabels = {'district-console':'控制台巡检', keepalive:'定时保活', 'dms-keepalive':'定时保活', watchdog:'定时巡检', 'keepalive-poll':'定时保活', 'hard-refresh':'会话保活'};
+    const status = (m.current && m.current.status) || 'other';
+    statusEl.textContent = labels[status] || status;
+    statusEl.style.color = status === 'logged_out' ? 'var(--orange)' : (status === 'logged_in' ? 'var(--turquoise)' : 'var(--gray)');
+    if (countEl) countEl.textContent = (m.today && m.today.logoutEvents) || 0;
+    if (changedEl) changedEl.textContent = m.lastChangeAt || '—';
+    if (table) {
+      const events = (m.recent || []).slice().reverse();
+      table.innerHTML = events.length ? events.map((e) => {
+        const page = (e.title || (e.status === 'logged_in' ? 'DMS 首页' : '—')).slice(0, 48);
+        const marks = (e.markers || []).map((x) => String(x).replace(/^(body|title|url|hint):/i, '')).join('、');
+        const src = srcLabels[e.source] || '状态检查';
+        return `<tr><td>${escapeHtml(e.at || '')}</td><td>${escapeHtml(labels[e.status] || e.status)}</td><td>${escapeHtml(src)}</td><td>${escapeHtml(page)}</td><td>${escapeHtml(marks)}</td></tr>`;
+      }).join('') : '<tr><td colspan="5" class="muted">尚无记录</td></tr>';
+    }
+  })(d.session_monitor || {});
+}
+
+async function launchBrowser() {
+  const browser = document.getElementById('browser-select').value;
+  const r = await fetch('/api/browser/launch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ browser }),
+  });
+  const d = await r.json();
+  if (!r.ok || !d.launched) {
+    showNotice('error', '启动失败', d.error || '请稍后重试');
+    return;
+  }
+  showToast('success', d.message || '登录会话已启动');
+  setTimeout(() => location.reload(), 600);
+}
+
+async function disconnectBrowser() {
+  let ok = false;
+  if (window.LanxinFeedback && typeof window.LanxinFeedback.confirm === 'function') {
+    ok = await window.LanxinFeedback.confirm({
+      title: '断开登录会话',
+      content: '确认断开当前 DMS 登录会话？断开后需重新登录才能执行数据同步。',
+      type: 'warning',
+      danger: true,
+      okText: '确认断开',
+      cancelText: '取消',
+    });
+  } else {
+    ok = confirm('确认断开当前 DMS 登录会话？断开后需重新登录才能执行数据同步。');
+  }
+  if (!ok) return;
+  const r = await fetch('/api/browser/disconnect', { method: 'POST' });
+  if (r.ok) {
+    showToast('success', '已断开登录会话');
+    setTimeout(() => location.reload(), 500);
+  }
+}
+
+async function saveSettings() {
+  const r = await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(currentPeriodPayload()),
+  });
+  const d = await r.json();
+  showToast(d.error ? 'error' : 'success', d.message || d.error || '已保存');
+  refresh();
+}
+
+async function uploadTemplate() {
+  const input = document.getElementById('templateFile');
+  if (!input || !input.files || !input.files[0]) {
+    showToast('warning', '请先选择 .xlsx 模板文件');
+    return;
+  }
+  const fd = new FormData();
+  fd.append('template', input.files[0]);
+  const r = await fetch('/api/template', { method: 'POST', body: fd });
+  const d = await r.json();
+  if (!r.ok) {
+    showNotice('error', '上传失败', d.error || '上传失败');
+    return;
+  }
+  showToast('success', d.message || '已更新标准模板');
+  input.value = '';
+  refresh();
+}
+
+renderKeepaliveStatus();
+refresh();
+setInterval(renderKeepaliveStatus, 1000);
+setInterval(refresh, 3000);
+</script>
+{% endblock %}

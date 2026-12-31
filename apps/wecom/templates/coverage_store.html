@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% include '_range_assets.html' %}
+    {% from '_range_picker.html' import picker with context %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>门店拉群明细{% if name %} · {{ name }}{% endif %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='brand/icon-16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/icon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/icon-180.png') }}">
+    <meta name="theme-color" content="#ffffff">
+    <style>{{ ds_css()|safe }}</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/antd-feedback.css') }}?v=4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stc-detail.css') }}?v=7">
+    <style>
+        .group-more { margin: 10px 0 2px; text-align: center; }
+        .group-more .filter-btn { padding: 6px 18px; font-size: 13px; align-self: center; }
+        .group-more .filter-btn[hidden] { display: none; }
+        .store-cross-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 16px;
+        }
+        .store-cross-link {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--radius-full, 999px);
+            background: var(--ant-color-bg-container, #fff);
+            border: 1px solid var(--ant-color-split, #ebebeb);
+            color: var(--color-text-primary, #0a0a0a);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+        }
+        .store-cross-link:hover {
+            border-color: var(--color-border-button-hover, #d4d4d4);
+            color: var(--color-button-ghost-foreground, #1447e6);
+            text-decoration: none;
+        }
+        .store-cross-link.is-active {
+            background: var(--color-pill-tab-blue-selected-background, #eff6ff);
+            border-color: var(--color-status-blue-background, #93c5fd);
+            color: var(--color-button-ghost-foreground, #1447e6);
+            font-weight: 600;
+        }
+        .cs-entity-list {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 3px;
+        }
+        .cs-entity-link {
+            color: var(--color-button-ghost-foreground, #1447e6);
+            text-decoration: none;
+            white-space: nowrap;
+            line-height: 1.4;
+        }
+        .cs-entity-link:hover {
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .cs-vin-link {
+            font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+            font-variant-numeric: tabular-nums;
+            font-size: 12.5px;
+        }
+        .cs-entity-more {
+            font-size: 12px;
+            color: var(--color-text-secondary, #737373);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .cs-entity-more:hover {
+            color: var(--color-button-ghost-foreground, #1447e6);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    {{ ds_sprite()|safe }}
+    <header class="ant-header"><div class="in">
+        <a class="brand" href="/"><img class="brand-logo" src="{{ url_for('static', filename='brand/logo-blue.png') }}" srcset="{{ url_for('static', filename='brand/logo-blue@2x.png') }} 2x" alt="兰芯云朵" height="28">企业微信管理</a>
+        {% set nav_active = 'coverage' %}
+        {% include '_nav.html' %}
+        <span class="cl-meta">门店群覆盖与超时明细</span>
+    </div></header>
+    <div class="container">
+        <header class="ant-page-header" data-ds-back="{{ back_href }}" data-ds-back-label="拉群覆盖">
+            <div class="ant-page-header-heading">
+                <h1>{{ detail.store if detail else (store_info.name if store_info and store_info.name else (name or '门店拉群明细')) }}</h1>
+                <div class="detail-meta">
+{% set meta_region = (detail.theater if detail and detail.theater else (store_info.region if store_info else '')) %}
+{% if store_code %}<span class="ant-tag">{{ store_code }}</span>{% endif %}
+{% if store_info and store_info.store_type %}<span class="ant-tag ant-tag-geekblue">{{ store_info.store_type }}</span>{% endif %}
+{% if store_info and store_info.store_func %}<span class="ant-tag">{{ store_info.store_func }}</span>{% endif %}
+{% if store_info and store_info.status == 'retired' %}<span class="ant-tag ant-tag-default">已退网</span>{% endif %}
+{% if meta_region %}{% if store_code or (store_info and (store_info.store_type or store_info.store_func)) %} · {% endif %}<a class="store-link" href="{{ theater_href(meta_region, filters.date_from, filters.date_to) }}">{{ meta_region }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% elif detail %}未归属区域{% endif %}
+{% if store_info and store_info.supervisor_name %} · 督导 {{ store_info.supervisor_name }}{% endif %}
+{% if store_info and store_info.service_manager_names %} · 售后负责人 {{ store_info.service_manager_names|join('、') }}{% endif %}
+{% if detail %}
+                        · 群总数 {{ detail.group_count }}
+                        · 已拉机器人 {{ detail.robot_count }}
+                        · 未拉机器人 {{ detail.pending_count }}
+                        · <a class="store-link" href="/score/store?name={{ detail.store|urlencode }}&amp;start={{ filters.date_from|urlencode }}&amp;end={{ filters.date_to|urlencode }}">超时评分<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {% if cross_links %}
+        <nav class="store-cross-bar" aria-label="单店业务系统切换">
+            {% for item in cross_links %}
+            <a class="store-cross-link{% if item.active %} is-active{% endif %}" href="{{ item.url }}" data-ds-link="off"{% if item.active %} aria-current="page"{% endif %}>{{ item.short_label or item.label }}</a>
+            {% endfor %}
+        </nav>
+        {% endif %}
+
+        {% if not available and not detail %}
+        <div class="no-data">
+            <div class="ant-empty">
+                <div class="ant-empty-image"><svg class="ai" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+                <h2 class="ant-empty-title">暂无群数据</h2>
+                <p class="ant-empty-desc">暂无客户群数据，请等待同步完成后查看</p>
+            </div>
+        </div>
+        {% elif not detail %}
+        <div class="no-data">
+            <div class="ant-empty">
+                <div class="ant-empty-image"><svg class="ai" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+                {% if store_info and store_info.found %}
+                <h2 class="ant-empty-title">该门店在企业微信暂无客户群</h2>
+                <p class="ant-empty-desc">当前门店暂未同步到企业微信客户群记录，可切换上方业务系统查看其他档案。</p>
+                {% elif store_code %}
+                <h2 class="ant-empty-title">暂无该门店的企业微信记录</h2>
+                <p class="ant-empty-desc">未找到门店编码「{{ store_code }}」对应的客户群记录，可切换上方业务系统核查。</p>
+                {% else %}
+                <h2 class="ant-empty-title">没有这家门店</h2>
+                <p class="ant-empty-desc">客户群里没有{% if name %}「{{ name }}」{% else %}要查看的门店{% endif %}。请从拉群覆盖的门店明细点进来。</p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="summary-cards coverage-metrics">
+            <div class="card">
+                <h2>群总数</h2>
+                <div class="stat-row">
+                    <span class="label">{{ detail.theater or '未归属区域' }}</span>
+                    <span class="value">{{ detail.group_count }}</span>
+                </div>
+            </div>
+            <div class="card">
+                <h2>已拉机器人</h2>
+                <div class="stat-row">
+                    <span class="label">客户群</span>
+                    <span class="value">{{ detail.robot_count }}</span>
+                </div>
+            </div>
+            <div class="card">
+                <h2>未拉机器人</h2>
+                <div class="stat-row">
+                    <span class="label">客户群</span>
+                    <span class="value">{{ detail.pending_count }}</span>
+                </div>
+            </div>
+            <div class="card sd-clickable" role="button" tabindex="0" title="点击查看超时预警明细" data-sd-title="{{ detail.store }} · 超时预警明细" data-sd-events="{{ {'store': detail.store, 'start': filters.date_from, 'end': filters.date_to}|tojson|forceescape }}">
+                <h2>超时预警</h2>
+                <div class="stat-row">
+                    <span class="label">计入 · 剔除 {{ detail.excluded|length }}</span>
+                    <span class="value">{{ detail.events|length }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% set active = [] %}
+        {% if q %}{% set _ = active.append('搜索「' ~ q ~ '」') %}{% endif %}
+        {% if filters.group_from or filters.group_to %}{% set _ = active.append('群创建 ' ~ (filters.group_from or '…') ~ ' ~ ' ~ (filters.group_to or '…')) %}{% endif %}
+        {% if filters.date_from or filters.date_to %}{% set _ = active.append('超时 ' ~ (filters.date_from or '…') ~ ' ~ ' ~ (filters.date_to or '…')) %}{% endif %}
+        <details class="ant-collapse store-collapse" id="store-filter-panel" data-mobile-collapsed open>
+        <summary class="ant-collapse-header"><span class="ant-collapse-title">筛选条件</span><span class="ant-collapse-extra">{% if active %}{{ active|join(' · ') }}{% else %}未筛选{% endif %}</span></summary>
+        <div class="ant-collapse-content">
+        <form class="month-selector timeout-filters list-filters store-filters" method="get">
+            {% if request.args.get('theater') %}<input type="hidden" name="theater" value="{{ request.args.get('theater') }}">{% endif %}
+            {% if request.args.get('back_q') %}<input type="hidden" name="back_q" value="{{ request.args.get('back_q') }}">{% endif %}
+            <div class="selector-group store-search">
+                <label for="store-q">搜索群与超时记录</label>
+                <input type="search" id="store-q" name="q" value="{{ q }}" placeholder="群名、消息内容、规则名或剔除原因">
+            </div>
+            {{ picker(filters.group_from, filters.group_to, 'group_from', 'group_to', 'group_from', 'group_to', '群创建日期', true) }}
+            {{ picker(filters.date_from, filters.date_to, 'date_from', 'date_to', 'date_from', 'date_to', '超时日期范围') }}
+            <button type="submit" class="filter-btn">筛选</button>
+            <a class="ant-btn" data-ds-link="off" href="{{ reset_href }}">重置</a>
+        </form>
+        </div>
+        </details>
+        {% if detail.snapshot_only %}<p class="chart-hint">该门店数据来自最近一次汇总，群名单同步完成后即可查看明细。</p>{% endif %}
+
+        <details class="ant-collapse store-collapse stat-block coverage-groups" id="pending-groups">
+            <summary class="ant-collapse-header"><span class="ant-collapse-title">未拉机器人的群</span><span class="ant-badge-count store-count">{{ detail.pending|length }}</span></summary>
+            <div class="ant-collapse-content">
+            {% set pending_more = detail.pending|length - 50 %}
+            <div class="store-table-wrapper group-pager" data-group-pager data-page-size="50">
+                <table class="store-table">
+                    <thead><tr><th data-card-title>群名</th><th>关联车主</th><th>关联车辆</th><th>创建时间</th></tr></thead>
+                    <tbody>
+                        {% for row in detail.pending %}
+                        {% set r_owners = row.linked_owners or [] %}
+                        {% set r_vehicles = row.linked_vehicles or [] %}
+                        <tr{% if loop.index > 50 %} hidden{% endif %}>
+                            <td data-card-title>{% if row.room_id %}<a class="sd-link" href="/group/{{ row.room_id|urlencode }}?start={{ filters.date_from|urlencode }}&amp;end={{ filters.date_to|urlencode }}">{{ row.group_name or '（未命名）' }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ row.group_name or '（未命名）' }}{% endif %}</td>
+                            <td>
+                                {% if r_owners %}
+                                <div class="cs-entity-list">
+                                    {% for o in r_owners[:2] %}<a class="cs-entity-link" href="{{ o.owner_url }}" target="_blank" rel="noopener" data-ds-link="off">{{ o.name }}</a>{% endfor %}
+                                    {% if r_owners|length > 2 and row.room_id %}<a class="cs-entity-more" data-ds-link="off" href="/group/{{ row.room_id|urlencode }}">其余 {{ r_owners|length - 2 }} 位</a>{% endif %}
+                                </div>
+                                {% else %}<span class="cl-muted">—</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if r_vehicles %}
+                                <div class="cs-entity-list">
+                                    {% for v in r_vehicles[:2] %}<a class="cs-entity-link cs-vin-link" href="{{ v.vehicle_url }}" target="_blank" rel="noopener" data-ds-link="off">{{ v.vin }}</a>{% endfor %}
+                                    {% if r_vehicles|length > 2 and row.room_id %}<a class="cs-entity-more" data-ds-link="off" href="/group/{{ row.room_id|urlencode }}">其余 {{ r_vehicles|length - 2 }} 台</a>{% endif %}
+                                </div>
+                                {% else %}<span class="cl-muted">—</span>{% endif %}
+                            </td>
+                            <td>{{ row.create_time or '未知' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="cl-muted">当前条件下暂无未拉机器人的群</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="group-more"><button type="button" class="filter-btn" data-group-more{% if pending_more <= 0 %} hidden{% endif %}>显示更多（剩 {{ pending_more if pending_more > 0 else 0 }}）</button></div>
+            </div>
+            </div>
+        </details>
+
+        <details class="ant-collapse store-collapse stat-block coverage-groups" id="robot-groups">
+            <summary class="ant-collapse-header"><span class="ant-collapse-title">已拉机器人的群</span><span class="ant-badge-count store-count">{{ detail.robot|length }}</span></summary>
+            <div class="ant-collapse-content">
+            {% set robot_more = detail.robot|length - 50 %}
+            <div class="store-table-wrapper group-pager" data-group-pager data-page-size="50">
+                <table class="store-table">
+                    <thead><tr><th data-card-title>群名</th><th>关联车主</th><th>关联车辆</th><th>创建时间</th></tr></thead>
+                    <tbody>
+                        {% for row in detail.robot %}
+                        {% set r_owners = row.linked_owners or [] %}
+                        {% set r_vehicles = row.linked_vehicles or [] %}
+                        <tr{% if loop.index > 50 %} hidden{% endif %}>
+                            <td data-card-title>{% if row.room_id %}<a class="sd-link" href="/group/{{ row.room_id|urlencode }}?start={{ filters.date_from|urlencode }}&amp;end={{ filters.date_to|urlencode }}">{{ row.group_name or '（未命名）' }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ row.group_name or '（未命名）' }}{% endif %}</td>
+                            <td>
+                                {% if r_owners %}
+                                <div class="cs-entity-list">
+                                    {% for o in r_owners[:2] %}<a class="cs-entity-link" href="{{ o.owner_url }}" target="_blank" rel="noopener" data-ds-link="off">{{ o.name }}</a>{% endfor %}
+                                    {% if r_owners|length > 2 and row.room_id %}<a class="cs-entity-more" data-ds-link="off" href="/group/{{ row.room_id|urlencode }}">其余 {{ r_owners|length - 2 }} 位</a>{% endif %}
+                                </div>
+                                {% else %}<span class="cl-muted">—</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if r_vehicles %}
+                                <div class="cs-entity-list">
+                                    {% for v in r_vehicles[:2] %}<a class="cs-entity-link cs-vin-link" href="{{ v.vehicle_url }}" target="_blank" rel="noopener" data-ds-link="off">{{ v.vin }}</a>{% endfor %}
+                                    {% if r_vehicles|length > 2 and row.room_id %}<a class="cs-entity-more" data-ds-link="off" href="/group/{{ row.room_id|urlencode }}">其余 {{ r_vehicles|length - 2 }} 台</a>{% endif %}
+                                </div>
+                                {% else %}<span class="cl-muted">—</span>{% endif %}
+                            </td>
+                            <td>{{ row.create_time or '未知' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="cl-muted">当前条件下暂无已拉机器人的群</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="group-more"><button type="button" class="filter-btn" data-group-more{% if robot_more <= 0 %} hidden{% endif %}>显示更多（剩 {{ robot_more if robot_more > 0 else 0 }}）</button></div>
+            </div>
+            </div>
+        </details>
+        <details class="ant-collapse store-collapse stat-block coverage-groups" id="timeout-events">
+            <summary class="ant-collapse-header"><span class="ant-collapse-title">超时明细（计入）</span><span class="ant-badge-count store-count">{{ detail.events|length }}</span></summary>
+            <div class="ant-collapse-content">
+            <div class="store-table-wrapper">
+                <table class="store-table">
+                    <thead><tr><th data-card-title>群名</th><th>客户发言时间</th><th>消息</th><th>规则名称</th><th>操作</th></tr></thead>
+                    <tbody>
+                        {% for row in detail.events %}
+                        <tr data-msg="{{ row.msg_id }}"><td data-card-title>{% if row.room_id %}<a class="sd-link" href="/group/{{ row.room_id|urlencode }}?start={{ filters.date_from|urlencode }}&amp;end={{ filters.date_to|urlencode }}&amp;event={{ row.msg_id|urlencode }}">{{ row.group_name or '（未知群）' }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ row.group_name or '（未知群）' }}{% endif %}</td><td>{{ row.created_at }}</td><td class="cell-msg">{{ (row.content or '')[:80] }}</td><td>{{ row.rule_name or '（未知规则）' }}{{ row.rule_name|kpi_tag }}</td><td>{% if row.room_id %}<button type="button" class="sd-btn" data-sd-events="{{ {'store': detail.store, 'room_id': row.room_id, 'msg_id': row.msg_id, 'rule_id': row.rule_id, 'start': row.created_at[:10], 'end': row.created_at[:10], 'status': 'valid'}|tojson|forceescape }}" data-sd-title="{{ row.group_name or '超时明细' }} · {{ row.created_at[:10] }}">上下文 / 成员</button>{% endif %}</td></tr>
+                        {% else %}
+                        <tr><td colspan="5" class="cl-muted">当前条件下暂无超时记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </div>
+        </details>
+        <details class="ant-collapse store-collapse stat-block coverage-groups" id="timeout-excluded">
+            <summary class="ant-collapse-header"><span class="ant-collapse-title">已剔除（不计入）</span><span class="ant-badge-count store-count">{{ detail.excluded|length }}</span></summary>
+            <div class="ant-collapse-content">
+            <div class="store-table-wrapper">
+                <table class="store-table">
+                    <thead><tr><th data-card-title>群名</th><th>客户发言时间</th><th>消息</th><th>规则名称</th><th>剔除原因</th><th>操作</th></tr></thead>
+                    <tbody>
+                        {% for row in detail.excluded %}
+                        <tr data-msg="{{ row.msg_id }}"><td data-card-title>{% if row.room_id %}<a class="sd-link" href="/group/{{ row.room_id|urlencode }}?start={{ filters.date_from|urlencode }}&amp;end={{ filters.date_to|urlencode }}&amp;event={{ row.msg_id|urlencode }}">{{ row.group_name or '（未知群）' }}<svg class="ai" aria-hidden="true"><use href="#i-right"/></svg></a>{% else %}{{ row.group_name or '（未知群）' }}{% endif %}</td><td>{{ row.created_at }}</td><td class="cell-msg">{{ (row.content or '')[:80] }}</td><td>{{ row.rule_name or '（未知规则）' }}{{ row.rule_name|kpi_tag }}</td><td><span class="ant-tag">{{ row.exclude_reason|display_reason }}</span></td><td>{% if row.room_id %}<button type="button" class="sd-btn" data-sd-events="{{ {'store': detail.store, 'room_id': row.room_id, 'msg_id': row.msg_id, 'rule_id': row.rule_id, 'start': row.created_at[:10], 'end': row.created_at[:10], 'status': 'excluded'}|tojson|forceescape }}" data-sd-title="{{ row.group_name or '超时明细' }} · {{ row.created_at[:10] }}">上下文 / 成员</button>{% endif %}</td></tr>
+                        {% else %}
+                        <tr><td colspan="6" class="cl-muted">当前条件下没有被剔除的消息</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </div>
+        </details>
+        {% endif %}
+    </div>
+    {% include '_footer.html' %}
+    <script>
+    (function () {
+      var f = document.getElementById('store-filter-panel');
+      if (f && window.matchMedia('(max-width: 860px)').matches) f.removeAttribute('open');
+    })();
+    </script>
+    <script src="{{ url_for('static', filename='js/stc-detail.js') }}?v=9"></script>
+    <script>{{ ds_cards()|safe }}</script>
+    <script src="{{ url_for('static', filename='js/store-page.js') }}?v=1"></script>
+</body>
+</html>
