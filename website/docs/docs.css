@@ -23,8 +23,6 @@
 
 /* Shared header/footer legibility & WCAG AA contrast tuning on docs pages */
 .site-header .brand-copy small {
-  font-size: 11px;
-  letter-spacing: 0.08em;
   color: var(--doc-muted);
 }
 .site-header .menu-toggle {
