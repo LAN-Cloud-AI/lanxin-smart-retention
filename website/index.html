@@ -221,62 +221,88 @@
           </div>
         </div>
 
-        <div class="hero-stage" aria-hidden="true">
-          <div class="ui-window hero-console">
-            <div class="ui-chrome">
-              <span class="ui-dots"><i></i><i></i><i></i></span>
-              <span class="ui-title" data-i18n="hcTitle">全国保客运营看板</span>
-              <span class="ui-live"><i class="pulse-dot"></i><em data-i18n="hcLive">全国 6 大区实时同步</em></span>
+        <div class="hero-stage">
+          <div class="hero-canvas" id="heroFlowCanvas" data-active-flow="accident" aria-label="实时保客闭环流程演示">
+            <div class="hc-top-bar">
+              <span class="hc-brand-pill">
+                <i class="pulse-dot" aria-hidden="true"></i>
+                <span data-i18n="hfTitle">实时保客执行引擎</span>
+              </span>
+              <div class="hf-tabs" role="tablist" aria-label="切换保客场景流程">
+                <button type="button" class="hf-tab active" role="tab" aria-selected="true" data-flow="accident" data-i18n="hfTab1">事故车超期</button>
+                <button type="button" class="hf-tab" role="tab" aria-selected="false" data-flow="wecom" data-i18n="hfTab2">服务群计时</button>
+                <button type="button" class="hf-tab" role="tab" aria-selected="false" data-flow="nss" data-i18n="hfTab3">交付第 89 天</button>
+              </div>
             </div>
 
-            <div class="hc-top">
-              <div class="hc-gauge-card">
-                <svg class="hc-ring" viewBox="0 0 88 88" width="68" height="68">
-                  <circle class="ring-track" cx="44" cy="44" r="36"/>
-                  <circle class="ring-fill" cx="44" cy="44" r="36" stroke-dasharray="226.2" stroke-dashoffset="17.2"/>
-                  <text x="44" y="47" text-anchor="middle" class="ring-val">92.4%</text>
-                </svg>
-                <div class="hc-gauge-meta">
-                  <span data-i18n="hcKpi1L">服务群及时回复率</span>
-                  <strong class="t-green" data-i18n="hcKpi1D">环比 +6.1%</strong>
+            <!-- 节点 01：自动发现风险 -->
+            <div class="hf-node hf-node-trigger">
+              <span class="hf-node-ico hf-ico-red" id="hfIco1" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><circle cx="12" cy="16.2" r="0.85" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div class="hf-node-body">
+                <div class="hf-node-head">
+                  <span class="hf-step-tag" data-i18n="hfStep1">01 自动发现风险</span>
+                  <span class="tag tag-red" id="hfBadge1">在修满 14 天</span>
                 </div>
+                <strong id="hfTitle1">上海浦东旗舰店 · YC-9 在修超期</strong>
+                <span id="hfSub1">系统每日巡检自动命中，无需人工翻表</span>
               </div>
-              <div class="hc-stat-card">
-                <span data-i18n="hcKpi2L">2026Q4 启用当季 NSS</span>
-                <div class="hc-stat-row">
-                  <strong>78</strong>
-                  <em class="tag tag-green" data-i18n="hcKpi2D">较 2025Q4 +32 分</em>
+            </div>
+
+            <!-- 流动光束连接器 1 -->
+            <div class="hf-beam-wrap" aria-hidden="true">
+              <svg class="hf-beam-svg" viewBox="0 0 24 42">
+                <line x1="12" y1="2" x2="12" y2="40" class="hf-beam-track"/>
+                <line x1="12" y1="2" x2="12" y2="40" class="hf-beam-glow"/>
+                <circle cx="12" cy="3" r="2.3" class="hf-beam-dot"/>
+                <circle cx="12" cy="39" r="2.3" class="hf-beam-dot"/>
+              </svg>
+              <span class="hf-beam-chip" id="hfRuleChip">命中规则：匹配责任人并逐级上报</span>
+            </div>
+
+            <!-- 节点 02：精准派发与权限隔离 -->
+            <div class="hf-node hf-node-hub">
+              <span class="hf-node-ico hf-ico-brand" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <div class="hf-node-body">
+                <div class="hf-node-head">
+                  <span class="hf-step-tag" data-i18n="hfStep2">02 精准派发与权限隔离</span>
+                  <span class="tag tag-blue" id="hfBadge2">仅限本店可见</span>
                 </div>
-                <svg class="hc-spark" viewBox="0 0 140 28" preserveAspectRatio="none">
-                  <path class="spark-area" d="M2,24 L68,14 L138,4 L138,27 L2,27 Z"/>
-                  <path class="spark-line" d="M2,24 L68,14 L138,4"/>
-                  <circle class="spark-dot" cx="138" cy="4" r="3"/>
-                </svg>
+                <strong id="hfTitle2">自动锁定门店经理与华东督导</strong>
+                <span id="hfSub2">责任人：陈思远 · 车主隐私按岗自动隐藏</span>
               </div>
             </div>
 
-            <div class="hc-regions">
-              <div class="hc-sec-row">
-                <span data-i18n="hcRegTitle">各大区保客评分</span>
-                <em data-i18n="hcRegUnit">今日更新</em>
-              </div>
-              <div class="hc-bars">
-                <div class="hc-bar"><span data-i18n="regEast">华东</span><div class="bar-track"><i style="--p:96%"></i></div><b>96</b></div>
-                <div class="hc-bar"><span data-i18n="regSouth">华南</span><div class="bar-track"><i style="--p:94%"></i></div><b>94</b></div>
-                <div class="hc-bar"><span data-i18n="regSW">西南</span><div class="bar-track"><i style="--p:93%"></i></div><b>93</b></div>
-                <div class="hc-bar"><span data-i18n="regNorth">华北</span><div class="bar-track"><i style="--p:91%"></i></div><b>91</b></div>
-              </div>
+            <!-- 流动光束连接器 2 -->
+            <div class="hf-beam-wrap" aria-hidden="true">
+              <svg class="hf-beam-svg" viewBox="0 0 24 42">
+                <line x1="12" y1="2" x2="12" y2="40" class="hf-beam-track"/>
+                <line x1="12" y1="2" x2="12" y2="40" class="hf-beam-glow hf-beam-glow-green hf-beam-delay"/>
+                <circle cx="12" cy="3" r="2.3" class="hf-beam-dot hf-beam-dot-green hf-beam-delay"/>
+                <circle cx="12" cy="39" r="2.3" class="hf-beam-dot hf-beam-dot-green hf-beam-delay"/>
+              </svg>
+              <span class="hf-beam-chip is-green" id="hfResultChip">办公端直达 · 一键回传闭环</span>
             </div>
 
-            <div class="hc-dispatch">
-              <div class="hc-disp-head">
-                <span class="dot dot-red"></span>
-                <strong data-i18n="hcAlertT">事故车在修满 14 天预警</strong>
-                <span class="tag tag-amber" data-i18n="hcAlertS">已通知跟进</span>
-              </div>
-              <div class="hc-disp-meta">
-                <span data-i18n="hcAlertStore">云驰上海浦东旗舰店 · 3 台在修</span>
-                <b data-i18n="hcAlertWho">负责人：陈思远</b>
+            <!-- 节点 03：全程留痕闭环 -->
+            <div class="hf-node hf-node-done">
+              <span class="hf-node-ico hf-ico-green" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg>
+              </span>
+              <div class="hf-node-body">
+                <div class="hf-node-head">
+                  <span class="hf-step-tag" data-i18n="hfStep3">03 全程留痕闭环</span>
+                  <span class="tag tag-green" id="hfBadge3">已确认交车时间</span>
+                </div>
+                <strong id="hfTitle3">客诉发生前完成回访与排期</strong>
+                <div class="hf-mini-kpis">
+                  <span><b data-i18n="hfK1V">92.4%</b> <em data-i18n="hfK1L">及时回复</em></span>
+                  <span><b data-i18n="hfK2V">6.5 分钟</b> <em data-i18n="hfK2L">平均响应</em></span>
+                  <span><b>78</b> <em data-i18n="hfK3L">2026Q4 NSS</em></span>
+                </div>
               </div>
             </div>
           </div>
@@ -1063,20 +1089,20 @@
           <!-- 四条核心优势 -->
           <div class="adv-strip" role="list">
             <div class="adv-pill" role="listitem">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-              <div><strong data-i18n="adv1T">源于头部车企实战</strong><span data-i18n="adv1D">不是通用 CRM 的套壳版本</span></div>
+              <span class="card-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+              <div class="card-txt"><strong data-i18n="adv1T">源于头部车企实战</strong><span data-i18n="adv1D">不是通用 CRM 的套壳版本</span></div>
             </div>
             <div class="adv-pill" role="listitem">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 4l2 2 3-3"/></svg>
-              <div><strong data-i18n="adv2T">每条提醒都落实到人</strong><span data-i18n="adv2D">写明负责人、期限和处理结果</span></div>
+              <span class="card-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 4l2 2 3-3"/></svg></span>
+              <div class="card-txt"><strong data-i18n="adv2T">每条提醒都落实到人</strong><span data-i18n="adv2D">写明负责人、期限和处理结果</span></div>
             </div>
             <div class="adv-pill" role="listitem">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
-              <div><strong data-i18n="adv5T">开源、可自主部署</strong><span data-i18n="adv5D">数据留在企业内部，不被厂商绑定</span></div>
+              <span class="card-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <div class="card-txt"><strong data-i18n="adv5T">开源、可自主部署</strong><span data-i18n="adv5D">数据留在企业内部，不被厂商绑定</span></div>
             </div>
             <div class="adv-pill" role="listitem">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg>
-              <div><strong data-i18n="adv6T">多品牌快速适配</strong><span data-i18n="adv6D">品牌标识、车型和门店体系可灵活配置</span></div>
+              <span class="card-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <div class="card-txt"><strong data-i18n="adv6T">多品牌快速适配</strong><span data-i18n="adv6D">品牌标识、车型和门店体系可<span class="nw">灵活配置</span></span></div>
             </div>
           </div>
         </div>
@@ -1188,24 +1214,24 @@
 
         <div class="sec-strip" id="security" role="list">
           <div class="sec-chip" role="listitem">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
-            <div><strong data-i18n="sec1T">数据留在企业内部</strong><span data-i18n="sec1D">可部署在企业自己的服务器上</span></div>
+            <span class="card-ico card-ico-sm" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <div class="card-txt"><strong data-i18n="sec1T">数据留在企业内部</strong><span data-i18n="sec1D">可部署在企业自己的<span class="nw">服务器上</span></span></div>
           </div>
           <div class="sec-chip" role="listitem">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c1.2-3.2 3.4-4.8 6-4.8s4.8 1.6 6 4.8"/><path d="M17 11h4M19 9v4"/></svg>
-            <div><strong data-i18n="sec2T">按岗位分配权限</strong><span data-i18n="sec2D">AI 能查的范围和员工本人一致</span></div>
+            <span class="card-ico card-ico-sm" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c1.2-3.2 3.4-4.8 6-4.8s4.8 1.6 6 4.8"/><path d="M17 11h4M19 9v4"/></svg></span>
+            <div class="card-txt"><strong data-i18n="sec2T">按岗位分配权限</strong><span data-i18n="sec2D">AI 能查的范围和员工<span class="nw">本人一致</span></span></div>
           </div>
           <div class="sec-chip" role="listitem">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <div><strong data-i18n="sec3T">隐私自动隐藏</strong><span data-i18n="sec3D">车主姓名、车架号按岗位隐藏</span></div>
+            <span class="card-ico card-ico-sm" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <div class="card-txt"><strong data-i18n="sec3T">隐私自动隐藏</strong><span data-i18n="sec3D">车主姓名、车架号按<span class="nw">岗位隐藏</span></span></div>
           </div>
           <div class="sec-chip" role="listitem">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
-            <div><strong data-i18n="sec4T">每次操作都有记录</strong><span data-i18n="sec4D">人工和 AI 的每次查询都能追溯</span></div>
+            <span class="card-ico card-ico-sm" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+            <div class="card-txt"><strong data-i18n="sec4T">每次操作都有记录</strong><span data-i18n="sec4D">人工和 AI 的每次查询<span class="nw">都能追溯</span></span></div>
           </div>
           <div class="sec-chip" role="listitem">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
-            <div><strong data-i18n="sec5T">源代码公开</strong><span data-i18n="sec5D">采用 Apache-2.0 开源协议，可自行审查</span></div>
+            <span class="card-ico card-ico-sm" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
+            <div class="card-txt"><strong data-i18n="sec5T">源代码公开</strong><span data-i18n="sec5D">采用 Apache-2.0 协议，<span class="nw">可自行审查</span></span></div>
           </div>
         </div>
       </div>

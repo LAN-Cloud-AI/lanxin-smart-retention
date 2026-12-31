@@ -17,6 +17,114 @@
   var isWecomPage = document.body && document.body.getAttribute("data-page") === "wecom";
   var lang = "zh";
   var cardDone = false;
+  var activeHeroFlow = "accident";
+
+  var HERO_FLOWS_ZH = {
+    accident: {
+      b1: "在修满 14 天", b1Cls: "tag tag-red",
+      t1: "上海浦东旗舰店 · YC-9 在修超期",
+      s1: "系统每日巡检自动命中，无需人工翻表",
+      rule: "命中规则：匹配责任人并逐级上报",
+      b2: "仅限本店可见",
+      t2: "自动锁定门店经理与华东督导",
+      s2: "责任人：陈思远 · 车主隐私按岗自动隐藏",
+      res: "办公端直达 · 一键回传闭环",
+      b3: "已确认交车时间",
+      t3: "客诉发生前完成回访与排期",
+    },
+    wecom: {
+      b1: "10 分钟预警", b1Cls: "tag tag-amber",
+      t1: "YC-9 专属服务群 · 车主咨询常规保养",
+      s1: "自动排除客套话，精准识别真实诉求",
+      rule: "命中规则：10 分钟预警 · 30 分钟计超时",
+      b2: "专属服务顾问",
+      t2: "实时提醒归属门店服务顾问接单",
+      s2: "责任人：周明哲 · 响应计时同步看板",
+      res: "4 分 18 秒回复 · 自动计入门店公平评分",
+      b3: "达标已回复",
+      t3: "4 分钟内帮车主预约周六上午工位",
+    },
+    nss: {
+      b1: "交付第 89 天", b1Cls: "tag tag-blue",
+      t1: "全新 YC-7 新车主 · 问卷前黄金关怀期",
+      s1: "官方 90 天满意度问卷发出前 1 天自动触发",
+      rule: "命中规则：打分前提前电话关怀车主",
+      b2: "仅限本店可见",
+      t2: "派发至交付门店专属服务顾问回访",
+      s2: "责任人：赵明辉 · 提前解答用车疑问",
+      res: "结果实时回传 · 每周自动生成满意度周报",
+      b3: "已完成提前回访",
+      t3: "把事后被动挨批变成事前主动提分",
+    },
+  };
+
+  function renderHeroFlow(key, animate) {
+    var canvas = document.getElementById("heroFlowCanvas");
+    if (!canvas || !HERO_FLOWS_ZH[key]) return;
+    activeHeroFlow = key;
+    canvas.setAttribute("data-active-flow", key);
+    var prefix = key === "accident" ? "hfF1" : key === "wecom" ? "hfF2" : "hfF3";
+    var zh = HERO_FLOWS_ZH[key];
+    var pick = function (suffix, zhVal) {
+      return lang === "en" && EN[prefix + suffix] ? EN[prefix + suffix] : zhVal;
+    };
+    var set = function (id, txt, cls) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      if (cls) el.className = cls;
+    };
+    set("hfBadge1", pick("B1", zh.b1), zh.b1Cls);
+    var ico1 = document.getElementById("hfIco1");
+    if (ico1) {
+      ico1.className = "hf-node-ico " + (key === "accident" ? "hf-ico-red" : key === "wecom" ? "hf-ico-amber" : "hf-ico-blue");
+    }
+    set("hfTitle1", pick("T1", zh.t1));
+    set("hfSub1", pick("S1", zh.s1));
+    set("hfRuleChip", pick("Rule", zh.rule));
+    set("hfBadge2", pick("B2", zh.b2));
+    set("hfTitle2", pick("T2", zh.t2));
+    set("hfSub2", pick("S2", zh.s2));
+    set("hfResultChip", pick("Res", zh.res));
+    set("hfBadge3", pick("B3", zh.b3));
+    set("hfTitle3", pick("T3", zh.t3));
+    canvas.querySelectorAll(".hf-tab").forEach(function (btn) {
+      var on = btn.getAttribute("data-flow") === key;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (animate) {
+      canvas.querySelectorAll(".hf-node").forEach(function (n) {
+        n.classList.remove("is-swapping");
+        void n.offsetWidth;
+        n.classList.add("is-swapping");
+      });
+    }
+  }
+
+  function initHeroFlow() {
+    var canvas = document.getElementById("heroFlowCanvas");
+    if (!canvas) return;
+    var order = ["accident", "wecom", "nss"];
+    var paused = false;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    canvas.querySelectorAll(".hf-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        paused = true;
+        renderHeroFlow(btn.getAttribute("data-flow"), true);
+      });
+    });
+    canvas.addEventListener("mouseenter", function () { paused = true; });
+    canvas.addEventListener("mouseleave", function () { paused = false; });
+    renderHeroFlow("accident", false);
+    if (!reduced) {
+      setInterval(function () {
+        if (paused || document.hidden) return;
+        var next = order[(order.indexOf(activeHeroFlow) + 1) % order.length];
+        renderHeroFlow(next, true);
+      }, 5200);
+    }
+  }
 
   function t(key) {
     if (lang === "en" && EN[key]) return EN[key];
@@ -49,6 +157,7 @@
     }
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
     renderCard();
+    renderHeroFlow(activeHeroFlow, false);
   }
 
   function activateTab(group, key, focusTab) {
@@ -225,5 +334,6 @@
     }
 
     initAppleStack();
+    initHeroFlow();
   });
 })();
