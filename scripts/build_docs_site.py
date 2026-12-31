@@ -31,6 +31,17 @@ PAGES = [
     ("deployment", "生产部署与安全", "企业统一身份认证、飞书应用、DMS 数据源对接与生产上线安全基线"),
 ]
 
+PAGE_KEYWORDS = {
+    "index": "兰芯智能保客文档中心,快速开始,售后保客演示环境,汽车售后AI运营中台,兰芯云朵",
+    "architecture": "兰芯智能保客架构,售后保客四层架构,汽车售后运营中台架构,MCP架构,兰芯云朵",
+    "services": "兰芯智能保客子系统,售后保客服务清册,BoardUI设计系统,lanxin-auth,兰芯云朵",
+    "roles": "五级角色权限,RBAC行级隔离,售后保客数据脱敏,MCP工具授权矩阵,兰芯智能保客",
+    "ai-assistant": "Model Context Protocol,兰芯保客MCP,汽车售后AI助理,RFC 9728,OAuth 2.0受保护资源",
+    "white-label": "主机厂品牌白标,多品牌配置切换,oem_brand.json,经销商集团保客定制,兰芯智能保客",
+    "sample-data": "汽车售后合成数据集,确定性样板数据,云驰汽车样板数据,售后保客数据模型,兰芯智能保客",
+    "deployment": "私有化生产部署,Casdoor统一身份认证,飞书交互卡片对接,DMS数据源对接,Cloudflare Containers",
+}
+
 ROLE_LABEL = {
     "user": "普通用户",
     "store": "门店",
@@ -139,15 +150,134 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
         if slug != "index"
         else "兰芯智能保客文档中心 · 集团售后保客的 AI 运营中台"
     )
+    full_title = f"{page_title} | 兰芯云朵"
+    desc_text = f"兰芯智能保客（集团售后保客的 AI 运营中台）技术文档：{lead}"
+    keywords_text = PAGE_KEYWORDS.get(slug, "兰芯智能保客,技术文档,售后保客,兰芯云朵")
+    canonical_url = (
+        "https://retention.lancloudtech.com/docs/"
+        if slug == "index"
+        else f"https://retention.lancloudtech.com/docs/{slug}.html"
+    )
+    og_image_url = "https://retention.lancloudtech.com/assets/og-retention-v1.png"
+    og_type = "website" if slug == "index" else "article"
+    breadcrumb_items = [
+        {"@type": "ListItem", "position": 1, "name": "兰芯智能保客", "item": "https://retention.lancloudtech.com/"},
+        {"@type": "ListItem", "position": 2, "name": "文档中心", "item": "https://retention.lancloudtech.com/docs/"},
+    ]
+    if slug != "index":
+        breadcrumb_items.append(
+            {"@type": "ListItem", "position": 3, "name": title, "item": canonical_url}
+        )
+    json_ld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "@id": "https://lancloudtech.com/#organization",
+                    "name": "四川兰芯云朵智能科技有限公司",
+                    "alternateName": ["兰芯云朵", "LAN Cloud AI"],
+                    "url": "https://lancloudtech.com/",
+                    "logo": {
+                        "@type": "ImageObject",
+                        "url": "https://retention.lancloudtech.com/assets/logo/icon-180.png",
+                        "width": 180,
+                        "height": 180,
+                    },
+                    "email": "lance@lancloudtech.com",
+                    "telephone": "+86-17380566771",
+                    "contactPoint": [
+                        {
+                            "@type": "ContactPoint",
+                            "contactType": "sales",
+                            "url": "https://retention.lancloudtech.com/contact/wecom/",
+                            "email": "lance@lancloudtech.com",
+                            "telephone": "+86-17380566771",
+                            "availableLanguage": ["zh-CN", "en"],
+                        }
+                    ],
+                    "sameAs": [
+                        "https://lancloudtech.com/",
+                        "https://github.com/LAN-Cloud-AI",
+                        "https://github.com/LAN-Cloud-AI/lanxin-smart-retention",
+                    ],
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://retention.lancloudtech.com/#website",
+                    "url": "https://retention.lancloudtech.com/",
+                    "name": "兰芯智能保客",
+                    "alternateName": "Lanxin Smart Retention",
+                    "publisher": {"@id": "https://lancloudtech.com/#organization"},
+                    "inLanguage": ["zh-CN", "en"],
+                },
+                {
+                    "@type": "TechArticle",
+                    "@id": f"{canonical_url}#article",
+                    "url": canonical_url,
+                    "headline": page_title,
+                    "name": full_title,
+                    "description": desc_text,
+                    "image": og_image_url,
+                    "author": {"@id": "https://lancloudtech.com/#organization"},
+                    "publisher": {"@id": "https://lancloudtech.com/#organization"},
+                    "isPartOf": {"@id": "https://retention.lancloudtech.com/#website"},
+                    "about": {
+                        "@type": "SoftwareApplication",
+                        "name": "兰芯智能保客",
+                        "url": "https://retention.lancloudtech.com/",
+                    },
+                    "datePublished": "2026-12-31",
+                    "dateModified": "2026-12-31",
+                    "inLanguage": "zh-CN",
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": f"{canonical_url}#breadcrumb",
+                    "itemListElement": breadcrumb_items,
+                },
+            ],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+    esc_title = html.escape(full_title)
+    esc_page_title = html.escape(page_title)
+    esc_desc = html.escape(desc_text)
+    esc_kw = html.escape(keywords_text)
     return f"""<!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{page_title} | 兰芯云朵</title>
-  <meta name="description" content="兰芯智能保客（集团售后保客的 AI 运营中台）技术文档：{html.escape(lead)}">
+  <title>{esc_title}</title>
+  <meta name="description" content="{esc_desc}">
+  <meta name="keywords" content="{esc_kw}">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <link rel="canonical" href="{canonical_url}">
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="兰芯智能保客 · 兰芯云朵">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="{esc_page_title}">
+  <meta property="og:description" content="{esc_desc}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{og_image_url}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="兰芯智能保客 · 集团售后保客的 AI 运营中台">
+  <meta itemprop="name" content="{esc_page_title}">
+  <meta itemprop="description" content="{esc_desc}">
+  <meta itemprop="image" content="{og_image_url}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc_page_title}">
+  <meta name="twitter:description" content="{esc_desc}">
+  <meta name="twitter:image" content="{og_image_url}">
+  <meta name="twitter:image:alt" content="兰芯智能保客 · 集团售后保客的 AI 运营中台">
   <link rel="icon" href="../assets/logo/lan-mark-bright.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/logo/icon-180.png">
+  <script type="application/ld+json">
+{json_ld}
+  </script>
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./docs.css">
@@ -187,7 +317,9 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
       <div class="side-foot">
         <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub 代码仓库</a>
         <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/issues" target="_blank" rel="noopener">问题与建议反馈</a>
-        <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>
+        <a href="../contact/wecom/">企业微信联系销售经理</a>
+        <a href="mailto:lance@lancloudtech.com?subject=%E9%A2%84%E7%BA%A6%E5%85%B0%E8%8A%AF%E6%99%BA%E8%83%BD%E4%BF%9D%E5%AE%A2%E6%BC%94%E7%A4%BA">lance@lancloudtech.com</a>
+        <a href="tel:+86-17380566771">+86 173 8056 6771</a>
       </div>
     </aside>
     <main class="docs-main" id="doc">
@@ -203,8 +335,36 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
 
   <footer class="site-footer">
     <div class="container" style="max-width:1280px">
-      <div class="footer-legal" style="padding-top:0">
-        <div><p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源许可协议</p></div>
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="../" aria-label="兰芯云朵">
+            <span class="brand-mark">
+              <img class="mark-light" src="../assets/logo/lan-mark-bright.svg" width="230" height="88" alt="">
+              <img class="mark-dark" src="../assets/logo/lan-mark-black.svg" width="230" height="88" alt="">
+            </span>
+            <span class="brand-copy"><span class="brand-name">兰芯云朵</span><small>LAN CLOUD AI</small></span>
+          </a>
+          <p>让前沿 AI 能力深度融入企业日常经营。</p>
+        </div>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="../">产品官网</a>
+          <a href="https://demo-retention.lancloudtech.com/" target="_blank" rel="noopener">在线体验</a>
+          <a href="./">文档中心</a>
+          <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://lancloudtech.com" target="_blank" rel="noopener">兰芯云朵官网</a>
+        </nav>
+        <div class="footer-contact">
+          <a href="../contact/wecom/">企业微信</a>
+          <a href="mailto:lance@lancloudtech.com?subject=%E9%A2%84%E7%BA%A6%E5%85%B0%E8%8A%AF%E6%99%BA%E8%83%BD%E4%BF%9D%E5%AE%A2%E6%BC%94%E7%A4%BA">lance@lancloudtech.com</a>
+          <a href="tel:+86-17380566771">+86 173 8056 6771</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <div>
+          <p>四川兰芯云朵智能科技有限公司 · Apache-2.0 开源许可协议</p>
+          <p>统一社会信用代码：91510100MAEP9GMR9R</p>
+          <p>中国（四川）自由贸易试验区成都高新区新程南一路19号3栋15层1501-1504号</p>
+        </div>
         <div class="footer-reg"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2026002396号</a><a href="https://lancloudtech.com" target="_blank" rel="noopener">兰芯云朵官网</a><span>© 2026 LAN Cloud AI</span></div>
       </div>
     </div>

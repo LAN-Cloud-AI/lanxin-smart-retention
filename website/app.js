@@ -12,6 +12,9 @@
   var zhDesc = descMeta ? descMeta.getAttribute("content") : "";
   var zhOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
   var zhOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
+  var qrImg = document.getElementById("wecomQrImg");
+  var zhQrAlt = qrImg ? qrImg.getAttribute("alt") : "";
+  var isWecomPage = document.body && document.body.getAttribute("data-page") === "wecom";
   var lang = "zh";
   var cardDone = false;
 
@@ -30,10 +33,15 @@
       if (lang === "en" && EN[key]) el.innerHTML = EN[key];
       else el.innerHTML = zhCache.get(el);
     });
-    document.title = lang === "en" && EN._title ? EN._title : zhTitle;
-    if (descMeta) descMeta.setAttribute("content", lang === "en" && EN._desc ? EN._desc : zhDesc);
-    if (ogTitleMeta) ogTitleMeta.setAttribute("content", lang === "en" && EN._ogTitle ? EN._ogTitle : zhOgTitle);
-    if (ogDescMeta) ogDescMeta.setAttribute("content", lang === "en" && EN._ogDesc ? EN._ogDesc : zhOgDesc);
+    var enTitle = isWecomPage ? EN._wecomTitle : EN._title;
+    var enDesc = isWecomPage ? EN._wecomDesc : EN._desc;
+    var enOgTitle = isWecomPage ? EN._wecomOgTitle : EN._ogTitle;
+    var enOgDesc = isWecomPage ? EN._wecomOgDesc : EN._ogDesc;
+    document.title = lang === "en" && enTitle ? enTitle : zhTitle;
+    if (descMeta) descMeta.setAttribute("content", lang === "en" && enDesc ? enDesc : zhDesc);
+    if (ogTitleMeta) ogTitleMeta.setAttribute("content", lang === "en" && enOgTitle ? enOgTitle : zhOgTitle);
+    if (ogDescMeta) ogDescMeta.setAttribute("content", lang === "en" && enOgDesc ? enOgDesc : zhOgDesc);
+    if (qrImg) qrImg.setAttribute("alt", lang === "en" && EN._wecomQrAlt ? EN._wecomQrAlt : zhQrAlt);
     var btn = document.getElementById("langToggle");
     if (btn) btn.setAttribute("aria-label", lang === "en" ? "切换为中文" : "Switch to English");
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
@@ -117,6 +125,21 @@
       });
       nav.addEventListener("click", function (e) {
         if (e.target.closest("a")) { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); }
+      });
+    }
+
+    var returnLink = document.querySelector("[data-card-return]");
+    if (returnLink) {
+      returnLink.addEventListener("click", function (e) {
+        if (!document.referrer) return;
+        try {
+          var ref = new URL(document.referrer);
+          if (ref.origin !== window.location.origin) return;
+        } catch (_) {
+          return;
+        }
+        e.preventDefault();
+        window.history.back();
       });
     }
   });

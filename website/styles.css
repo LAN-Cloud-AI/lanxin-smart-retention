@@ -376,19 +376,147 @@ html[lang="en"] .primary-nav a { padding: 8px 8px; font-size: 13.5px; }
 .path-steps strong { display: block; font-size: 16px; margin-bottom: 5px; }
 .path-steps p { margin: 0; font-size: 13.5px; line-height: 1.64; color: var(--text-2); }
 
-/* CTA */
+/* CTA / Contact Channels (Ordered 1 -> 2 -> 3) */
 .cta-section { padding: 88px 0; }
 .cta-box {
-  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr); gap: 40px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr); gap: 44px; align-items: center;
   padding: 48px 52px; border-radius: var(--radius-xl);
   background: linear-gradient(120deg, #071e4d 0%, #003999 55%, #0047bd 100%);
   color: #fff; box-shadow: var(--shadow-lg);
 }
 .cta-box h2 { margin: 0 0 14px; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.28; color: #fff; letter-spacing: -0.02em; }
-.cta-box p { margin: 0; font-size: 16px; line-height: 1.72; color: rgba(255, 255, 255, 0.9); }
-.cta-actions { display: flex; flex-direction: column; gap: 12px; }
-.cta-actions .btn { width: 100%; }
-.cta-mail { text-align: center; font-size: 13.5px; color: rgba(255, 255, 255, 0.86); }
+.cta-box p { margin: 0; font-size: 16px; line-height: 1.74; color: rgba(255, 255, 255, 0.9); }
+.cta-box :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.cta-channels { display: flex; flex-direction: column; gap: 12px; }
+.cta-channel {
+  display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 13px 18px;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(7, 22, 54, 0.34); color: #ffffff; text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.cta-channel:hover {
+  background: rgba(7, 22, 54, 0.54); border-color: rgba(255, 255, 255, 0.5);
+  text-decoration: none; transform: translateY(-1px);
+}
+.cta-channel-primary {
+  background: #ffffff; border-color: #ffffff; color: #0b1526;
+  box-shadow: 0 10px 24px -10px rgba(4, 12, 30, 0.38);
+}
+.cta-channel-primary:hover { background: #f2f6ff; border-color: #dbeafe; }
+.cta-ch-ico {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.14); color: #ffffff;
+}
+.cta-channel-primary .cta-ch-ico { background: #e8f0fd; color: #0044b5; }
+.cta-ch-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.cta-ch-meta {
+  display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+  line-height: 1.35; letter-spacing: 0.02em; color: #dbeafe;
+}
+.cta-channel-primary .cta-ch-meta { color: #0044b5; }
+.cta-ch-num { font-variant-numeric: tabular-nums; }
+.cta-ch-val {
+  font-size: 15.5px; font-weight: 700; line-height: 1.35; color: #ffffff;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.cta-channel-primary .cta-ch-val { color: #0b1526; }
+.cta-ch-arrow { flex-shrink: 0; color: #dbeafe; display: inline-flex; }
+.cta-channel-primary .cta-ch-arrow { color: #0044b5; }
+
+/* WeCom Official Business Card Page (/contact/wecom/) */
+.wecom-section {
+  padding: 56px 0 76px;
+  background:
+    radial-gradient(760px 400px at 14% -4%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 65%),
+    radial-gradient(620px 360px at 90% 102%, color-mix(in srgb, #00a3ff 7%, transparent), transparent 65%),
+    var(--bg);
+}
+.wecom-grid {
+  max-width: 980px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 412px) minmax(0, 1fr); gap: 48px; align-items: center;
+}
+.wecom-qr-card {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg); padding: 34px 30px 30px; text-align: center;
+}
+.wecom-badge {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px;
+  border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink);
+  font-size: 13px; font-weight: 700;
+}
+.wecom-qr-card h1 {
+  margin: 14px 0 0; font-size: clamp(23px, 2.5vw, 27px); line-height: 1.28;
+  letter-spacing: -0.02em; font-weight: 800;
+}
+.wecom-qr-frame {
+  width: 236px; max-width: 100%; margin: 22px auto 18px; padding: 12px;
+  border-radius: 16px; border: 1px solid #dfe5ef; background: #ffffff; box-shadow: var(--shadow-sm);
+}
+.wecom-qr-frame img {
+  width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; background: #ffffff;
+}
+.wecom-guide {
+  margin: 0 auto; max-width: 34ch; font-size: 14.5px; line-height: 1.72;
+  color: var(--text-2); text-wrap: pretty;
+}
+.wecom-guide-inapp { display: none; }
+html.is-wechat-browser .wecom-guide-default { display: none; }
+html.is-wechat-browser .wecom-guide-inapp { display: block; }
+
+.wecom-channels-panel h2 {
+  margin: 0 0 10px; font-size: clamp(22px, 2.3vw, 26px); line-height: 1.3;
+  letter-spacing: -0.015em; font-weight: 800;
+}
+.wecom-channels-lead {
+  margin: 0 0 22px; font-size: 15px; line-height: 1.74; color: var(--text-2);
+}
+.wecom-channel-list {
+  list-style: none; margin: 0 0 24px; padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--bg-elev); overflow: hidden;
+}
+.wecom-channel-list li { border-bottom: 1px solid var(--border); }
+.wecom-channel-list li:last-child { border-bottom: 0; }
+.wecom-ch-row {
+  display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 14px 20px;
+  color: var(--text); text-decoration: none; transition: background-color .15s ease;
+}
+a.wecom-ch-row:hover { background: var(--bg-soft); text-decoration: none; }
+.wecom-ch-row.is-active { background: color-mix(in srgb, var(--brand-soft) 45%, var(--bg-elev)); }
+.wecom-ch-step {
+  width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-subtle); color: var(--text-2);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.wecom-ch-row.is-active .wecom-ch-step { background: var(--brand-fill); color: #ffffff; }
+.wecom-ch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.wecom-ch-name { font-size: 12.5px; font-weight: 700; color: var(--text-3); line-height: 1.35; }
+.wecom-ch-row.is-active .wecom-ch-name { color: var(--brand-ink); }
+.wecom-ch-detail {
+  font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.4;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+a.wecom-ch-row:hover .wecom-ch-detail { color: var(--brand); }
+.wecom-ch-chevron { flex-shrink: 0; color: var(--text-3); display: inline-flex; }
+a.wecom-ch-row:hover .wecom-ch-chevron { color: var(--brand); }
+.wecom-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* 404 Not Found Page */
+.notfound-section { padding: 84px 0 96px; }
+.notfound-panel {
+  max-width: 620px; margin: 0 auto; text-align: center;
+  padding: 48px 36px; border-radius: var(--radius-xl);
+  border: 1px solid var(--border); background: var(--bg-elev); box-shadow: var(--shadow-md);
+}
+.notfound-code {
+  margin: 0 0 8px; font-size: 56px; font-weight: 800; line-height: 1;
+  letter-spacing: -0.03em; color: var(--brand); font-variant-numeric: tabular-nums;
+}
+.notfound-panel h1 { margin: 0 0 14px; font-size: clamp(24px, 3vw, 30px); line-height: 1.3; }
+.notfound-lead { margin: 0 0 28px; font-size: 15.5px; line-height: 1.74; color: var(--text-2); }
+.notfound-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); background: var(--bg-soft); padding: 48px 0 32px; color: var(--text-2); font-size: 14px; }
@@ -436,6 +564,7 @@ html[lang="en"] .primary-nav a { padding: 8px 8px; font-size: 13.5px; }
   }
   .primary-nav.open { display: flex; }
   .primary-nav a { padding: 12px; font-size: 15px; }
+  .wecom-grid { grid-template-columns: 1fr; max-width: 480px; gap: 32px; }
 }
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
@@ -449,7 +578,13 @@ html[lang="en"] .primary-nav a { padding: 8px 8px; font-size: 13.5px; }
   .hero-visual { padding: 0; }
   .header-actions .btn-sm { display: none; }
   .theme-switch { display: none; }
-  .results, .cta-box { padding: 28px 22px; }
+  .results, .cta-box { padding: 28px 20px; }
+  .cta-channel { padding: 12px 15px; gap: 12px; }
+  .wecom-section { padding: 36px 0 56px; }
+  .wecom-qr-card { padding: 26px 20px 24px; }
+  .wecom-qr-frame { width: 212px; }
+  .wecom-actions .btn, .notfound-actions .btn { width: 100%; }
+  .notfound-panel { padding: 36px 22px; }
   .reminder-demo { margin-top: 44px; padding-top: 40px; }
   .footer-main { grid-template-columns: 1fr; }
   .footer-legal { flex-direction: column; }
@@ -458,5 +593,5 @@ html[lang="en"] .primary-nav a { padding: 8px 8px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .problem-card { transform: none !important; transition: background-color .12s, border-color .12s, color .12s; }
+  .btn, .problem-card, .cta-channel { transform: none !important; transition: background-color .12s, border-color .12s, color .12s; }
 }
