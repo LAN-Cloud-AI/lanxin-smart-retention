@@ -144,11 +144,42 @@ def scan_repo(strict: bool = True) -> tuple[list[str], list[str]]:
     return leak_issues, ui_issues
 
 
+BRAND_ASSET_NAMES = {
+    "logo-white.png", "logo-white@2x.png", "logo-blue.png", "logo-blue@2x.png", "favicon.ico",
+    "icon-16.png", "icon-32.png", "icon-48.png", "icon-180.png", "icon-192.png", "icon-512.png",
+}
+
+
+def scan_brand_assets() -> list[str]:
+    """所有子系统内的品牌图片必须与 packages/design-system/brand 中的兰芯云朵标准资产逐字节一致。"""
+    import hashlib
+
+    canon_dir = REPO_ROOT / "packages" / "design-system" / "brand"
+    canon = {}
+    for name in BRAND_ASSET_NAMES:
+        p = canon_dir / name
+        if p.is_file():
+            canon[name] = hashlib.md5(p.read_bytes()).hexdigest()
+    issues: list[str] = []
+    for dp, dns, fns in os.walk(REPO_ROOT):
+        dns[:] = [d for d in dns if d not in SKIP_DIRS]
+        for fn in fns:
+            if fn not in canon:
+                continue
+            fp = Path(dp) / fn
+            if fp.parent == canon_dir:
+                continue
+            if hashlib.md5(fp.read_bytes()).hexdigest() != canon[fn]:
+                issues.append(f"[brand-asset] {fp.relative_to(REPO_ROOT).as_posix()} differs from canonical LAN Cloud AI asset")
+    return issues
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="兰芯智能保客零泄漏与 UI 规范门禁")
     ap.add_argument("--strict", action="store_true", help="发现任何问题均以非 0 退出")
     args = ap.parse_args()
     leaks, ui = scan_repo(strict=args.strict)
+    leaks.extend(scan_brand_assets())
     print(f"Desensitization & UI Gate Summary: {len(leaks)} brand/secret leaks, {len(ui)} UI violations.")
     for item in leaks[:40]:
         print("  LEAK:", item)

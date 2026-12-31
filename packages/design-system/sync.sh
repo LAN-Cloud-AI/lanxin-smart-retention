@@ -52,4 +52,14 @@ for site in "$ROOT/services/dms-sync/app/static" "$ROOT/maps/store-map" "$ROOT/m
   done
 done
 
+# 子系统自带的独立品牌目录（模板直接引用 /static/brand/*）
+for legacy in "$ROOT/apps/accident/static/brand" "$ROOT/apps/wecom/static/brand" "$ROOT/services/dms-sync/static/brand"; do
+  [[ -d "$legacy" ]] || continue
+  for f in $BRAND_FILES; do
+    if [[ -f "$SRC/brand/$f" ]]; then
+      install -m 644 "$SRC/brand/$f" "$legacy/$f"
+    fi
+  done
+done
+
 echo "Design system & brand assets synced."
