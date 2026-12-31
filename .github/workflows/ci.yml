@@ -21,5 +21,11 @@ jobs:
           pip install --no-deps -e packages/lanxin-brand -e packages/lanxin-auth -e services/mcp
       - name: Run zero-leak & UI compliance gate
         run: python scripts/verify_desensitization.py --strict
+      - name: Run website business-copy gate
+        run: python scripts/verify_website_copy.py
+      - name: Check docs center is up to date
+        run: |
+          python scripts/build_docs_site.py
+          git diff --exit-code -- website/docs
       - name: Run core auth & MCP tests
         run: pytest -q packages/lanxin-auth/tests/test_roles_phase1.py services/mcp/tests/test_policy.py services/mcp/tests/test_masking.py

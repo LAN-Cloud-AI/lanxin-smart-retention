@@ -3,332 +3,580 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>兰芯智能保客 · AI 原生汽车主机厂售后保客运营中台与同权 MCP 底座 | 兰芯云朵</title>
-  <meta name="description" content="兰芯智能保客（Lanxin Smart Retention）由兰芯云朵（LAN Cloud AI）开源：面向汽车主机厂（OEM）的 AI 原生售后保客运营中台、五大保客闭环、LanClaw 通知网关与 OAuth 2.0 五级角色同权 MCP 底座。">
-  <link rel="icon" href="./assets/logo/logo无背景蓝色-180.png">
+  <title>兰芯智能保客 · 主机厂售后保客的 AI 运营中台 | 兰芯云朵</title>
+  <meta name="description" content="兰芯智能保客由兰芯云朵（LAN Cloud AI）出品：帮助汽车主机厂把全国门店、车辆、车主与服务群连成一张网，让每一个流失风险都能被及时发现、指派到人、有据可查。">
+  <meta property="og:title" content="兰芯智能保客 · 主机厂售后保客的 AI 运营中台">
+  <meta property="og:description" content="一张客户网 · 五个保客场景 · 一位安全可控的 AI 助理。兰芯云朵出品。">
+  <link rel="icon" href="./assets/logo/lan-mark-bright.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/logo/WEB-logo-180.png">
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="site-nav">
-    <div class="container nav-inner">
-      <a class="nav-brand" href="#">
-        <img src="./assets/logo/logo无背景蓝色-180.png" alt="兰芯云朵">
-        <span data-i18n="brandTitle">兰芯智能保客</span>
-        <span class="brand-sub" data-i18n="brandVendor">兰芯云朵开源</span>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="兰芯智能保客 · 兰芯云朵">
+        <span class="brand-mark">
+          <img class="mark-light" src="./assets/logo/lan-mark-bright.svg" width="230" height="88" alt="">
+          <img class="mark-dark" src="./assets/logo/lan-mark-black.svg" width="230" height="88" alt="">
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name" data-i18n="brandVendor">兰芯云朵</span>
+          <small>LAN CLOUD AI</small>
+        </span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product" data-i18n="brandProduct">兰芯智能保客</span>
       </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#silos" data-i18n="navSilos">核心叙事</a>
-        <a href="#architecture" data-i18n="navArch">全景架构</a>
-        <a href="#scenarios" data-i18n="navLoops">五大业务闭环</a>
-        <a href="#mcp-playground" data-i18n="navMcp">同权 MCP 沙盒</a>
-        <a href="#whitelabel" data-i18n="navWhiteLabel">OEM 白标换牌</a>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="主导航">
+        <a href="#problems" data-i18n="navProblems">痛点</a>
+        <a href="#scenarios" data-i18n="navScenarios">场景</a>
+        <a href="#advantages" data-i18n="navAdvantages">优势</a>
+        <a href="#roles" data-i18n="navRoles">角色价值</a>
+        <a href="#security" data-i18n="navSecurity">安全</a>
+        <a href="#cooperation" data-i18n="navCoop">合作模式</a>
+        <a href="./docs/" data-i18n="navDocs">文档</a>
       </nav>
-      <div class="nav-actions">
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="切换深浅主题">深色</button>
-        <button type="button" class="icon-btn" id="langToggle" data-i18n="langBtn">EN</button>
-        <a class="btn-primary" href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub</a>
+
+      <div class="header-actions">
+        <div class="theme-switch" role="group" aria-label="外观模式">
+          <button type="button" data-theme-option="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+          </button>
+          <button type="button" data-theme-option="light" aria-pressed="false" title="白天" aria-label="白天">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg>
+          </button>
+          <button type="button" data-theme-option="dark" aria-pressed="false" title="黑夜" aria-label="黑夜">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg>
+          </button>
+        </div>
+        <button type="button" class="lang-btn" id="langToggle" data-i18n="langBtn" aria-label="Switch to English">EN</button>
+        <a class="btn btn-primary btn-sm" href="#contact" data-i18n="navCta">预约演示</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="菜单"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- Hero Section -->
-    <section class="hero">
+  <main id="main">
+    <!-- 1. 是什么 -->
+    <section class="hero" id="product">
       <div class="container hero-grid">
-        <div>
-          <div class="hero-kicker">
-            <span class="kicker-dot"></span>
-            <span data-i18n="heroKicker">Apache-2.0 开源 · 兰芯云朵 (LAN Cloud AI) 出品</span>
-          </div>
-          <h1>
-            <span data-i18n="heroH1a">AI 原生汽车主机厂</span><br>
-            <span class="accent" data-i18n="heroH1b">售后保客运营中台与同权 MCP 底座</span>
-          </h1>
-          <p class="hero-lead" data-i18n="heroLead">
-            告别割裂的 DMS 报表、沉睡的客户群与裸奔的 AI 助手。兰芯智能保客将全国门店主数据治理、五大高价值保客业务闭环、LanClaw 统一交互卡片网关、双空间地图与 OAuth 2.0 五级角色同权 MCP 服务融为一体，预置 1.8 万车级全链路样板数据，单机一条命令开箱运行。
-          </p>
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="heroEyebrow">兰芯云朵出品 · 汽车售后保客解决方案</p>
+          <h1><span data-i18n="heroH1a">兰芯智能保客</span><br><span class="accent" data-i18n="heroH1b">主机厂售后保客的 AI 运营中台</span></h1>
+          <p class="hero-lead" data-i18n="heroLead">把全国门店、车辆、车主和服务群连成一张网。每一个流失风险都能被及时发现、指派到人、有据可查；再配上一位懂业务、守规矩的 AI 助理。</p>
+          <ul class="hero-pillars">
+            <li><span class="pill-ico">1</span><span data-i18n="heroP1">一张客户网</span></li>
+            <li><span class="pill-ico">5</span><span data-i18n="heroP2">五个保客场景</span></li>
+            <li><span class="pill-ico">AI</span><span data-i18n="heroP3">一位安全可控的 AI 助理</span></li>
+          </ul>
           <div class="hero-cta">
-            <a class="btn-primary" href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener" data-i18n="ctaGithub">访问 GitHub 开源仓库</a>
-            <a class="btn-secondary" href="#mcp-playground" data-i18n="ctaMcp">在线体验 MCP 权限沙盒</a>
-            <a class="btn-secondary" href="#architecture" data-i18n="ctaArch">浏览四层全景架构</a>
-          </div>
-          <div class="metrics-row">
-            <div class="metric-box">
-              <div class="metric-val" data-i18n="m1Val">12 + 2</div>
-              <div class="metric-label" data-i18n="m1Lab">现役协同系统与双空间地图</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-val" data-i18n="m2Val">39 Tools</div>
-              <div class="metric-label" data-i18n="m2Lab">OAuth 2.0 个人同权 MCP 工具</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-val" data-i18n="m3Val">5 级 RBAC</div>
-              <div class="metric-label" data-i18n="m3Lab">超管 / 只读 / 督导 / 门店行锁 / 用户</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-val" data-i18n="m4Val">18,000+</div>
-              <div class="metric-label" data-i18n="m4Lab">跨全系统主键对齐合成样板车</div>
-            </div>
+            <a class="btn btn-primary" href="#contact" data-i18n="heroCta1">预约产品演示</a>
+            <a class="btn btn-secondary" href="#results" data-i18n="heroCta2">查看标杆成效</a>
+            <a class="text-link" href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener" data-i18n="heroCta3">开源版本</a>
           </div>
         </div>
 
-        <div class="term-card">
-          <div class="term-hd">
-            <div class="term-dots"><span></span><span></span><span></span></div>
-            <span class="term-title" data-i18n="termTitle">quickstart · 零外部依赖沙盒模式</span>
-            <button type="button" class="copy-btn" id="copyQuickstart" data-i18n="termCopy">复制命令</button>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="frame">
+            <div class="frame-bar"><span></span><span></span><span></span><em data-i18n="heroFrame">全国经营看板</em></div>
+            <img src="./assets/screens/report.webp" width="1024" height="898" alt="" loading="eager">
           </div>
-          <pre class="term-body"><span class="c-dim"># 1. 克隆开源 OEM 样板仓库</span>
-<span class="c-cmd">git clone</span> https://github.com/LAN-Cloud-AI/lanxin-smart-retention.git
-<span class="c-cmd">cd</span> lanxin-smart-retention
-
-<span class="c-dim"># 2. 一键初始化样板数据并拉起全部 12 系统 + 双地图 + MCP</span>
-<span class="c-cmd">./start_demo.sh</span>
-
-<span class="c-ok">✓</span> 运营门户 (5级角色一键切换)   http://127.0.0.1:9004
-<span class="c-ok">✓</span> 区域报表与豁免审批          http://127.0.0.1:9013
-<span class="c-ok">✓</span> 兰芯保客 MCP (39 工具)      http://127.0.0.1:9014/docs
-<span class="c-ok">✓</span> LanClaw 云爪通知中心        http://127.0.0.1:9017
-<span class="c-ok">✓</span> 全国网点地图 &amp; 30城热力图   :9018 / :9019</pre>
-          <div class="term-foot">
-            <span data-i18n="termFoot1">默认内置「云驰汽车」210 店样板库与 5 级角色切换器</span>
-            <span data-i18n="termFoot2">无需 Casdoor / 飞书密钥即可本地完整体验</span>
+          <div class="float-card float-alert">
+            <div class="fc-head"><span class="dot dot-red"></span><strong data-i18n="heroFc1T">事故车超期提醒</strong></div>
+            <p data-i18n="heroFc1D">上海浦东旗舰店 · 3 台车辆在修已超 14 天，请今日内反馈预计交车时间</p>
+            <div class="fc-foot"><span data-i18n="heroFc1Who">责任人：陈思远</span><span class="tag tag-amber" data-i18n="heroFc1S">待反馈</span></div>
           </div>
+          <div class="float-card float-kpi">
+            <span data-i18n="heroFc2L">本周服务群及时响应率</span>
+            <strong>92.4%</strong>
+            <em class="up" data-i18n="heroFc2D">较上周 +6.1%</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="proof-strip" role="list">
+          <div class="proof-label" data-i18n="proofLabel">标杆实践 · 某央企高端越野品牌</div>
+          <div class="proof-item" role="listitem"><strong>46 → 66</strong><span data-i18n="proof1">售后满意度 NSS（分）</span></div>
+          <div class="proof-item" role="listitem"><strong>74.8% → 11.4%</strong><span data-i18n="proof2">客户群超时回复率</span></div>
+          <div class="proof-item" role="listitem"><strong data-i18n="proof3V">47 → 6.5 分钟</strong><span data-i18n="proof3">客户群平均响应时长</span></div>
+          <div class="proof-item" role="listitem"><strong data-i18n="proof4V">123 家</strong><span data-i18n="proof4">经销商全国覆盖</span></div>
         </div>
       </div>
     </section>
 
-    <!-- 3 Silos Pain vs Solution -->
-    <section class="section section-alt" id="silos">
+    <!-- 2. 解决了什么问题 -->
+    <section class="section" id="problems">
       <div class="container">
         <div class="sec-head">
-          <span class="sec-tag" data-i18n="siloTag">WHY LANXIN SMART RETENTION</span>
-          <h2 data-i18n="siloTitle">破解主机厂售后保客运营的「三座孤岛」</h2>
-          <p data-i18n="siloSub">把“人找报表”变成“事找责任人”，把“AI 闲聊”变成“严格同权、可审计的真实业务查办”。</p>
+          <span class="sec-tag" data-i18n="probTag">解决了什么问题</span>
+          <h2 data-i18n="probTitle">保客难，难在“看到了，却没人管”</h2>
+          <p data-i18n="probLead">汽车市场进入存量竞争，售后成为利润与口碑的主战场。多数主机厂并不缺报表，缺的是让问题自动找到责任人、让执行过程可追溯的运营机制。</p>
         </div>
-        <div class="silo-grid">
-          <article class="silo-card">
-            <span class="silo-badge pain">痛点一 · 主数据孤岛</span>
-            <h3>门店、车辆与客户群口径打架</h3>
-            <p class="silo-pain">DMS 导出、企微 SCRM 客户群、飞书花名册各自维护：退网门店未下线、客户群跨城乱归属、集团大客户账号污染门店考核。</p>
-            <div class="silo-divider"></div>
-            <span class="silo-badge solve">兰芯解法 · Single Source of Truth</span>
-            <p class="silo-solve">「兰芯联络人」+「门店与用户分群」统一治理 210 家一/二网门店、车辆优先企微群归属与集团大客户隔离，原子实时下发全系统。</p>
+        <div class="problem-grid">
+          <article class="problem-card">
+            <span class="p-num">01</span>
+            <h3 data-i18n="pb1T">数据各说各话</h3>
+            <p class="p-pain" data-i18n="pb1P">门店、车辆、车主、服务群分散在多个系统，退网门店未下线、客户归属混乱，各部门口径对不上。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb1S">统一为一张客户网，全国一套口径，所有场景共用。</b></p>
           </article>
-          <article class="silo-card">
-            <span class="silo-badge pain">痛点二 · 执行触达孤岛</span>
-            <h3>指标躺在报表里，一线流失没人管</h3>
-            <p class="silo-pain">事故车在修超期 14 天无人升级、S 级 VIP 维保到期漏跟、交付 90 天满意度调研滞后、企微群响应超时缺少公正评分。</p>
-            <div class="silo-divider"></div>
-            <span class="silo-badge solve">兰芯解法 · 五大闭环 + LanClaw 网关</span>
-            <p class="silo-solve">由 LanClaw 统一调度交互卡片与待办：事故车 7/10/14 天预警、VIP 督导一键回写、NSS 第 89 天前置私聊与企微 AI 语义超时榜单。</p>
+          <article class="problem-card">
+            <span class="p-num">02</span>
+            <h3 data-i18n="pb2T">报表只能事后看</h3>
+            <p class="p-pain" data-i18n="pb2P">指标躺在周报月报里，发现问题时客户早已流失，一线没有人被提醒、也没有人被追问。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb2S">异常自动变成待办，直接推送到责任人手机上。</b></p>
           </article>
-          <article class="silo-card">
-            <span class="silo-badge pain">痛点三 · AI 落地孤岛</span>
-            <h3>大模型接入要么越权，要么查不到真数据</h3>
-            <p class="silo-pain">给大模型直连数据库存在严重越权和 PII 泄漏隐患；仅做 RAG 知识库问答又无法查询实时工单、豁免审批与门店业绩。</p>
-            <div class="silo-divider"></div>
-            <span class="silo-badge solve">兰芯解法 · OAuth 2.0 个人同权 MCP</span>
-            <p class="silo-solve">39 个标准化业务工具内置 5 级实时 RBAC：店长行级锁定本店、普通员工自动脱敏、非超管强制零写入，全量 JSONL 0600 审计留痕。</p>
+          <article class="problem-card">
+            <span class="p-num">03</span>
+            <h3 data-i18n="pb3T">关键节点慢半拍</h3>
+            <p class="p-pain" data-i18n="pb3P">事故车在修超期、VIP 保养到期、交付回访窗口，靠人工盯表，总是错过最佳时机。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb3S">在节点到来之前主动提醒，超期后逐级升级。</b></p>
+          </article>
+          <article class="problem-card">
+            <span class="p-num">04</span>
+            <h3 data-i18n="pb4T">客户群回复失控</h3>
+            <p class="p-pain" data-i18n="pb4P">客户在服务群里发消息没人回、回得慢，投诉悄然累积，门店考核却缺少公正依据。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb4S">实时监测、超时预警、按门店公平评分并排名。</b></p>
+          </article>
+          <article class="problem-card">
+            <span class="p-num">05</span>
+            <h3 data-i18n="pb5T">总部管不到门店</h3>
+            <p class="p-pain" data-i18n="pb5P">大区督导靠电话、群消息和表格催办，执行过程难以留痕，复盘时说不清卡在哪里。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb5S">每条提醒都有回执和时间，全过程可追溯。</b></p>
+          </article>
+          <article class="problem-card">
+            <span class="p-num">06</span>
+            <h3 data-i18n="pb6T">AI 想用不敢用</h3>
+            <p class="p-pain" data-i18n="pb6P">担心数据外泄、越权查询，AI 只能停留在知识问答，碰不到真实的工单与客户。</p>
+            <p class="p-solve"><span data-i18n="solveLabel">兰芯怎么解</span><b data-i18n="pb6S">AI 助理按岗位授权，查真数据，也守得住边界。</b></p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Interactive 4-Layer Architecture -->
-    <section class="section" id="architecture">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag" data-i18n="archTag">INTERACTIVE ARCHITECTURE</span>
-          <h2 data-i18n="archTitle">四层解耦全景架构蓝图（点击模块查看数据流向）</h2>
-          <p data-i18n="archSub">所有子系统共享唯一主数据源、统一 5 级权限策略与 LanClaw 通知闭环网关；点击下方任意节点即可高亮上下游依赖与端口契约。</p>
-        </div>
-        <div class="arch-layout">
-          <div class="arch-layers">
-            <div class="arch-layer">
-              <div class="layer-label"><span>LAYER 4 · AI 智能体与统一入口</span><span>OAuth 2.0 / Portal</span></div>
-              <div class="node-row">
-                <button type="button" class="arch-node" data-node="hub"><strong>运营门户黄页</strong><span>:9004 · Hub</span></button>
-                <button type="button" class="arch-node" data-node="mcp"><strong>兰芯保客 MCP Server</strong><span>:9014 · 39 Tools</span></button>
-              </div>
-            </div>
-            <div class="arch-layer">
-              <div class="layer-label"><span>LAYER 3 · 五大保客业务闭环与双空间地图</span><span>Retention Apps &amp; Maps</span></div>
-              <div class="node-row">
-                <button type="button" class="arch-node" data-node="report"><strong>区域报表与豁免</strong><span>:9013 · 11 Sheets</span></button>
-                <button type="button" class="arch-node" data-node="accident"><strong>事故车超期预警</strong><span>:9000 · 7/10/14d</span></button>
-                <button type="button" class="arch-node" data-node="vip"><strong>VIP 保养闭环</strong><span>:9002 · S/A/B</span></button>
-                <button type="button" class="arch-node" data-node="nss"><strong>NSS 90天满意度</strong><span>:9005 · Day-89</span></button>
-                <button type="button" class="arch-node" data-node="wecom"><strong>企微群与超时评分</strong><span>:5001 · AI Score</span></button>
-                <button type="button" class="arch-node" data-node="maps"><strong>网点地图 &amp; 30城热力</strong><span>:9018 / :9019</span></button>
-              </div>
-            </div>
-            <div class="arch-layer">
-              <div class="layer-label"><span>LAYER 2 · 主数据、分群与协同中台</span><span>Core Platform</span></div>
-              <div class="node-row">
-                <button type="button" class="arch-node" data-node="contacts"><strong>兰芯联络人</strong><span>:9015 · Master Data</span></button>
-                <button type="button" class="arch-node" data-node="groups"><strong>门店与用户分群</strong><span>:9016 · 18k Vehicles</span></button>
-                <button type="button" class="arch-node" data-node="dms"><strong>DMS 数据同步中台</strong><span>:9003 · Connector</span></button>
-                <button type="button" class="arch-node" data-node="lanclaw"><strong>LanClaw 云爪通知中心</strong><span>:9017 · IM Gateway</span></button>
-              </div>
-            </div>
-            <div class="arch-layer">
-              <div class="layer-label"><span>LAYER 1 · 统一同权鉴权与白标底座</span><span>Foundation</span></div>
-              <div class="node-row">
-                <button type="button" class="arch-node" data-node="auth"><strong>lanxin-auth 5级RBAC</strong><span>OIDC + Demo Switcher</span></button>
-                <button type="button" class="arch-node" data-node="brand"><strong>oem_brand.json 白标</strong><span>BoardUI Design System</span></button>
-              </div>
-            </div>
-          </div>
-
-          <aside class="arch-detail" aria-live="polite">
-            <div class="arch-detail-head">
-              <h3 id="archDetailTitle">兰芯保客 MCP Server</h3>
-              <span class="port-pill" id="archDetailPort">:9014</span>
-            </div>
-            <p id="archDetailDesc" style="margin:0;color:var(--text-secondary);font-size:14.5px;"></p>
-            <ul class="detail-list" id="archDetailBullets"></ul>
-            <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--text-muted)">已联动上下游模块（已在左侧绿色高亮）</div>
-            <div class="pipe-tags" id="archDetailLinks"></div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5-Scenario Interactive Console & IM Card Preview -->
+    <!-- 3. 五大保客场景 -->
     <section class="section section-alt" id="scenarios">
       <div class="container">
         <div class="sec-head">
-          <span class="sec-tag" data-i18n="loopsTag">FIVE RETENTION LOOPS &amp; SPATIAL MAPS</span>
-          <h2 data-i18n="loopsTitle">五大高价值保客闭环与空间网络洞察预览</h2>
-          <p data-i18n="loopsSub">以下展示直接取材于「云驰汽车」样板数据集，支持点击切换业务场景并在右侧交互体验 LanClaw 卡片督导确认闭环。</p>
+          <span class="sec-tag" data-i18n="scTag">五大保客场景</span>
+          <h2 data-i18n="scTitle">覆盖售后保客最关键的五个时刻</h2>
+          <p data-i18n="scLead">每个场景都遵循同一条闭环：发现问题 → 推送到人 → 反馈结果 → 管理复盘。</p>
         </div>
 
-        <div class="tabs-bar" role="tablist">
-          <button type="button" class="tab-btn scenario-tab active" data-scenario="report">区域报表与豁免</button>
-          <button type="button" class="tab-btn scenario-tab" data-scenario="vip">VIP 保养督导闭环</button>
-          <button type="button" class="tab-btn scenario-tab" data-scenario="accident">事故车 7/10/14 天预警</button>
-          <button type="button" class="tab-btn scenario-tab" data-scenario="nss">NSS 89 天满意度与 NPS</button>
-          <button type="button" class="tab-btn scenario-tab" data-scenario="wecom">企微群覆盖与超时评分</button>
-          <button type="button" class="tab-btn scenario-tab" data-scenario="maps">210 店网点 &amp; 30 城热力</button>
+        <div class="tabs" role="tablist" aria-label="保客场景">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="sc" data-key="report" data-i18n="sc1Tab">区域经营看板</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sc" data-key="accident" data-i18n="sc2Tab">事故车超期预警</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sc" data-key="vip" data-i18n="sc3Tab">VIP 保养关怀</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sc" data-key="nss" data-i18n="sc4Tab">交付 90 天满意度</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sc" data-key="wecom" data-i18n="sc5Tab">服务群响应管控</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sc" data-key="map" data-i18n="sc6Tab">网点与客户地图</button>
         </div>
 
-        <div class="console-frame">
-          <div class="console-chrome">
-            <strong id="consoleTitle" style="color:var(--text)">区域售后指标总览与豁免审批</strong>
-            <span class="console-url" id="consoleUrl">http://127.0.0.1:9013/tables/summary</span>
+        <!-- report -->
+        <div class="sc-panel active" data-panel="sc" data-key="report" role="tabpanel">
+          <div class="sc-copy">
+            <h3 data-i18n="sc1H">区域经营看板与考核豁免</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc1P">各大区指标靠人工汇总，口径不一、出数慢，考核时常有争议。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc1D">每日自动生成大区与门店经营指标；遇到客户长期出差等特殊情况，门店可在线申请豁免，督导逐级审批。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc1R">一张表看清全国，考核有依据，也保留合理的弹性空间。</dd></div>
+            </dl>
           </div>
-          <div class="console-body">
-            <div>
-              <div class="kpi-strip" id="consoleKpis"></div>
-              <table class="mini-table">
-                <thead id="consoleHead"></thead>
-                <tbody id="consoleRows"></tbody>
-              </table>
+          <div class="sc-visual">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc1F">区域经营看板</em></div><img src="./assets/screens/report.webp" width="1024" height="898" alt="区域经营看板" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- accident -->
+        <div class="sc-panel" data-panel="sc" data-key="accident" role="tabpanel" hidden>
+          <div class="sc-copy">
+            <h3 data-i18n="sc2H">事故车在修超期预警</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc2P">事故车在店滞留过久，车主反复催问，投诉一触即发。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc2D">按在修天数分 7 天、10 天、14 天三级预警，依次通知门店、督导与总部，并统计完工及时率。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc2R">超期车辆有人盯、有人管，投诉在发生前被化解。</dd></div>
+            </dl>
+          </div>
+          <div class="sc-visual">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc2F">超期车辆列表</em></div><img src="./assets/screens/accident.webp" width="1440" height="900" alt="超期车辆列表" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- vip -->
+        <div class="sc-panel" data-panel="sc" data-key="vip" role="tabpanel" hidden>
+          <div class="sc-copy">
+            <h3 data-i18n="sc3H">VIP 客户保养关怀</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc3P">高价值客户的保养到期了，却没人提前联系，客户悄悄去了别家。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc3D">保养到期前自动匹配 VIP 名单，把任务推给对应督导和门店，跟进结果一键回写。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc3R">高价值客户不流失，跟进率可以考核到人。</dd></div>
+            </dl>
+          </div>
+          <div class="sc-visual">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc3F">VIP 保养提醒</em></div><img src="./assets/screens/vip.webp" width="1440" height="900" alt="VIP 保养提醒" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- nss -->
+        <div class="sc-panel" data-panel="sc" data-key="nss" role="tabpanel" hidden>
+          <div class="sc-copy">
+            <h3 data-i18n="sc4H">新车交付 90 天满意度关怀</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc4P">满意度回访窗口一过，分数已成定局，门店只能被动接受结果。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc4D">在交付第 89 天、问卷到达前一天，提醒门店主动关怀车主；问卷结果自动汇总成周报。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc4R">满意度从“等结果”变成“经营出来”。</dd></div>
+            </dl>
+          </div>
+          <div class="sc-visual">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc4F">交付问卷提醒</em></div><img src="./assets/screens/nss.webp" width="1440" height="400" alt="交付问卷提醒" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- wecom -->
+        <div class="sc-panel" data-panel="sc" data-key="wecom" role="tabpanel" hidden>
+          <div class="sc-copy">
+            <h3 data-i18n="sc5H">客户服务群响应管控</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc5P">客户在专属服务群里提问，长时间没人回复，体验与口碑双双受损。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc5D">实时监测全部服务群，10 分钟预警、30 分钟计入考核，自动排除寒暄与表情，按门店公平评分。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc5R">响应速度与服务口碑同步提升，考核公开透明。</dd></div>
+            </dl>
+          </div>
+          <div class="sc-visual">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc5F">门店响应评分</em></div><img src="./assets/screens/wecom.webp" width="1440" height="900" alt="门店响应评分" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- map -->
+        <div class="sc-panel" data-panel="sc" data-key="map" role="tabpanel" hidden>
+          <div class="sc-copy">
+            <h3 data-i18n="sc6H">全国网点与客户热力地图</h3>
+            <dl class="sc-steps">
+              <div><dt data-i18n="lblProblem">业务问题</dt><dd data-i18n="sc6P">哪里客户多、哪里没网点、车主要跑多远才能保养，缺少直观依据。</dd></div>
+              <div><dt data-i18n="lblHow">系统怎么做</dt><dd data-i18n="sc6D">在地图上叠加全国一网、二网服务网点与重点城市客户分布，空白区域一目了然。</dd></div>
+              <div><dt data-i18n="lblResult">管理结果</dt><dd data-i18n="sc6R">补网与授权决策有据可依，服务半径持续缩短。</dd></div>
+            </dl>
+          </div>
+          <div class="sc-visual sc-visual-duo">
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc6F1">全国服务网点</em></div><img src="./assets/screens/store-map.webp" width="1024" height="898" alt="全国服务网点地图" loading="lazy"></div>
+            <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><em data-i18n="sc6F2">重点城市客户热力</em></div><img src="./assets/screens/heatmap.webp" width="1024" height="898" alt="重点城市客户热力图" loading="lazy"></div>
+          </div>
+        </div>
+
+        <!-- 一线提醒卡片 -->
+        <div class="reminder-demo">
+          <div class="rd-copy">
+            <h3 data-i18n="rdTitle">一线收到的，是一张能直接处理的提醒卡片</h3>
+            <p data-i18n="rdLead">不用登录后台、不用翻表格。提醒直接送到责任人常用的办公软件里，点一下就能反馈结果，督导和总部同步看到进度。</p>
+            <ul class="check-list">
+              <li data-i18n="rdB1">明确的责任人与处理时限</li>
+              <li data-i18n="rdB2">一键反馈，结果自动回写</li>
+              <li data-i18n="rdB3">超时未处理，自动升级给上级</li>
+            </ul>
+          </div>
+          <div class="im-card" id="imCard">
+            <div class="im-head"><span data-i18n="imHead">VIP 客户保养提醒</span><span class="im-badge" data-i18n="imBadge">今日待办</span></div>
+            <div class="im-body">
+              <div class="im-kv"><span data-i18n="imK1">接收人</span><strong data-i18n="imV1">华东区督导 · 周明哲</strong></div>
+              <div class="im-kv"><span data-i18n="imK2">归属门店</span><strong data-i18n="imV2">云驰上海浦东旗舰服务中心</strong></div>
+              <div class="im-kv"><span data-i18n="imK3">VIP 客户</span><strong data-i18n="imV3">沈*然（S 级）</strong></div>
+              <div class="im-kv"><span data-i18n="imK4">保养到期</span><strong data-i18n="imV4">2027-01-04 · 全新YC-7</strong></div>
             </div>
-            <div class="im-card">
-              <div class="im-card-hd">
-                <span id="imCardTitle">LanClaw · 交互卡片预览</span>
-                <span style="font-size:11.5px;opacity:.88">IM 闭环</span>
-              </div>
-              <div class="im-card-bd" id="imCardBody"></div>
-              <div class="im-card-ft">
-                <div id="imCardStatus"></div>
-                <button type="button" class="btn-primary" id="imActionBtn" style="height:34px;padding:0 14px;font-size:13px">确认已提醒门店</button>
-              </div>
+            <div class="im-foot">
+              <span class="tag tag-amber" id="imStatus" data-i18n="imPending">待处理</span>
+              <button type="button" class="btn btn-primary btn-sm" id="imAction" data-i18n="imAction">确认已提醒门店</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Live 5-Role RBAC MCP Playground -->
-    <section class="section" id="mcp-playground">
+    <!-- 4. 产品优势 + 标杆成效 -->
+    <section class="section" id="advantages">
       <div class="container">
         <div class="sec-head">
-          <span class="sec-tag" data-i18n="mcpTag">AI-NATIVE SECURITY · LIVE RBAC MCP</span>
-          <h2 data-i18n="mcpTitle">核心亮点：OAuth 2.0 五级角色实时同权 MCP 沙盒</h2>
-          <p data-i18n="mcpSub">「你在网页端是什么角色，你的 AI 智能体就是什么权限」——在左侧切换 4 种身份并点击 AI 指令，实时验证工具可见数、门店行级锁定、VIN 脱敏拦截与 0600 JSONL 审计落盘。</p>
+          <span class="sec-tag" data-i18n="advTag">产品优势</span>
+          <h2 data-i18n="advTitle">为什么选择兰芯智能保客</h2>
+          <p data-i18n="advLead">不是又一套需要一线额外填报的系统，而是一套替一线省事、替管理者抓结果的运营机制。</p>
+        </div>
+        <div class="adv-grid">
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+            <h3 data-i18n="adv1T">源自一线实战</h3>
+            <p data-i18n="adv1D">脱胎于头部主机厂售后运营的真实打磨，每个场景都经过全国门店验证，不是通用 CRM 换了个皮。</p>
+          </article>
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 4l2 2 3-3"/></svg></div>
+            <h3 data-i18n="adv2T">提醒闭环到人</h3>
+            <p data-i18n="adv2D">每一条提醒都有责任人、时限与回执，超时自动升级，执行结果可以考核。</p>
+          </article>
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3M18 7l-4 3M6 17l4-3M18 17l-4-3"/></svg></div>
+            <h3 data-i18n="adv3T">一张网统一口径</h3>
+            <p data-i18n="adv3D">门店、车辆、车主与服务群统一管理，所有场景共用同一份数据，告别部门间对数。</p>
+          </article>
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div>
+            <h3 data-i18n="adv4T">安全可控的 AI 助理</h3>
+            <p data-i18n="adv4D">按岗位授权，AI 看到的数据与本人权限完全一致；店长只看本店，员工看不到敏感信息，每次使用都有记录。</p>
+          </article>
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3 data-i18n="adv5T">开源、可自主部署</h3>
+            <p data-i18n="adv5D">完整产品开放源代码，可部署在企业自己的环境中，数据不出门，没有厂商锁定。</p>
+          </article>
+          <article class="adv-card">
+            <div class="adv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <h3 data-i18n="adv6T">换上品牌即可上线</h3>
+            <p data-i18n="adv6D">品牌名称、车系、门店体系均可按主机厂定制，全部系统统一呈现，员工上手即用。</p>
+          </article>
         </div>
 
-        <div class="mcp-grid">
-          <div class="mcp-controls">
+        <div class="results" id="results">
+          <div class="results-head">
             <div>
-              <div class="ctrl-title">STEP 1 · 切换 OAuth 2.0 登录身份</div>
-              <div class="persona-list">
-                <button type="button" class="persona-btn active" data-persona="admin">
-                  <div><strong>林致远 · 超级管理员</strong><small>全平台 10 系统读写治理（唯一可写角色）</small></div>
-                  <span class="tool-count-badge">39 Tools</span>
-                </button>
-                <button type="button" class="persona-btn" data-persona="supervisor">
-                  <div><strong>周明哲 · 华东区督导</strong><small>授权系统全国明细只读，AI 侧强制零写入</small></div>
-                  <span class="tool-count-badge">26 Tools</span>
-                </button>
-                <button type="button" class="persona-btn" data-persona="store">
-                  <div><strong>陈思远 · 上海浦东店经理</strong><small>行级锁定 YC-SH01，跨店数据严格屏蔽</small></div>
-                  <span class="tool-count-badge">24 Tools</span>
-                </button>
-                <button type="button" class="persona-btn" data-persona="user">
-                  <div><strong>赵语桐 · 售后运营专员</strong><small>仅看脱敏汇总，禁止下钻单车/单客明细</small></div>
-                  <span class="tool-count-badge">16 Tools</span>
-                </button>
-              </div>
+              <span class="sec-tag" data-i18n="resTag">标杆成效</span>
+              <h3 data-i18n="resTitle">在一家央企高端越野品牌的全国售后网络中验证</h3>
+              <p data-i18n="resLead">以下为系统在标杆客户中的实际运行结果（客户信息已匿名处理）。</p>
             </div>
-
-            <div>
-              <div class="ctrl-title">STEP 2 · 向 AI 智能体下达业务指令</div>
-              <div class="prompt-list">
-                <button type="button" class="prompt-btn active" data-prompt="accident">“查询当前在修超期 ≥10 天的事故车明细”</button>
-                <button type="button" class="prompt-btn" data-prompt="vip">“查询上海浦东店待跟进 S/A 级 VIP 保养客户”</button>
-                <button type="button" class="prompt-btn" data-prompt="write">“向全员发布一条冬季保客维护公告 [管理员写工具]”</button>
-              </div>
+            <div class="res-hero">
+              <span data-i18n="resNssL">售后满意度 NSS</span>
+              <strong>46 <i>→</i> 66</strong>
+              <em data-i18n="resNssD">第四季度单季达到 78 分</em>
             </div>
           </div>
-
-          <div class="mcp-output">
-            <div class="mcp-out-bar">
-              <strong id="mcpRoleLabel" style="color:#f8fafc">林致远 · 超级管理员 · 可见工具 39 / 39</strong>
-              <div class="mcp-badges" id="mcpBadges"></div>
+          <div class="res-grid">
+            <div class="res-item">
+              <span data-i18n="res1L">客户群超时回复率</span>
+              <div class="res-vals"><b class="before">74.8%</b><i>→</i><b class="after">11.4%</b></div>
+              <div class="res-bar"><span style="--w:74.8%"></span><span class="after" style="--w:11.4%"></span></div>
+              <em data-i18n="res1D">下降 63.4 个百分点</em>
             </div>
-            <pre class="mcp-json" id="mcpJsonOut"></pre>
-            <div class="mcp-audit" id="mcpAuditOut"></div>
+            <div class="res-item">
+              <span data-i18n="res2L">客户群平均响应时长</span>
+              <div class="res-vals"><b class="before" data-i18n="res2B">47 分钟</b><i>→</i><b class="after" data-i18n="res2A">6 分 30 秒</b></div>
+              <div class="res-bar"><span style="--w:100%"></span><span class="after" style="--w:14%"></span></div>
+              <em data-i18n="res2D">缩短 86%</em>
+            </div>
+            <div class="res-item">
+              <span data-i18n="res3L">月度超时记录</span>
+              <div class="res-vals"><b class="before" data-i18n="res3B">350 条</b><i>→</i><b class="after" data-i18n="res3A">48 条</b></div>
+              <div class="res-bar"><span style="--w:100%"></span><span class="after" style="--w:14%"></span></div>
+              <em data-i18n="res3D">减少 86%</em>
+            </div>
+            <div class="res-item">
+              <span data-i18n="res4L">服务群及时响应率</span>
+              <div class="res-vals"><b class="before">78%</b><i>→</i><b class="after">92%</b></div>
+              <div class="res-bar up"><span style="--w:78%"></span><span class="after" style="--w:92%"></span></div>
+              <em data-i18n="res4D">提升 14 个百分点</em>
+            </div>
+            <div class="res-item">
+              <span data-i18n="res5L">服务群机器人接入率</span>
+              <div class="res-vals"><b class="before">0%</b><i>→</i><b class="after">74.3%</b></div>
+              <div class="res-bar up"><span style="--w:0%"></span><span class="after" style="--w:74.3%"></span></div>
+              <em data-i18n="res5D">从零起步，持续扩大接入</em>
+            </div>
+            <div class="res-item">
+              <span data-i18n="res6L">覆盖范围</span>
+              <div class="res-vals"><b class="before" data-i18n="res6B">8 家试点</b><i>→</i><b class="after" data-i18n="res6A">全国 123 家</b></div>
+              <div class="res-bar up"><span style="--w:6.5%"></span><span class="after" style="--w:100%"></span></div>
+              <em data-i18n="res6D">试点验证后完成全国推广</em>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 1-Minute OEM White-Label Switcher -->
-    <section class="section section-alt" id="whitelabel">
+    <!-- 5. 角色价值 -->
+    <section class="section section-alt" id="roles">
       <div class="container">
         <div class="sec-head">
-          <span class="sec-tag" data-i18n="wlTag">OEM WHITE-LABEL IN 60 SECONDS</span>
-          <h2 data-i18n="wlTitle">单文件白标配置：1 分钟切换为任意主机厂演示样板</h2>
-          <p data-i18n="wlSub">无需逐页改代码，仅需编辑 config/oem_brand.json 并执行同步脚本，即可将样板车企名称、车系、VIN 前缀与全套门户/地图标识切换为目标 OEM 品牌。</p>
+          <span class="sec-tag" data-i18n="roleTag">角色价值</span>
+          <h2 data-i18n="roleTitle">从总部到门店，每个人都看到自己该做的事</h2>
+          <p data-i18n="roleLead">同一套系统，不同岗位看到不同的内容：管理者看全局、抓异常，一线只收到和自己有关的提醒。</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="角色">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="role" data-key="hq" data-i18n="r1Tab">总部售后管理层</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="role" data-key="region" data-i18n="r2Tab">大区督导</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="role" data-key="store" data-i18n="r3Tab">门店店长 / 服务顾问</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="role" data-key="cx" data-i18n="r4Tab">客户关系 / 客服团队</button>
         </div>
 
-        <div class="wl-grid">
-          <div class="wl-card">
-            <div class="ctrl-title" style="margin:0">选择样板车企配置预设（实时预览白标切换）</div>
-            <div class="wl-pills">
-              <button type="button" class="tab-btn wl-btn active" data-wl="yunchi">云驰汽车（默认开源样板）</button>
-              <button type="button" class="tab-btn wl-btn" data-wl="xinglan">星澜汽车（售前演示示例）</button>
-              <button type="button" class="tab-btn wl-btn" data-wl="jiyao">极曜汽车（新势力示例）</button>
-            </div>
-            <div class="wl-preview-bar">
-              <div style="display:flex;align-items:center;gap:10px">
-                <img src="./assets/logo/logo无背景蓝色-180.png" alt="兰芯云朵" width="24" height="24">
-                <strong id="wlPreviewBrand">云驰汽车 · 售后保客运营门户</strong>
-              </div>
-              <span class="status-pill st-info">兰芯云朵出品</span>
-            </div>
-            <div style="display:grid;gap:10px;font-size:14px">
-              <div class="im-kv"><span>标杆样板门店</span><strong id="wlPreviewStore">云驰上海浦东旗舰服务中心 (YC-SH01)</strong></div>
-              <div class="im-kv"><span>在售与售后车系</span><strong id="wlPreviewSeries">全新YC-7 / YC-9 / YC-9L / YC-X5</strong></div>
-              <div class="im-kv"><span>同步命令</span><code>.venv/bin/python scripts/rebrand_sync.py &amp;&amp; scripts/seed_oem_demo.py</code></div>
+        <div class="role-panel active" data-panel="role" data-key="hq" role="tabpanel">
+          <div class="role-copy">
+            <h3 data-i18n="r1H">一张全国经营看板，异常自动浮出水面</h3>
+            <p data-i18n="r1D">不用等月底汇报，也不用层层要数据。全国各大区、各门店的保客表现每天自动更新，异常项直接标红上报。</p>
+            <ul class="check-list">
+              <li data-i18n="r1B1">全国、大区、门店三级指标，每日自动更新</li>
+              <li data-i18n="r1B2">考核与豁免全程留痕，结果经得起追问</li>
+              <li data-i18n="r1B3">用 AI 助理直接提问，几秒钟得到答案</li>
+            </ul>
+          </div>
+          <div class="role-visual">
+            <div class="mini-board">
+              <div class="mb-title" data-i18n="r1VT">今日管理关注</div>
+              <div class="mb-row"><span data-i18n="r1V1">事故车 14 天以上超期</span><b class="t-red">11</b></div>
+              <div class="mb-row"><span data-i18n="r1V2">VIP 保养待跟进</span><b class="t-amber">53</b></div>
+              <div class="mb-row"><span data-i18n="r1V3">待审批考核豁免</span><b>32</b></div>
+              <div class="mb-row"><span data-i18n="r1V4">服务群及时响应率</span><b class="t-green">92.4%</b></div>
             </div>
           </div>
-          <div class="wl-card" style="padding:0;overflow:hidden;border:0">
-            <pre class="wl-json" id="wlJsonCode"></pre>
+        </div>
+
+        <div class="role-panel" data-panel="role" data-key="region" role="tabpanel" hidden>
+          <div class="role-copy">
+            <h3 data-i18n="r2H">辖区门店的待办，集中在一处</h3>
+            <p data-i18n="r2D">超期车辆、VIP 跟进、满意度预警、服务群响应，辖区内所有门店的待办集中呈现。督办有回执，巡店有重点。</p>
+            <ul class="check-list">
+              <li data-i18n="r2B1">只看自己辖区，信息不冗余</li>
+              <li data-i18n="r2B2">提醒卡片一键确认，督办过程自动留痕</li>
+              <li data-i18n="r2B3">门店排名一目了然，帮扶对象清清楚楚</li>
+            </ul>
+          </div>
+          <div class="role-visual">
+            <div class="mini-board">
+              <div class="mb-title" data-i18n="r2VT">华东区 · 本周待办</div>
+              <div class="mb-row"><span data-i18n="r2V1">需督办门店</span><b class="t-amber">6</b></div>
+              <div class="mb-row"><span data-i18n="r2V2">待审批豁免申请</span><b>4</b></div>
+              <div class="mb-row"><span data-i18n="r2V3">已闭环提醒</span><b class="t-green">128</b></div>
+              <div class="mb-row"><span data-i18n="r2V4">辖区响应评分排名</span><b data-i18n="r2V4v">第 1</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="role-panel" data-panel="role" data-key="store" role="tabpanel" hidden>
+          <div class="role-copy">
+            <h3 data-i18n="r3H">只收到和本店有关的提醒，点一下就完成</h3>
+            <p data-i18n="r3D">不需要学习新系统。提醒直接推送到常用办公软件里，说清楚是哪位客户、哪台车、需要做什么、什么时候之前完成。</p>
+            <ul class="check-list">
+              <li data-i18n="r3B1">提醒明确到客户、车辆与处理时限</li>
+              <li data-i18n="r3B2">处理结果一键反馈，不用重复填报</li>
+              <li data-i18n="r3B3">本店排名与改进方向，随时可查</li>
+            </ul>
+          </div>
+          <div class="role-visual">
+            <div class="mini-board">
+              <div class="mb-title" data-i18n="r3VT">上海浦东旗舰店 · 今日提醒</div>
+              <div class="mb-row"><span data-i18n="r3V1">交付第 89 天关怀</span><b>3</b></div>
+              <div class="mb-row"><span data-i18n="r3V2">VIP 保养到期</span><b class="t-amber">2</b></div>
+              <div class="mb-row"><span data-i18n="r3V3">在修超期车辆</span><b class="t-red">1</b></div>
+              <div class="mb-row"><span data-i18n="r3V4">本月响应评分</span><b class="t-green" data-i18n="r3V4v">100 分</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="role-panel" data-panel="role" data-key="cx" role="tabpanel" hidden>
+          <div class="role-copy">
+            <h3 data-i18n="r4H">满意度、服务群与 VIP 关怀，统一调度</h3>
+            <p data-i18n="r4D">把分散在多个渠道的客户触点集中管理：哪些客户该回访、哪些群在等回复、哪些 VIP 需要关怀，一清二楚。</p>
+            <ul class="check-list">
+              <li data-i18n="r4B1">交付回访窗口提前提醒，不再错过</li>
+              <li data-i18n="r4B2">服务群超时实时预警，口碑风险早发现</li>
+              <li data-i18n="r4B3">满意度周报自动生成，服务质量可量化</li>
+            </ul>
+          </div>
+          <div class="role-visual">
+            <div class="mini-board">
+              <div class="mb-title" data-i18n="r4VT">客户体验 · 本周概览</div>
+              <div class="mb-row"><span data-i18n="r4V1">待关怀新车主</span><b>28</b></div>
+              <div class="mb-row"><span data-i18n="r4V2">问卷参与率</span><b class="t-green">83.6%</b></div>
+              <div class="mb-row"><span data-i18n="r4V3">服务群超时预警</span><b class="t-amber">7</b></div>
+              <div class="mb-row"><span data-i18n="r4V4">满意度周报</span><b data-i18n="r4V4v">已生成</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 安全与合规 -->
+    <section class="section" id="security">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag" data-i18n="secTag">安全与合规</span>
+          <h2 data-i18n="secTitle">客户数据，始终在企业自己手里</h2>
+          <p data-i18n="secLead">售后数据涉及大量车主信息。兰芯智能保客从设计之初就把安全放在第一位。</p>
+        </div>
+        <div class="sec-grid">
+          <div class="sec-item"><h3 data-i18n="sec1T">数据不出企业</h3><p data-i18n="sec1D">支持部署在企业自有环境中，客户数据全部留在企业内部。</p></div>
+          <div class="sec-item"><h3 data-i18n="sec2T">按岗位最小授权</h3><p data-i18n="sec2D">总部、大区、门店、员工分级授权，每个人只看职责范围内的数据。</p></div>
+          <div class="sec-item"><h3 data-i18n="sec3T">客户隐私保护</h3><p data-i18n="sec3D">车主姓名、车架号等信息按岗位自动隐藏，导出同样受控。</p></div>
+          <div class="sec-item"><h3 data-i18n="sec4T">全程留痕可追溯</h3><p data-i18n="sec4D">关键操作与 AI 助理的每一次查询都有记录，满足内部审计要求。</p></div>
+          <div class="sec-item"><h3 data-i18n="sec5T">代码公开可审计</h3><p data-i18n="sec5D">采用 Apache-2.0 开源协议，企业安全团队可以逐行审查。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 合作模式 -->
+    <section class="section section-alt" id="cooperation">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag" data-i18n="coopTag">合作模式</span>
+          <h2 data-i18n="coopTitle">按需选择，从试点到全国</h2>
+          <p data-i18n="coopLead">无论自主落地还是全程陪伴，我们都可以配合主机厂的节奏推进。</p>
+        </div>
+        <div class="coop-grid">
+          <article class="coop-card">
+            <span class="coop-kicker" data-i18n="c1K">自主落地</span>
+            <h3 data-i18n="c1T">开源自部署</h3>
+            <p class="coop-for" data-i18n="c1F">适合拥有自有 IT 团队的主机厂</p>
+            <ul class="check-list">
+              <li data-i18n="c1B1">免费获取完整产品</li>
+              <li data-i18n="c1B2">自主部署与二次开发</li>
+              <li data-i18n="c1B3">开源社区支持</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener" data-i18n="c1Cta">获取开源版本</a>
+          </article>
+          <article class="coop-card featured">
+            <span class="coop-kicker" data-i18n="c2K">推荐</span>
+            <h3 data-i18n="c2T">标准实施</h3>
+            <p class="coop-for" data-i18n="c2F">适合希望快速落地见效的主机厂</p>
+            <ul class="check-list">
+              <li data-i18n="c2B1">对接经销商管理系统、企业微信、飞书与统一登录</li>
+              <li data-i18n="c2B2">品牌、车系与门店体系定制</li>
+              <li data-i18n="c2B3">上线培训与推广支持</li>
+            </ul>
+            <a class="btn btn-primary" href="#contact" data-i18n="c2Cta">咨询实施方案</a>
+          </article>
+          <article class="coop-card">
+            <span class="coop-kicker" data-i18n="c3K">长期陪伴</span>
+            <h3 data-i18n="c3T">运营陪跑</h3>
+            <p class="coop-for" data-i18n="c3F">适合追求持续经营提升的主机厂</p>
+            <ul class="check-list">
+              <li data-i18n="c3B1">保客规则持续迭代</li>
+              <li data-i18n="c3B2">月度指标复盘与改进建议</li>
+              <li data-i18n="c3B3">AI 应用培训与赋能</li>
+            </ul>
+            <a class="btn btn-secondary" href="#contact" data-i18n="c3Cta">了解陪跑服务</a>
+          </article>
+        </div>
+
+        <div class="path">
+          <h3 data-i18n="pathTitle">四步上线路径</h3>
+          <ol class="path-steps">
+            <li><span class="ps-n">1</span><div><strong data-i18n="ps1T">业务诊断</strong><p data-i18n="ps1D">梳理现有保客流程、数据现状与管理目标。</p></div></li>
+            <li><span class="ps-n">2</span><div><strong data-i18n="ps2T">样板门店试点</strong><p data-i18n="ps2D">选取代表性门店先行运行，验证效果、打磨规则。</p></div></li>
+            <li><span class="ps-n">3</span><div><strong data-i18n="ps3T">全国推广</strong><p data-i18n="ps3D">配套考核政策与培训，覆盖全部经销商。</p></div></li>
+            <li><span class="ps-n">4</span><div><strong data-i18n="ps4T">持续运营</strong><p data-i18n="ps4D">定期复盘指标，持续优化规则与体验。</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 预约演示 -->
+    <section class="cta-section" id="contact">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2 data-i18n="ctaTitle">用你的门店场景，看一次完整的保客闭环</h2>
+            <p data-i18n="ctaLead">留下联系方式，我们将安排顾问为你演示产品，并结合贵司售后现状给出落地建议。</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-light" href="mailto:lance@lancloudtech.com?subject=%E9%A2%84%E7%BA%A6%E5%85%B0%E8%8A%AF%E6%99%BA%E8%83%BD%E4%BF%9D%E5%AE%A2%E6%BC%94%E7%A4%BA" data-i18n="ctaMail">邮件预约演示</a>
+            <a class="btn btn-ghost-light" href="tel:+86-17380566771" data-i18n="ctaTel">电话 173 8056 6771</a>
+            <span class="cta-mail">lance@lancloudtech.com</span>
           </div>
         </div>
       </div>
@@ -337,36 +585,41 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand">
-            <img src="./assets/logo/logo无背景蓝色-180.png" alt="兰芯云朵">
-            <span>兰芯云朵 · LAN Cloud AI</span>
-          </div>
-          <p style="margin:0;font-size:13.5px;max-width:420px" data-i18n="footDesc">
-            四川兰芯云朵智能科技有限公司（兰芯云朵 · LAN Cloud AI）专注汽车行业 AI 产品、售后保客数字化方案与企业 AI 实战交付。
-          </p>
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="./" aria-label="兰芯云朵">
+            <span class="brand-mark">
+              <img class="mark-light" src="./assets/logo/lan-mark-bright.svg" width="230" height="88" alt="">
+              <img class="mark-dark" src="./assets/logo/lan-mark-black.svg" width="230" height="88" alt="">
+            </span>
+            <span class="brand-copy"><span class="brand-name" data-i18n="brandVendor">兰芯云朵</span><small>LAN CLOUD AI</small></span>
+          </a>
+          <p data-i18n="footLine">把 AI 的可能，变成业务的日常。</p>
         </div>
-        <div class="footer-col">
-          <h4 data-i18n="footCol1">开源项目</h4>
-          <ul>
-            <li><a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub · lanxin-smart-retention</a></li>
-            <li><a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 License &amp; NOTICE</a></li>
-            <li><a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/blob/main/README.md" target="_blank" rel="noopener">部署与 MCP 接入文档</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4 data-i18n="footCol2">兰芯云朵生态</h4>
-          <ul>
-            <li><a href="https://lancloudtech.com" target="_blank" rel="noopener">兰芯云朵官网 · lancloudtech.com</a></li>
-            <li><a href="https://github.com/LAN-Cloud-AI" target="_blank" rel="noopener">GitHub 组织 · @LAN-Cloud-AI</a></li>
-            <li><a href="mailto:lance@lancloudtech.com">商务与 OEM 定制：lance@lancloudtech.com</a></li>
-          </ul>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="#scenarios" data-i18n="navScenarios">场景</a>
+          <a href="#advantages" data-i18n="navAdvantages">优势</a>
+          <a href="#cooperation" data-i18n="navCoop">合作模式</a>
+          <a href="./docs/" data-i18n="footDocs">文档中心</a>
+          <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://lancloudtech.com" target="_blank" rel="noopener" data-i18n="footSite">兰芯云朵官网</a>
+        </nav>
+        <div class="footer-contact">
+          <a href="mailto:lance@lancloudtech.com">lance@lancloudtech.com</a>
+          <a href="tel:+86-17380566771">+86 173 8056 6771</a>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span data-i18n="footCopy">Copyright © 2026 四川兰芯云朵智能科技有限公司（兰芯云朵 · LAN Cloud AI）· Apache-2.0 License</span>
-        <span data-i18n="footNote">样板数据均为 100% 确定性合成数据，不含任何真实个人隐私或车企商业数据。</span>
+      <div class="footer-legal">
+        <div>
+          <p data-i18n="footCompany">四川兰芯云朵智能科技有限公司</p>
+          <p data-i18n="footTax">统一社会信用代码：91510100MAEP9GMR9R</p>
+          <p data-i18n="footAddr">中国（四川）自由贸易试验区成都高新区新程南一路19号3栋15层1501-1504号</p>
+        </div>
+        <div class="footer-reg">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2026002396号</a>
+          <a href="https://github.com/LAN-Cloud-AI/lanxin-smart-retention/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footLicense">Apache-2.0 开源协议</a>
+          <span>© 2026 LAN Cloud AI</span>
+        </div>
       </div>
     </div>
   </footer>

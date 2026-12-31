@@ -8,7 +8,8 @@
 [![MCP](https://img.shields.io/badge/MCP-39_Tools_%C2%B7_OAuth_2.0_RBAC-6d28d9.svg)](services/mcp/README.md)
 [![OEM Sample](https://img.shields.io/badge/OEM_Sample-210_Stores_%C2%B7_18k_Vehicles-0891b2.svg)](config/oem_brand.json)
 
-🌐 **项目官网（含交互式架构图 & 5 级角色同权 MCP 实时模拟器）**：https://lan-cloud-ai.github.io/lanxin-smart-retention/
+🌐 **产品官网**：https://lan-cloud-ai.github.io/lanxin-smart-retention/  
+📘 **文档中心（快速开始 · 架构蓝图 · 角色权限 · AI 助理接入与沙盒 · 品牌白标 · 生产部署）**：https://lan-cloud-ai.github.io/lanxin-smart-retention/docs/
 
 ---
 
@@ -63,7 +64,7 @@ cd lanxin-smart-retention
 | 模块 | 本地地址 | 职责 |
 | --- | --- | --- |
 | **运营门户（含 5 级角色一键切换）** | `http://127.0.0.1:9004` | 统一入口、实时健康探活、公告与权限中心 |
-| **项目官网本地预览** | `http://127.0.0.1:9020` | 架构交互图、业务预览舱与 5 级 MCP 模拟器 |
+| **项目官网与文档中心本地预览** | `http://127.0.0.1:9020` | 商务官网 + `/docs/` 技术文档中心 |
 | **兰芯保客 MCP 接入指南** | `http://127.0.0.1:9014/docs` | 39 工具目录与 5 级演示角色 Token 一键签发 |
 | **区域报表与豁免审批** | `http://127.0.0.1:9013` | 30 天指标快照、明细、豁免提报与审批 |
 | **兰芯联络人** | `http://127.0.0.1:9015` | 120 在网店 + 8 退网店 + 24 督导 + 268 经理 |
@@ -115,10 +116,13 @@ cd lanxin-smart-retention
 ## 安全门禁与自动化测试
 
 ```bash
-# 1. 零泄漏与 UI 规范强门禁扫描（代码 + SQLite + Excel + 界面规范）
+# 1. 零泄漏与 UI 规范强门禁扫描（代码 + SQLite + Excel + 品牌图片 + 界面规范）
 .venv/bin/python scripts/verify_desensitization.py --strict
 
-# 2. 启动全套服务并运行 15 端口探活 + 5 级同权 MCP + LanClaw 沙盒闭环验收
+# 2. 官网商务口径门禁（官网禁止技术术语；技术内容由 scripts/build_docs_site.py 生成到 website/docs/）
+.venv/bin/python scripts/verify_website_copy.py
+
+# 3. 启动全套服务并运行 15 端口探活 + 5 级同权 MCP + LanClaw 沙盒闭环验收
 ./start_demo.sh
 .venv/bin/python scripts/smoke_test_suite.py
 ```
