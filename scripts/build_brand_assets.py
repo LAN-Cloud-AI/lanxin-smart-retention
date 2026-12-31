@@ -124,34 +124,37 @@ def _recolor_dark_cutout(white_mark: Image.Image, target_rgba: tuple[int, int, i
     return out
 
 
-def _compose_wordmark(
-    mark: Image.Image,
-    text: str,
-    text_rgb: tuple[int, int, int],
-    height: int,
-) -> Image.Image:
-    mark_h = int(height * 0.56)
+def _recolor_white_cutout_to_alpha(blue_mark: Image.Image) -> Image.Image:
+    """In lan-mark-bright.svg, the inner cloud cutout is painted pure white (#FFFFFF).
+    Un-premultiply white against #0052D9 (r=0) so logo-blue.png has true transparent alpha."""
+    out = blue_mark.copy()
+    px = out.load()
+    w, h = out.size
+    br, bg, bb = BRAND_BLUE
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            ink = 1.0 - (r / 255.0)
+            na = max(0, min(255, round(a * ink)))
+            if na == 0:
+                px[x, y] = (0, 0, 0, 0)
+            else:
+                px[x, y] = (br, bg, bb, na)
+    return out
+
+
+def _compose_mark_only(mark: Image.Image, height: int) -> Image.Image:
+    """Render ONLY the LAN emblem (no '兰芯云朵' text) centered on a crisp transparent canvas."""
+    mark_h = max(1, round(height * 0.78))
     mark_w = max(1, round(mark.width * (mark_h / mark.height)))
     mark_r = mark.resize((mark_w, mark_h), Image.Resampling.LANCZOS)
 
-    font = _load_cjk_font(int(height * 0.45))
-    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    bbox = dummy.textbbox((0, 0), text, font=font)
-    tw = bbox[2] - bbox[0]
-    th = bbox[1] + (bbox[3] - bbox[1])
-    text_h = bbox[3] - bbox[1]
-
-    pad_x = max(4, int(height * 0.08))
-    gap = max(10, int(height * 0.18))
-    total_w = pad_x * 2 + mark_w + gap + tw + 4
-
+    pad_x = max(2, round(height * 0.04))
+    total_w = mark_w + pad_x * 2
     canvas = Image.new("RGBA", (total_w, height), (0, 0, 0, 0))
     canvas.alpha_composite(mark_r, (pad_x, (height - mark_h) // 2))
-
-    draw = ImageDraw.Draw(canvas)
-    tx = pad_x + mark_w + gap - bbox[0]
-    ty = (height - text_h) // 2 - bbox[1]
-    draw.text((tx, ty), text, fill=(*text_rgb, 255), font=font)
     return canvas
 
 
@@ -175,7 +178,9 @@ def _make_square_icon(white_mark_blue_cutout: Image.Image, size: int) -> Image.I
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    mark_bright = _rasterize_svg_alpha(SVG_DIR / "lan-mark-bright.svg", 920, 352)
+    mark_bright = _recolor_white_cutout_to_alpha(
+        _rasterize_svg_alpha(SVG_DIR / "lan-mark-bright.svg", 920, 352)
+    )
     mark_black_raw = _rasterize_svg_alpha(SVG_DIR / "lan-mark-black.svg", 920, 352)
 
     # White mark with transparent inner cloud cutout for any dark/colored navbar
@@ -183,12 +188,12 @@ def main() -> None:
     # White mark with #0052D9 inner cloud cutout for #0052D9 square app icon / favicon
     mark_white_on_blue = _recolor_dark_cutout(mark_black_raw, (*BRAND_BLUE, 255))
 
-    logo_blue_2x = _compose_wordmark(mark_bright, "兰芯云朵", BRAND_BLUE, 72)
+    logo_blue_2x = _compose_mark_only(mark_bright, 56)
     logo_blue_1x = logo_blue_2x.resize(
         (max(1, logo_blue_2x.width // 2), max(1, logo_blue_2x.height // 2)),
         Image.Resampling.LANCZOS,
     )
-    logo_white_2x = _compose_wordmark(mark_white_alpha, "兰芯云朵", (255, 255, 255), 72)
+    logo_white_2x = _compose_mark_only(mark_white_alpha, 56)
     logo_white_1x = logo_white_2x.resize(
         (max(1, logo_white_2x.width // 2), max(1, logo_white_2x.height // 2)),
         Image.Resampling.LANCZOS,

@@ -212,7 +212,7 @@ def render_docs_html(cfg: Settings) -> str:
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/ds/brand/logo-blue.png" srcset="/ds/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28">
+      <img src="/ds/brand/logo-blue.png" srcset="/ds/brand/logo-blue@2x.png 2x" alt="LAN" height="28">
       <span>兰芯保客 MCP · AI 智能体接入指南</span>
     </div>
     <a href="{escape(hub_url, quote=True)}">返回运营门户</a>

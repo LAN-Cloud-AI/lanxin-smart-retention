@@ -79,7 +79,7 @@
 <body>
   {{ ds_sprite()|safe }}
   <header class="nav topbar" id="topbar"><div class="in">
-    <h1><img class="brand-logo" src="/static/brand/logo-blue.png" srcset="/static/brand/logo-blue@2x.png 2x" alt="兰芯云朵" height="28"><span class="nav-title-text">DMS 数据同步控制台</span></h1>
+    <h1><img class="brand-logo" src="/static/brand/logo-blue.png" srcset="/static/brand/logo-blue@2x.png 2x" alt="LAN" height="28"><span class="nav-title-text">DMS 数据同步控制台</span></h1>
     <nav class="menu ds-nav" id="mainmenu" aria-label="主导航">
       <a href="/" class="{{ 'cur' if request.path == '/' }}" {% if request.path == '/' %}aria-current="page"{% endif %}>控制台</a>
       <a href="/contacts" class="{{ 'cur' if request.path.startswith('/contacts') }}" {% if request.path.startswith('/contacts') %}aria-current="page"{% endif %}>联系人</a>

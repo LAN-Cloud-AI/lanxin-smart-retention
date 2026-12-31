@@ -172,7 +172,7 @@
       <option value="{{ b.name }}" disabled>{{ b.label }}（未安装）</option>
       {% endif %}
       {% else %}
-      <option value="default" selected>标准浏览器会话</option>
+      <option value="default" selected>默认登录方式</option>
       {% endfor %}
     </select>
     <button class="btn btn-primary" id="btn-browser-launch" type="button" onclick="launchBrowser()"><svg class="ai" aria-hidden="true"><use href="#i-play-circle"/></svg>启动登录</button>
