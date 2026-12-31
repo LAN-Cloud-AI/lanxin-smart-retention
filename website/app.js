@@ -81,7 +81,7 @@
     if (!status || !action) return;
     if (cardDone) {
       status.className = "tag tag-green";
-      status.textContent = lang === "en" ? EN.imDone : "已闭环 · 处置进度已同步至区域与总部";
+      status.textContent = lang === "en" ? EN.imDone : "已完成 · 进度已同步至大区与总部";
       action.textContent = lang === "en" ? EN.imActionDone : "已确认";
       action.disabled = true;
     } else {
