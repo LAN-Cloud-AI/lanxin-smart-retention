@@ -137,7 +137,7 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
   <title>{page_title} | 兰芯云朵</title>
   <meta name="description" content="兰芯智能保客技术文档：{html.escape(lead)}">
   <link rel="icon" href="../assets/logo/lan-mark-bright.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../assets/logo/WEB-logo-180.png">
+  <link rel="apple-touch-icon" href="../assets/logo/icon-180.png">
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./docs.css">
@@ -531,7 +531,7 @@ def page_white_label() -> str:
       <button type="button" class="wl-btn" data-wl="jiyao">极曜汽车</button>
     </div>
     <div class="wl-preview-bar">
-      <div style="display:flex;align-items:center;gap:10px"><img src="../assets/logo/logo无背景蓝色-180.png" alt="兰芯云朵" width="22" height="22"><strong id="wlPreviewBrand">云驰汽车 · 售后保客运营门户</strong></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="brand-mark" style="width:48px;height:18px"><img class="mark-light" src="../assets/logo/lan-mark-bright.svg" alt="兰芯云朵" width="48" height="18"><img class="mark-dark" src="../assets/logo/lan-mark-black.svg" alt="兰芯云朵" width="48" height="18"></span><strong id="wlPreviewBrand">云驰汽车 · 售后保客运营门户</strong></div>
       <span class="tag tag-blue">兰芯云朵出品</span>
     </div>
     <div class="wl-kv"><span>标杆样板门店</span><strong id="wlPreviewStore">云驰上海浦东旗舰服务中心 (YC-SH01)</strong></div>
