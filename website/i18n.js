@@ -2,12 +2,12 @@
 window.LANXIN_I18N_EN = {
   _title: "Lanxin Smart Retention · The AI Operations Platform for Group Aftersales Retention | LAN Cloud AI",
   _desc: "Lanxin Smart Retention connects dealerships, active vehicles, owner profiles, and service groups — alerting the responsible owner the moment a retention risk appears.",
-  _ogTitle: "Lanxin Smart Retention · The AI Operations Platform for Group Aftersales Retention",
-  _ogDesc: "Driving a Leap in NPS · Unified customer directory, five aftersales retention workflows, and a role-scoped AI assistant.",
+  _ogTitle: "Lanxin Smart Retention",
+  _ogDesc: "AI Operations Platform for Group Aftersales",
   _wecomTitle: "Connect with a LAN Cloud AI Sales Manager · WeCom | Lanxin Smart Retention",
   _wecomDesc: "Scan the official WeCom QR code to connect directly with a LAN Cloud AI Sales Manager for a live product demo and rollout proposal.",
-  _wecomOgTitle: "Connect with a LAN Cloud AI Sales Manager · Lanxin Smart Retention",
-  _wecomOgDesc: "Connect on WeCom, email lance@lancloudtech.com, or call +86 173 8056 6771.",
+  _wecomOgTitle: "Contact LAN Cloud AI",
+  _wecomOgDesc: "Connect on WeCom for a product demo",
   _wecomQrAlt: "LAN Cloud AI Sales Manager WeCom QR Code",
 
   skip: "Skip to main content",

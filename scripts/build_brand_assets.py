@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SVG_DIR = REPO_ROOT / "packages" / "design-system" / "brand" / "svg"
 OUT_DIR = REPO_ROOT / "packages" / "design-system" / "brand"
 WEBSITE_LOGO_DIR = REPO_ROOT / "website" / "assets" / "logo"
+WEBSITE_SHARE_DIR = REPO_ROOT / "website" / "assets" / "share"
 
 BRAND_BLUE = (0, 82, 217)  # 兰芯云朵官网主色 #0052D9
 
@@ -176,6 +177,20 @@ def _make_square_icon(white_mark_blue_cutout: Image.Image, size: int) -> Image.I
     return canvas.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def _make_wechat_share_logo(white_mark_blue_cutout: Image.Image, size: int = 600) -> Image.Image:
+    """Create an opaque 600x600 #0052D9 square share thumbnail with centered white LAN mark for WeChat/WeCom cards."""
+    ss = size * 2
+    canvas = Image.new("RGBA", (ss, ss), (*BRAND_BLUE, 255))
+    pad_x = int(ss * 0.14)
+    inner_w = ss - pad_x * 2
+    ratio = inner_w / white_mark_blue_cutout.width
+    mw = inner_w
+    mh = max(1, round(white_mark_blue_cutout.height * ratio))
+    resized = white_mark_blue_cutout.resize((mw, mh), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(resized, ((ss - mw) // 2, (ss - mh) // 2))
+    return canvas.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     mark_bright = _recolor_white_cutout_to_alpha(
@@ -218,6 +233,11 @@ def main() -> None:
 
     if WEBSITE_LOGO_DIR.is_dir():
         shutil.copy2(OUT_DIR / "icon-180.png", WEBSITE_LOGO_DIR / "icon-180.png")
+
+    WEBSITE_SHARE_DIR.mkdir(parents=True, exist_ok=True)
+    share_img = _make_wechat_share_logo(mark_white_on_blue, 600)
+    share_path = WEBSITE_SHARE_DIR / "lanxin-logo-share.jpg"
+    share_img.save(share_path, format="JPEG", quality=88, optimize=True, progressive=True)
 
     print(f"Rebuilt official LAN Cloud AI brand assets in {OUT_DIR}")
 

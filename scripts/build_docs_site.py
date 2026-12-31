@@ -42,6 +42,17 @@ PAGE_KEYWORDS = {
     "deployment": "私有化生产部署,Casdoor统一身份认证,飞书交互卡片对接,DMS数据源对接,Cloudflare Containers",
 }
 
+PAGE_SHARE = {
+    "index": ("docs-home", "兰芯智能保客文档中心", "快速开始、演示部署与角色核验指南"),
+    "architecture": ("docs-architecture", "产品架构 · 兰芯智能保客", "四层技术架构与跨模块数据流"),
+    "services": ("docs-services", "子系统与端口 · 兰芯智能保客", "12 个核心子系统与空间地图规范"),
+    "roles": ("docs-roles", "角色与权限 · 兰芯智能保客", "五级权限隔离与 AI 工具授权矩阵"),
+    "ai-assistant": ("docs-ai-assistant", "AI 助理接入 · 兰芯智能保客", "MCP 服务端配置与角色权限沙盒"),
+    "white-label": ("docs-white-label", "品牌白标 · 兰芯智能保客", "多品牌解耦架构与快速适配配置"),
+    "sample-data": ("docs-sample-data", "样板数据 · 兰芯智能保客", "合成数据集规格与全量重建规范"),
+    "deployment": ("docs-deployment", "生产部署与安全 · 兰芯智能保客", "单点登录、办公集成与上线安全基线"),
+}
+
 ROLE_LABEL = {
     "user": "普通用户",
     "store": "门店",
@@ -159,7 +170,10 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
         if slug == "index"
         else f"https://retention.lancloudtech.com/docs/{slug}.html"
     )
-    og_image_url = "https://retention.lancloudtech.com/assets/og-retention-v1.png"
+    og_image_url = "https://retention.lancloudtech.com/assets/share/lanxin-logo-share.jpg"
+    share_route, share_title, share_desc = PAGE_SHARE.get(
+        slug, (f"docs-{slug}", page_title, lead)
+    )
     og_type = "website" if slug == "index" else "article"
     breadcrumb_items = [
         {"@type": "ListItem", "position": 1, "name": "兰芯智能保客", "item": "https://retention.lancloudtech.com/"},
@@ -243,14 +257,16 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
         indent=2,
     )
     esc_title = html.escape(full_title)
-    esc_page_title = html.escape(page_title)
+    esc_share_title = html.escape(share_title)
+    esc_share_desc = html.escape(share_desc)
     esc_desc = html.escape(desc_text)
     esc_kw = html.escape(keywords_text)
     return f"""<!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no, email=no">
   <title>{esc_title}</title>
   <meta name="description" content="{esc_desc}">
   <meta name="keywords" content="{esc_kw}">
@@ -259,21 +275,23 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
   <meta property="og:type" content="{og_type}">
   <meta property="og:site_name" content="兰芯智能保客 · 兰芯云朵">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="{esc_page_title}">
-  <meta property="og:description" content="{esc_desc}">
+  <meta property="og:title" content="{esc_share_title}">
+  <meta property="og:description" content="{esc_share_desc}">
   <meta property="og:url" content="{canonical_url}">
   <meta property="og:image" content="{og_image_url}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="兰芯智能保客 · 集团售后保客的 AI 运营中台">
-  <meta itemprop="name" content="{esc_page_title}">
-  <meta itemprop="description" content="{esc_desc}">
+  <meta property="og:image:secure_url" content="{og_image_url}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="兰芯云朵 Logo">
+  <meta itemprop="name" content="{esc_share_title}">
+  <meta itemprop="description" content="{esc_share_desc}">
   <meta itemprop="image" content="{og_image_url}">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{esc_page_title}">
-  <meta name="twitter:description" content="{esc_desc}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{esc_share_title}">
+  <meta name="twitter:description" content="{esc_share_desc}">
   <meta name="twitter:image" content="{og_image_url}">
-  <meta name="twitter:image:alt" content="兰芯智能保客 · 集团售后保客的 AI 运营中台">
+  <meta name="twitter:image:alt" content="兰芯云朵 Logo">
   <link rel="icon" href="../assets/logo/lan-mark-bright.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/logo/icon-180.png">
   <script type="application/ld+json">
@@ -284,7 +302,8 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./docs.css">
 </head>
-<body>
+<body data-share-route="{share_route}">
+  <img class="wx-share-img" src="../assets/share/lanxin-logo-share.jpg" width="300" height="300" alt="" aria-hidden="true">
   <a class="skip-link" href="#doc">跳转至正文</a>
   <header class="site-header">
     <div class="container header-inner" style="max-width:1280px">
@@ -375,6 +394,7 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
       </div>
     </div>
   </footer>
+  <script src="../wechat-share.js"></script>
   <script src="./docs.js"></script>
 </body>
 </html>

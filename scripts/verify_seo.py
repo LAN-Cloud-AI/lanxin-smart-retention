@@ -6,7 +6,7 @@
 2. 404.html 必须包含 noindex；其余全部公开 HTML 页面必须包含 index,follow；
 3. 全站所有页面 <title> 与 <meta name="description"> 非空且全局唯一；
 4. 所有可索引页面具备自引用规范链接（canonical = https://retention.lancloudtech.com/...）；
-5. 完整 Open Graph、微信 itemprop 与 Twitter Card 元数据，且 og:image 指向本地真实存在的 1200x630 资源；
+5. 完整 Open Graph、微信 itemprop、微信 JS-SDK 脚本与 Twitter Card 元数据，且分享图指向本地真实存在的 600x600 兰芯 Logo JPEG（≤ 64 KB）；
 6. 所有可索引页面包含合法的 Schema.org JSON-LD（@graph 结构与必备实体类型校验）；
 7. 所有可索引 HTML 页面规范 URL 与 website/sitemap.xml 达到 100% 一一对应。
 """
@@ -32,6 +32,8 @@ REQUIRED_OG = {
     "og:description",
     "og:url",
     "og:image",
+    "og:image:secure_url",
+    "og:image:type",
     "og:image:width",
     "og:image:height",
     "og:image:alt",
@@ -189,9 +191,12 @@ def verify_og_asset(og_image_url: str, rel: str) -> list[str]:
         issues.append(f"[og:image] {rel} points to missing local file website/{local_rel}")
         return issues
     try:
+        size_bytes = local_fp.stat().st_size
+        if size_bytes > 65536:
+            issues.append(f"[og:image] website/{local_rel} exceeds 64 KB WeChat budget ({size_bytes} bytes)")
         with Image.open(local_fp) as im:
-            if im.size != (1200, 630):
-                issues.append(f"[og:image] website/{local_rel} expected (1200, 630), got {im.size}")
+            if im.size != (600, 600):
+                issues.append(f"[og:image] website/{local_rel} expected (600, 600) square WeChat logo, got {im.size}")
     except Exception as exc:
         issues.append(f"[og:image] failed reading website/{local_rel}: {exc}")
     return issues
@@ -257,20 +262,31 @@ def main() -> int:
                 issues.append(f"[og] website/{rel} missing <meta property='{k}'>")
         if p.meta_prop.get("og:url") and p.meta_prop["og:url"] != exp_canon:
             issues.append(f"[og:url] website/{rel} og:url {p.meta_prop['og:url']!r} != canonical {exp_canon!r}")
-        if p.meta_prop.get("og:image:width") != "1200" or p.meta_prop.get("og:image:height") != "630":
-            issues.append(f"[og:image] website/{rel} must declare og:image:width=1200 and og:image:height=630")
+        if p.meta_prop.get("og:image:width") != "600" or p.meta_prop.get("og:image:height") != "600":
+            issues.append(f"[og:image] website/{rel} must declare og:image:width=600 and og:image:height=600")
+        if p.meta_prop.get("og:image:type") != "image/jpeg":
+            issues.append(f"[og:image] website/{rel} must declare og:image:type='image/jpeg'")
+        if p.meta_prop.get("og:image:secure_url") != p.meta_prop.get("og:image"):
+            issues.append(f"[og:image] website/{rel} og:image:secure_url must match og:image")
         if p.meta_prop.get("og:image"):
             issues.extend(verify_og_asset(p.meta_prop["og:image"], f"website/{rel}"))
 
         for k in sorted(REQUIRED_ITEMPROP):
             if not p.meta_itemprop.get(k):
                 issues.append(f"[wechat-itemprop] website/{rel} missing <meta itemprop='{k}'>")
+        if p.meta_itemprop.get("image") and p.meta_itemprop.get("image") != p.meta_prop.get("og:image"):
+            issues.append(f"[wechat-itemprop] website/{rel} itemprop='image' must match og:image")
+        raw_html = fp.read_text(encoding="utf-8")
+        if "wechat-share.js" not in raw_html or "data-share-route=" not in raw_html:
+            issues.append(f"[wechat] website/{rel} missing wechat-share.js or data-share-route")
+        if "wx-share-img" not in raw_html:
+            issues.append(f"[wechat] website/{rel} missing fallback wx-share-img")
 
         for k in sorted(REQUIRED_TWITTER):
             if not p.meta_name.get(k):
                 issues.append(f"[twitter] website/{rel} missing <meta name='{k}'>")
-        if p.meta_name.get("twitter:card") and p.meta_name["twitter:card"] != "summary_large_image":
-            issues.append(f"[twitter] website/{rel} twitter:card should be 'summary_large_image'")
+        if p.meta_name.get("twitter:card") and p.meta_name["twitter:card"] != "summary":
+            issues.append(f"[twitter] website/{rel} twitter:card should be 'summary' for 600x600 square logo")
 
         # JSON-LD validation
         if not p.json_ld_blocks:

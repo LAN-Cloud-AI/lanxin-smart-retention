@@ -9,6 +9,8 @@
   var descMeta = document.querySelector('meta[name="description"]');
   var ogTitleMeta = document.querySelector('meta[property="og:title"]');
   var ogDescMeta = document.querySelector('meta[property="og:description"]');
+  var itemNameMeta = document.querySelector('meta[itemprop="name"]');
+  var itemDescMeta = document.querySelector('meta[itemprop="description"]');
   var zhDesc = descMeta ? descMeta.getAttribute("content") : "";
   var zhOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
   var zhOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
@@ -149,6 +151,8 @@
     if (descMeta) descMeta.setAttribute("content", lang === "en" && enDesc ? enDesc : zhDesc);
     if (ogTitleMeta) ogTitleMeta.setAttribute("content", lang === "en" && enOgTitle ? enOgTitle : zhOgTitle);
     if (ogDescMeta) ogDescMeta.setAttribute("content", lang === "en" && enOgDesc ? enOgDesc : zhOgDesc);
+    if (itemNameMeta) itemNameMeta.setAttribute("content", lang === "en" && enOgTitle ? enOgTitle : zhOgTitle);
+    if (itemDescMeta) itemDescMeta.setAttribute("content", lang === "en" && enOgDesc ? enOgDesc : zhOgDesc);
     if (qrImg) qrImg.setAttribute("alt", lang === "en" && EN._wecomQrAlt ? EN._wecomQrAlt : zhQrAlt);
     var btn = document.getElementById("langToggle");
     if (btn) btn.setAttribute("aria-label", lang === "en" ? "切换为中文" : "Switch to English");
@@ -158,6 +162,9 @@
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
     renderCard();
     renderHeroFlow(activeHeroFlow, false);
+    if (window.LanxinWechatShare && typeof window.LanxinWechatShare.refresh === "function") {
+      window.LanxinWechatShare.refresh(lang);
+    }
   }
 
   function activateTab(group, key, focusTab) {

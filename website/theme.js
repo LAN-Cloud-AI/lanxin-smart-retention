@@ -3,6 +3,9 @@
   "use strict";
   var KEY = "lx-theme";
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  document.documentElement.classList.toggle("is-wechat-browser", /(?:MicroMessenger|wxwork)/i.test(ua));
+  document.documentElement.classList.toggle("is-wecom-browser", /wxwork/i.test(ua));
 
   function pref() {
     try { return localStorage.getItem(KEY) || "system"; } catch (_) { return "system"; }
