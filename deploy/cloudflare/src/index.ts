@@ -6,6 +6,7 @@ interface Env {
 
 const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 const CONTAINER_PORT = 8080;
+const DEPLOY_REV = "20261231-lan-logo-v2";
 
 export class LanxinDemoContainer extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
@@ -50,17 +51,43 @@ export class LanxinDemoContainer extends DurableObject<Env> {
     }
 
     const forwarded = new Request(targetUrl.toString(), init);
-    return this.ctx.container!.getTcpPort(CONTAINER_PORT).fetch(forwarded);
+    const upstream = await this.ctx.container!.getTcpPort(CONTAINER_PORT).fetch(forwarded);
+    const outHeaders = new Headers(upstream.headers);
+    outHeaders.set("x-lanxin-rev", DEPLOY_REV);
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: outHeaders,
+    });
   }
 
   private async startAndWaitForPort(): Promise<void> {
     const container = this.ctx.container!;
+    const desiredImage = container.images.base;
+    const desiredToken = `${DEPLOY_REV}|${desiredImage}`;
+    const activeToken = await this.ctx.storage.get<string>("active_container_token");
+    if (container.running && activeToken !== desiredToken) {
+      console.log(
+        JSON.stringify({
+          event: "container_rollover",
+          from: activeToken ?? "legacy",
+          to: desiredToken,
+        }),
+      );
+      await container.destroy();
+      this.monitoring = undefined;
+      for (let i = 0; i < 40 && container.running; i++) {
+        await scheduler.wait(100);
+      }
+    }
     if (!container.running) {
       container.start({
-        image: container.images.base,
+        image: desiredImage,
+        labels: { deploy_rev: DEPLOY_REV },
         instance: { vcpu: 0.5, memoryMib: 1536, diskMb: 2048 },
         enableInternet: false,
       });
+      await this.ctx.storage.put("active_container_token", desiredToken);
     }
     this.observeExit();
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
