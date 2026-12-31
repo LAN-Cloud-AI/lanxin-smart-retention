@@ -233,6 +233,8 @@ def main() -> None:
 
     if WEBSITE_LOGO_DIR.is_dir():
         shutil.copy2(OUT_DIR / "icon-180.png", WEBSITE_LOGO_DIR / "icon-180.png")
+    shutil.copy2(OUT_DIR / "favicon.ico", REPO_ROOT / "website" / "favicon.ico")
+    shutil.copy2(OUT_DIR / "icon-180.png", REPO_ROOT / "website" / "apple-touch-icon.png")
 
     WEBSITE_SHARE_DIR.mkdir(parents=True, exist_ok=True)
     share_img = _make_wechat_share_logo(mark_white_on_blue, 600)
