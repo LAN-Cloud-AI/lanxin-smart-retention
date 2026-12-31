@@ -27,7 +27,15 @@ Thumbs.db
 *.swp
 *.swo
 node_modules/
+.wrangler/
 deploy/cloudflare/.wrangler/
+
+# Website production release outputs (domestic / CDN / overseas Pages)
+dist/
+dist-cdn/
+dist-global/
+release-manifest.json
+release-evidence/
 
 # Temporary uploads & dynamic runtime scratch
 apps/nss/data/uploads/

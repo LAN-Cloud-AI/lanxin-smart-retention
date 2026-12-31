@@ -14,6 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -29,5 +32,7 @@ jobs:
           git diff --exit-code -- website/docs
       - name: Run website SEO & structured-data gate
         run: python scripts/verify_seo.py
+      - name: Verify dual-channel website production build
+        run: node scripts/release/build-production.mjs
       - name: Run core auth & MCP tests
         run: pytest -q packages/lanxin-auth/tests/test_roles_phase1.py services/mcp/tests/test_policy.py services/mcp/tests/test_masking.py

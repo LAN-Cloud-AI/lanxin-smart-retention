@@ -1,4 +1,4 @@
-/* 兰芯智能保客官网交互：语言切换、场景与角色切换（含键盘无障碍支持）、提醒卡片演示、移动端菜单 */
+/* 兰芯智能保客官网 V3 交互：双语切换、Apple 叠卡滚动进度联动、场景与四级架构切换、一线督办卡片体验、移动端抽屉 */
 (function () {
   "use strict";
 
@@ -44,6 +44,9 @@
     if (qrImg) qrImg.setAttribute("alt", lang === "en" && EN._wecomQrAlt ? EN._wecomQrAlt : zhQrAlt);
     var btn = document.getElementById("langToggle");
     if (btn) btn.setAttribute("aria-label", lang === "en" ? "切换为中文" : "Switch to English");
+    if (window.LanxinTheme && window.LanxinTheme.apply) {
+      window.LanxinTheme.apply(window.LanxinTheme.pref());
+    }
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
     renderCard();
   }
@@ -55,12 +58,21 @@
       b.setAttribute("aria-selected", on ? "true" : "false");
       b.setAttribute("tabindex", on ? "0" : "-1");
       if (on && focusTab) b.focus();
+      if (on && b.scrollIntoView && window.innerWidth <= 640) {
+        b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
     });
     document.querySelectorAll('[data-panel="' + group + '"]').forEach(function (p) {
       var on = p.getAttribute("data-key") === key;
       p.classList.toggle("active", on);
-      if (on) p.removeAttribute("hidden"); else p.setAttribute("hidden", "");
+      if (on) p.removeAttribute("hidden");
+      else p.setAttribute("hidden", "");
     });
+    if (group === "role") {
+      document.querySelectorAll(".org-tier[data-tier]").forEach(function (tier) {
+        tier.classList.toggle("active", tier.getAttribute("data-tier") === key);
+      });
+    }
   }
 
   function renderCard() {
@@ -78,6 +90,63 @@
       action.textContent = t("imAction") || "确认已通知门店跟进";
       action.disabled = false;
     }
+  }
+
+  /* Apple 叠卡式逐层上滑的缩放深度与右侧 01–06 进度联动 */
+  function initAppleStack() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".stack-card"));
+    var dots = Array.prototype.slice.call(document.querySelectorAll(".rail-dot[data-rail]"));
+    if (!cards.length) return;
+
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ticking = false;
+
+    function updateStack() {
+      ticking = false;
+      var desktop = window.innerWidth > 900 && !reduced;
+      var activeIdx = 0;
+
+      for (var i = 0; i < cards.length; i++) {
+        var rect = cards[i].getBoundingClientRect();
+        var dockThreshold = desktop ? (66 + 22 + i * 14 + 130) : (window.innerHeight * 0.45);
+        if (rect.top <= dockThreshold) activeIdx = i;
+      }
+
+      cards.forEach(function (card, idx) {
+        var next = cards[idx + 1];
+        if (!desktop) {
+          card.style.transform = "";
+          card.classList.remove("is-buried");
+          return;
+        }
+        if (next) {
+          var nextRect = next.getBoundingClientRect();
+          var cardRect = card.getBoundingClientRect();
+          var overlap = Math.max(0, Math.min(1, (cardRect.bottom - nextRect.top) / Math.max(cardRect.height, 1)));
+          var scale = 1 - overlap * 0.045;
+          card.style.transform = overlap > 0.02 ? "scale(" + scale.toFixed(4) + ")" : "";
+          card.classList.toggle("is-buried", overlap > 0.35);
+        } else {
+          card.style.transform = "";
+          card.classList.remove("is-buried");
+        }
+      });
+
+      dots.forEach(function (dot, idx) {
+        dot.classList.toggle("active", idx === activeIdx);
+      });
+    }
+
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateStack);
+      }
+    }
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate, { passive: true });
+    updateStack();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -113,6 +182,12 @@
       });
     });
 
+    document.querySelectorAll(".org-tier[data-tier]").forEach(function (tier) {
+      tier.addEventListener("click", function () {
+        activateTab("role", tier.getAttribute("data-tier"), false);
+      });
+    });
+
     var action = document.getElementById("imAction");
     if (action) action.addEventListener("click", function () { cardDone = true; renderCard(); });
 
@@ -125,6 +200,12 @@
       });
       nav.addEventListener("click", function (e) {
         if (e.target.closest("a")) { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+          nav.classList.remove("open");
+          menu.setAttribute("aria-expanded", "false");
+        }
       });
     }
 
@@ -142,5 +223,7 @@
         window.history.back();
       });
     }
+
+    initAppleStack();
   });
 })();

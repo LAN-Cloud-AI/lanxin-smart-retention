@@ -562,6 +562,31 @@
         const open = nav.classList.toggle("open");
         menu.setAttribute("aria-expanded", open ? "true" : "false");
       });
+      nav.addEventListener("click", (e) => {
+        if (e.target.closest("a")) {
+          nav.classList.remove("open");
+          menu.setAttribute("aria-expanded", "false");
+        }
+      });
     }
+    const side = document.getElementById("docsSide");
+    const sideBtn = document.getElementById("docsSideToggle");
+    if (side && sideBtn) {
+      sideBtn.addEventListener("click", () => {
+        const open = side.classList.toggle("is-open");
+        sideBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (nav && nav.classList.contains("open")) {
+        nav.classList.remove("open");
+        if (menu) menu.setAttribute("aria-expanded", "false");
+      }
+      if (side && side.classList.contains("is-open")) {
+        side.classList.remove("is-open");
+        if (sideBtn) sideBtn.setAttribute("aria-expanded", "false");
+      }
+    });
   });
 })();

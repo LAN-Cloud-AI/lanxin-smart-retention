@@ -135,6 +135,7 @@
   ]
 }
   </script>
+  <script src="../geo-host.js"></script>
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./docs.css">
@@ -163,6 +164,7 @@
           <button type="button" data-theme-option="light" aria-pressed="false" title="浅色模式" aria-label="浅色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
           <button type="button" data-theme-option="dark" aria-pressed="false" title="深色模式" aria-label="深色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
         </div>
+        <button type="button" class="theme-cycle-btn" data-theme-cycle aria-label="切换深浅色模式" title="切换深浅色模式"><svg class="ico-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.4 3.4l.85.85M11.75 11.75l.85.85M12.6 3.4l-.85.85M4.25 11.75l-.85.85"/></svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
         <a class="btn btn-primary btn-sm" href="../#contact">预约演示</a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="导航菜单"><span></span><span></span></button>
       </div>
@@ -170,9 +172,13 @@
   </header>
 
   <div class="docs-shell">
-    <aside class="docs-side" aria-label="文档目录">
+    <aside class="docs-side" id="docsSide" aria-label="文档目录">
+      <button type="button" class="docs-side-toggle" id="docsSideToggle" aria-expanded="false" aria-controls="docsSideNav">
+        <span>文档目录 · 样板数据</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
       <p class="side-title">文档目录</p>
-      <nav>
+      <nav id="docsSideNav">
         <a href="./"><span class="n">01</span>快速开始</a><a href="./architecture.html"><span class="n">02</span>产品架构</a><a href="./services.html"><span class="n">03</span>子系统与端口</a><a href="./roles.html"><span class="n">04</span>角色与权限</a><a href="./ai-assistant.html"><span class="n">05</span>AI 助理接入与沙盒</a><a href="./white-label.html"><span class="n">06</span>品牌白标</a><a href="./sample-data.html" aria-current="page"><span class="n">07</span>样板数据</a><a href="./deployment.html"><span class="n">08</span>生产部署与安全</a>
       </nav>
       <div class="side-foot">

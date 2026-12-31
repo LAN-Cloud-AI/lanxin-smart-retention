@@ -111,7 +111,8 @@ THEME_SWITCH = """<div class="theme-switch" role="group" aria-label="外观模�
           <button type="button" data-theme-option="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg></button>
           <button type="button" data-theme-option="light" aria-pressed="false" title="浅色模式" aria-label="浅色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.75.75M12.25 12.25 13 13M13 3l-.75.75M3.75 12.25 3 13"/></svg></button>
           <button type="button" data-theme-option="dark" aria-pressed="false" title="深色模式" aria-label="深色模式"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>
-        </div>"""
+        </div>
+        <button type="button" class="theme-cycle-btn" data-theme-cycle aria-label="切换深浅色模式" title="切换深浅色模式"><svg class="ico-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.4 3.4l.85.85M11.75 11.75l.85.85M12.6 3.4l-.85.85M4.25 11.75l-.85.85"/></svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.75 5.75 0 0 1 6.5 2.5a5.75 5.75 0 1 0 7 7Z"/></svg></button>"""
 
 
 def code(text: str, lang: str = "Shell") -> str:
@@ -278,6 +279,7 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
   <script type="application/ld+json">
 {json_ld}
   </script>
+  <script src="../geo-host.js"></script>
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./docs.css">
@@ -309,9 +311,13 @@ def layout(slug: str, title: str, lead: str, body: str) -> str:
   </header>
 
   <div class="docs-shell">
-    <aside class="docs-side" aria-label="文档目录">
+    <aside class="docs-side" id="docsSide" aria-label="文档目录">
+      <button type="button" class="docs-side-toggle" id="docsSideToggle" aria-expanded="false" aria-controls="docsSideNav">
+        <span>文档目录 · {title}</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
       <p class="side-title">文档目录</p>
-      <nav>
+      <nav id="docsSideNav">
         {"".join(side)}
       </nav>
       <div class="side-foot">
