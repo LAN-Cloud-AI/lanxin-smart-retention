@@ -4,12 +4,14 @@
 > 由 **[兰芯云朵 · LAN Cloud AI](https://lancloudtech.com)** 出品并基于 **Apache-2.0** 协议开源
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-1447e6.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/Website-Live_Showcase-059669.svg)](https://lan-cloud-ai.github.io/lanxin-smart-retention/)
+[![Website](https://img.shields.io/badge/Website-retention.lancloudtech.com-059669.svg)](https://retention.lancloudtech.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Cloudflare_Containers-f97316.svg)](https://demo-retention.lancloudtech.com/)
 [![MCP](https://img.shields.io/badge/MCP-39_Tools_%C2%B7_OAuth_2.0_RBAC-6d28d9.svg)](services/mcp/README.md)
 [![OEM Sample](https://img.shields.io/badge/OEM_Sample-210_Stores_%C2%B7_18k_Vehicles-0891b2.svg)](config/oem_brand.json)
 
-🌐 **产品官网**：https://lan-cloud-ai.github.io/lanxin-smart-retention/  
-📘 **文档中心（快速开始 · 架构蓝图 · 角色权限 · AI 助理接入与沙盒 · 品牌白标 · 生产部署）**：https://lan-cloud-ai.github.io/lanxin-smart-retention/docs/
+🌐 **产品官网**：https://retention.lancloudtech.com/  
+🚀 **在线演示环境（5 级角色一键切换 · 闲置 5 分钟自动休眠）**：https://demo-retention.lancloudtech.com/  
+📘 **文档中心（快速开始 · 架构蓝图 · 角色权限 · AI 助理接入与沙盒 · 品牌白标 · 生产部署）**：https://retention.lancloudtech.com/docs/
 
 ---
 

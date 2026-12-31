@@ -23,6 +23,7 @@ window.LANXIN_I18N_EN = {
   heroP2: "Five retention scenarios",
   heroP3: "One safe, governed AI assistant",
   heroCta1: "Book a Product Demo",
+  heroCtaLive: "Try Live Preview",
   heroCta2: "See Proven Results",
   heroCta3: "Open-source edition",
   heroFrame: "National Performance Dashboard",
@@ -270,6 +271,7 @@ window.LANXIN_I18N_EN = {
   ctaTel: "Call +86 173 8056 6771",
 
   footLine: "Turning the promise of AI into everyday business.",
+  footDemo: "Live Preview",
   footDocs: "Documentation",
   footSite: "LAN Cloud AI website",
   footCompany: "Sichuan LAN Cloud AI Intelligent Technology Co., Ltd.",

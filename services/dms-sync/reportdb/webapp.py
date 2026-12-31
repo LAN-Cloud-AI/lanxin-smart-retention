@@ -765,7 +765,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if not nxt.startswith("/") or nxt.startswith("//"):
             nxt = "/"
         resp = RedirectResponse(url=nxt, status_code=302)
-        resp.set_cookie(DEMO_COOKIE_NAME, r_key, max_age=604800, path="/", samesite="lax")
+        ck_domain = (os.getenv("LANXIN_AUTH_COOKIE_DOMAIN") or "").strip() or None
+        is_https = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower() == "https"
+        resp.set_cookie(DEMO_COOKIE_NAME, r_key, max_age=604800, path="/", samesite="lax", domain=ck_domain, secure=is_https)
         return resp
 
     def login_required(request: Request, conn=Depends(get_conn)) -> Principal:

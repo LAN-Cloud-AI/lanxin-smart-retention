@@ -231,7 +231,8 @@ def page_index() -> str:
         ["普通用户", "<code>user</code>", "赵语桐", "汇总看板与通讯录，明细自动隐藏；AI 工具 15 / 39"],
     ]
     return f"""
-<div class="callout"><b>演示模式零外部依赖：</b>无需统一登录服务、飞书应用或 DMS 账号，全部数据为确定性合成的「云驰汽车」样板数据。</div>
+<div class="callout"><b>在线体验（无需安装）：</b>可直接访问云端演示门户 <a href="https://demo-retention.lancloudtech.com/" target="_blank" rel="noopener">demo-retention.lancloudtech.com</a>（部署在 Cloudflare Containers，闲置 5 分钟自动休眠，首次唤醒约 30 秒，右上角支持 5 级角色一键切换并跨子域同步）。</div>
+<div class="callout"><b>本地演示模式零外部依赖：</b>无需统一登录服务、飞书应用或 DMS 账号，全部数据为确定性合成的「云驰汽车」样板数据。</div>
 <h2>环境要求</h2>
 <ul>
   <li>macOS / Linux，Python 3.10 及以上（推荐 3.12）</li>
@@ -610,7 +611,14 @@ def page_deployment() -> str:
     ["<code>LANXIN_MCP_ROLE_PREFIX</code>", "统一登录中的角色前缀，默认 <code>lanxin-</code>"],
     ["<code>LANXIN_MCP_AUDIT_LOG</code>", "审计日志路径（自动以 0600 权限创建）"],
 ])}
-<h2>5. 上线安全清单</h2>
+<h2>5. 单容器 / Cloudflare Containers 演示部署</h2>
+<p>仓库根目录内置 <code>Dockerfile</code>（将全套 11 个 Python 服务、2 张静态地图与 nginx 反向代理打入单镜像并在构建期预灌样板数据），<code>deploy/cloudflare/</code> 包含 Cloudflare Worker + Durable Object Container 路由配置：</p>
+{code('''# 本地验证单容器（监听 8080，通过 X-Lanxin-Host 或 Host 路由至各子系统）
+docker build --platform linux/amd64 -t lanxin-retention-demo .
+
+# 部署至 Cloudflare Containers（默认空闲 5 分钟自动休眠至 0 费用）
+cd deploy/cloudflare && wrangler deploy''')}
+<h2>6. 上线安全清单</h2>
 <ul>
   <li>关闭 <code>LANXIN_AUTH=demo</code>、<code>LANCLAW_SANDBOX=1</code>、<code>LANXIN_MCP_DEMO_TOKENS=1</code>。</li>
   <li>替换全部演示密钥（<code>start_demo.sh</code> 中的默认 SSO 密钥仅供本地使用）。</li>

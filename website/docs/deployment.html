@@ -68,7 +68,14 @@
 <p>DMS 数据同步中台通过 Connector 抽象接入主机厂 DMS。演示版内置本地样板同步流水线；生产环境可实现接口导出、数据库只读视图或浏览器自动导出三种方式之一，输出到 <code>LANXIN_DMS_DATA_DIR</code>，下游报表与提醒应用无需改动。</p>
 <h2>4. AI 助理（MCP）</h2>
 <div class="table-wrap"><table><thead><tr><th>变量</th><th>说明</th></tr></thead><tbody><tr><td><code>LANXIN_MCP_DEMO_TOKENS</code></td><td>生产必须为 <code>0</code></td></tr><tr><td><code>LANXIN_MCP_ISSUER</code></td><td>OAuth 2.0 授权服务器地址</td></tr><tr><td><code>LANXIN_MCP_RESOURCE_URL</code></td><td>MCP 资源地址（对外 HTTPS）</td></tr><tr><td><code>LANXIN_MCP_ROLE_PREFIX</code></td><td>统一登录中的角色前缀，默认 <code>lanxin-</code></td></tr><tr><td><code>LANXIN_MCP_AUDIT_LOG</code></td><td>审计日志路径（自动以 0600 权限创建）</td></tr></tbody></table></div>
-<h2>5. 上线安全清单</h2>
+<h2>5. 单容器 / Cloudflare Containers 演示部署</h2>
+<p>仓库根目录内置 <code>Dockerfile</code>（将全套 11 个 Python 服务、2 张静态地图与 nginx 反向代理打入单镜像并在构建期预灌样板数据），<code>deploy/cloudflare/</code> 包含 Cloudflare Worker + Durable Object Container 路由配置：</p>
+<pre><code># 本地验证单容器（监听 8080，通过 X-Lanxin-Host 或 Host 路由至各子系统）
+docker build --platform linux/amd64 -t lanxin-retention-demo .
+
+# 部署至 Cloudflare Containers（默认空闲 5 分钟自动休眠至 0 费用）
+cd deploy/cloudflare &amp;&amp; wrangler deploy</code></pre>
+<h2>6. 上线安全清单</h2>
 <ul>
   <li>关闭 <code>LANXIN_AUTH=demo</code>、<code>LANCLAW_SANDBOX=1</code>、<code>LANXIN_MCP_DEMO_TOKENS=1</code>。</li>
   <li>替换全部演示密钥（<code>start_demo.sh</code> 中的默认 SSO 密钥仅供本地使用）。</li>

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "lanxin-retention-demo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-31",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "containers": [
+    {
+      "class_name": "LanxinDemoContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "../../Dockerfile",
+          "build_context": "../.."
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEMO_CONTAINER",
+        "class_name": "LanxinDemoContainer"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LanxinDemoContainer"]
+    }
+  ],
+  "routes": [
+    { "pattern": "demo-retention.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-report.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-accident.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-vip.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-nss.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-wecom.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-contacts.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-groups.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-lanclaw.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-dms.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-mcp.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-map.lancloudtech.com", "custom_domain": true },
+    { "pattern": "demo-retention-heatmap.lancloudtech.com", "custom_domain": true }
+  ]
+}

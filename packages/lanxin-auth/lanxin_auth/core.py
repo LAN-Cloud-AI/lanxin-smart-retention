@@ -969,6 +969,12 @@ class Authenticator:
         if mode == "off":
             return Decision("allow", session=Session("anon", "anonymous", "anonymous", "", "admin", 0, via="auth-off"))
         if mode == "demo":
+            def _demo_cookie(val: str) -> str:
+                dom = f"; Domain={self.cfg.cookie_domain}" if self.cfg.cookie_domain else ""
+                xfp = (req.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+                is_https = xfp == "https" or self.cfg.base_url.startswith("https://")
+                sec = "; Secure" if is_https else ""
+                return f"{DEMO_COOKIE_NAME}={val}; Path=/; Max-Age=604800; SameSite=Lax{dom}{sec}"
             if req.path == AUTH_PREFIX + "/demo-switch":
                 role_key = (req.query.get("role") or "admin").strip().lower()
                 if role_key not in DEMO_PERSONAS:
@@ -976,7 +982,7 @@ class Authenticator:
                 nxt = (req.query.get("next") or "/").strip()
                 if not nxt.startswith("/") or nxt.startswith("//"):
                     nxt = "/"
-                cookie = f"{DEMO_COOKIE_NAME}={role_key}; Path=/; Max-Age=604800; SameSite=Lax"
+                cookie = _demo_cookie(role_key)
                 return Decision("redirect", 302, location=nxt, set_cookies=[cookie])
             if req.path == AUTH_PREFIX + "/me":
                 ds = self.demo_session(req)
@@ -990,7 +996,7 @@ class Authenticator:
                     "apps": list(ds.apps),
                 })
             if req.path == AUTH_PREFIX + "/logout":
-                cookie = f"{DEMO_COOKIE_NAME}=admin; Path=/; Max-Age=604800; SameSite=Lax"
+                cookie = _demo_cookie("admin")
                 return Decision("redirect", 302, location="/", set_cookies=[cookie])
             ds = self.demo_session(req)
             if self.is_public(req):

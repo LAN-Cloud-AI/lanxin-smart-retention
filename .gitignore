@@ -27,6 +27,7 @@ Thumbs.db
 *.swp
 *.swo
 node_modules/
+deploy/cloudflare/.wrangler/
 
 # Temporary uploads & dynamic runtime scratch
 apps/nss/data/uploads/
